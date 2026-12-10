@@ -1,0 +1,145 @@
+import { Mail } from "lucide-react-native";
+import { memo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, View } from "react-native";
+
+import { LegalModal } from "@/components/ui/LegalModal";
+import { cn } from "@/core/utils/cn";
+
+interface AuthTextLinkProps {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  compact?: boolean;
+  className?: string;
+}
+
+export const AuthTextLink = memo(function AuthTextLink({
+  label,
+  onPress,
+  disabled = false,
+  compact = false,
+  className,
+}: AuthTextLinkProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={10}
+      className={cn(
+        "justify-center",
+        compact ? "min-h-0 py-0.5" : "min-h-11 px-1",
+        className,
+      )}
+      style={({ pressed }) => [pressed && !disabled ? { opacity: 0.7 } : undefined]}
+    >
+      <Text
+        className={cn(
+          "font-sans-semibold text-brand-dark",
+          compact ? "text-[13px]" : "text-[14px]",
+          disabled && "opacity-45",
+        )}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+});
+
+interface SwitchAuthLinkProps {
+  prompt: string;
+  action: string;
+  onPress: () => void;
+}
+
+export const SwitchAuthLink = memo(function SwitchAuthLink({
+  prompt,
+  action,
+  onPress,
+}: SwitchAuthLinkProps) {
+  return (
+    <View className="mt-1.5 flex-row flex-wrap items-center justify-center gap-1">
+      <Text className="font-sans text-[14px] text-muted">{prompt}</Text>
+      <AuthTextLink label={action} onPress={onPress} />
+    </View>
+  );
+});
+
+interface AuthEmailCardProps {
+  email: string;
+}
+
+export const AuthEmailCard = memo(function AuthEmailCard({
+  email,
+}: AuthEmailCardProps) {
+  return (
+    <View className="flex-row items-center gap-2.5 rounded-field border border-border bg-surface px-3.5 py-3">
+      <Mail size={18} strokeWidth={1.75} color="#6A54D8" />
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="middle"
+        style={{ writingDirection: "ltr" }}
+        className="flex-1 font-sans-medium text-[14.5px] text-ink"
+      >
+        {email}
+      </Text>
+    </View>
+  );
+});
+
+interface TermsNoteProps {
+  template: string;
+}
+
+export const TermsNote = memo(function TermsNote({ template }: TermsNoteProps) {
+  const { t } = useTranslation();
+  const [modalDoc, setModalDoc] = useState<"terms" | "privacy" | null>(null);
+
+  const parts = template.split(/(\[terms\]|\[privacy\])/g);
+
+  return (
+    <>
+      <Text className="mt-2.5 text-center font-sans text-[12.5px] leading-[18px] text-muted">
+        {parts.map((part, index) => {
+          if (part === "[terms]") {
+            return (
+              <Text
+                key={index}
+                onPress={() => setModalDoc("terms")}
+                className="font-sans-semibold text-brand-dark underline"
+              >
+                {t("legalTermsTitle").replace(/ /g, "\u00A0")}
+              </Text>
+            );
+          }
+          if (part === "[privacy]") {
+            return (
+              <Text
+                key={index}
+                onPress={() => setModalDoc("privacy")}
+                className="font-sans-semibold text-brand-dark underline"
+              >
+                {t("legalPrivacyTitle").replace(/ /g, "\u00A0")}
+              </Text>
+            );
+          }
+          return <Text key={index}>{part}</Text>;
+        })}
+      </Text>
+
+      <LegalModal
+        visible={modalDoc !== null}
+        title={
+          modalDoc === "terms" ? t("legalTermsTitle") : t("legalPrivacyTitle")
+        }
+        body={
+          modalDoc === "terms" ? t("legalTermsBody") : t("legalPrivacyBody")
+        }
+        closeLabel={t("close")}
+        onClose={() => setModalDoc(null)}
+      />
+    </>
+  );
+});

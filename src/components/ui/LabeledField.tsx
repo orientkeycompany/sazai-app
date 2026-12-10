@@ -1,0 +1,96 @@
+import { forwardRef, useState, type ComponentRef, type ReactNode } from "react";
+import { Text, TextInput, View, type TextInputProps } from "react-native";
+
+import { cn } from "@/core/utils/cn";
+
+export type TextInputHandle = ComponentRef<typeof TextInput>;
+
+interface LabeledFieldProps extends TextInputProps {
+  label: string;
+  required?: boolean;
+  showRequiredMark?: boolean;
+  error?: string;
+  icon?: ReactNode;
+  suffix?: ReactNode;
+  trailingLabel?: ReactNode;
+  ltr?: boolean;
+}
+
+export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
+  function LabeledField(
+    {
+      label,
+      required = false,
+      showRequiredMark = false,
+      error,
+      icon,
+      suffix,
+      trailingLabel,
+      ltr = false,
+      className,
+      onFocus,
+      onBlur,
+      ...rest
+    },
+    ref,
+  ) {
+    const [focused, setFocused] = useState(false);
+
+    return (
+      <View className="w-full gap-1.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="flex-row items-center gap-1">
+            <Text className="font-sans-medium text-[13.5px] text-text2">
+              {label}
+            </Text>
+            {required && showRequiredMark ? (
+              <Text className="font-sans-medium text-[13.5px] text-brand">*</Text>
+            ) : null}
+          </View>
+          {trailingLabel}
+        </View>
+
+        <View
+          className={cn(
+            "h-12 flex-row items-center rounded-field border bg-surface px-3.5 gap-2.5",
+            error
+              ? "border-danger"
+              : focused
+                ? "border-brand"
+                : "border-[#E2E0EC]",
+          )}
+        >
+          {icon ? <View className="items-center justify-center">{icon}</View> : null}
+          <TextInput
+            ref={ref}
+            placeholderTextColor="#B4B2C3"
+            onFocus={(e) => {
+              setFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              onBlur?.(e);
+            }}
+            style={ltr ? { writingDirection: "ltr", textAlign: "left" } : undefined}
+            className={cn(
+              "flex-1 font-sans text-[15px] text-ink py-2",
+              className,
+            )}
+            {...rest}
+          />
+          {suffix}
+        </View>
+
+        {error ? (
+          <Text
+            accessibilityRole="alert"
+            className="font-sans text-[12.5px] leading-snug text-danger"
+          >
+            {error}
+          </Text>
+        ) : null}
+      </View>
+    );
+  },
+);

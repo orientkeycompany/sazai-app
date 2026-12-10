@@ -1,0 +1,163 @@
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Bell, ChevronDown, Search } from "lucide-react-native";
+import { memo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  Stop,
+} from "react-native-svg";
+
+import { GlassSurface } from "@/components/ui/GlassSurface";
+import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
+import { useSessionStore } from "@/state/sessionStore";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "S";
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getGreetingKey(): "goodMorning" | "goodAfternoon" | "goodEvening" {
+  const hour = new Date().getHours();
+  if (hour < 12) return "goodMorning";
+  if (hour < 18) return "goodAfternoon";
+  return "goodEvening";
+}
+
+interface CurvedHeaderProps {
+  children?: ReactNode;
+}
+
+export const CurvedHeader = memo(function CurvedHeader({
+  children,
+}: CurvedHeaderProps) {
+  const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const user = useSessionStore((s) => s.user);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const name = user?.name ?? "";
+  const workspaceName = user?.workspace_name ?? t("homeWorkspace");
+
+  const waveHeight = Math.round(insets.top + 168);
+  const wave = 22;
+  const w = Math.max(width, 320);
+
+  const wavePath = `M 0 0 L ${w} 0 L ${w} ${waveHeight - wave} C ${w * 0.72} ${waveHeight + 6} ${w * 0.36} ${waveHeight - wave * 1.9} 0 ${waveHeight - wave * 0.5} Z`;
+
+  return (
+    <View className="relative">
+      <StatusBar style="light" />
+      <View
+        pointerEvents="none"
+        style={{ height: waveHeight }}
+        className="absolute inset-x-0 top-0 overflow-hidden"
+      >
+        <Svg width={w} height={waveHeight}>
+          <Defs>
+            <LinearGradient id="sazHeaderGrad" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#4A3BA0" />
+              <Stop offset="1" stopColor="#6A54D8" />
+            </LinearGradient>
+          </Defs>
+          <Path d={wavePath} fill="url(#sazHeaderGrad)" />
+          <Circle
+            cx={w * 0.92}
+            cy={waveHeight * 0.16}
+            r={w * 0.22}
+            fill="#FFFFFF"
+            fillOpacity={0.09}
+          />
+          <Circle
+            cx={w * 0.07}
+            cy={waveHeight * 0.82}
+            r={w * 0.18}
+            fill="#FFFFFF"
+            fillOpacity={0.07}
+          />
+        </Svg>
+      </View>
+
+      <SafeAreaView edges={["top"]}>
+        <View className="mx-auto w-full max-w-[640px] px-5 pt-2 pb-10">
+          <View className="flex-row items-center gap-2.5">
+            <Pressable
+              onPress={() => router.push("/(app)/(tabs)/settings")}
+              accessibilityRole="button"
+              accessibilityLabel={t("tabSettings")}
+              className="h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-white/60 bg-white/15"
+            >
+              <Text className="font-sans-bold text-[14px] text-white">
+                {getInitials(name)}
+              </Text>
+            </Pressable>
+
+            <View className="flex-1 items-start">
+              <GlassSurface variant="header-pill" interactive>
+                <Pressable
+                  onPress={() => setSwitcherOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("switchWorkspace")}
+                  className="flex-row items-center gap-1 px-3 py-1"
+                  style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
+                >
+                  <Text
+                    numberOfLines={1}
+                    className="max-w-[160px] font-sans-semibold text-[12.5px] text-white"
+                  >
+                    {workspaceName}
+                  </Text>
+                  <ChevronDown size={13} strokeWidth={2} color="#FFFFFF" />
+                </Pressable>
+              </GlassSurface>
+              <Text
+                numberOfLines={1}
+                className="mt-1 font-sans text-[12px] text-white/80"
+              >
+                {name ? `${t(getGreetingKey())}, ${name}` : t(getGreetingKey())}
+              </Text>
+            </View>
+
+            <View className="flex-row items-center gap-1.5">
+              <GlassSurface variant="header-pill" interactive>
+                <Pressable
+                  onPress={() => router.push("/(app)/(tabs)/inbox")}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("tabInbox")}
+                  className="h-[38px] w-[38px] items-center justify-center"
+                >
+                  <Search size={18} strokeWidth={1.85} color="#FFFFFF" />
+                </Pressable>
+              </GlassSurface>
+
+              <GlassSurface variant="header-pill" interactive>
+                <Pressable
+                  onPress={() => router.push("/(app)/security")}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("twoFactor")}
+                  className="h-[38px] w-[38px] items-center justify-center"
+                >
+                  <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
+                </Pressable>
+              </GlassSurface>
+            </View>
+          </View>
+
+          {children ? <View className="mt-4">{children}</View> : null}
+        </View>
+      </SafeAreaView>
+
+      <WorkspaceSwitcherSheet
+        visible={switcherOpen}
+        onClose={() => setSwitcherOpen(false)}
+      />
+    </View>
+  );
+});

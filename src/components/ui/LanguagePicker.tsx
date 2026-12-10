@@ -1,0 +1,207 @@
+import { Check, ChevronDown, Globe, Search, X } from "lucide-react-native";
+import { memo, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  FlatList,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
+import { AppSheet } from "@/components/ui/AppSheet";
+import { GlassSurface } from "@/components/ui/GlassSurface";
+import { cn } from "@/core/utils/cn";
+import { setAppLocale } from "@/l10n/i18n";
+import {
+  APP_LANGUAGES,
+  findLanguage,
+  type AppLanguage,
+} from "@/l10n/languages";
+
+interface LanguageTileProps {
+  item: AppLanguage;
+  selected: boolean;
+  onSelect: (code: string) => void;
+}
+
+const LanguageTile = memo(function LanguageTile({
+  item,
+  selected,
+  onSelect,
+}: LanguageTileProps) {
+  return (
+    <Pressable
+      onPress={() => onSelect(item.code)}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${item.native}, ${item.english}`}
+      className={cn(
+        "flex-row items-center gap-3 rounded-card border px-3.5 py-3",
+        selected
+          ? "border-brand bg-brand-soft/60"
+          : "border-border bg-surface",
+      )}
+      style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
+    >
+      <View
+        className={cn(
+          "h-10 w-10 items-center justify-center rounded-xl",
+          selected ? "bg-brand" : "bg-canvas",
+        )}
+      >
+        <Text
+          className={cn(
+            "font-num-bold text-[12px]",
+            selected ? "text-white" : "text-text2",
+          )}
+        >
+          {item.code.toUpperCase()}
+        </Text>
+      </View>
+
+      <View className="flex-1 gap-0.5">
+        <Text
+          numberOfLines={1}
+          style={{ writingDirection: item.rtl ? "rtl" : "ltr" }}
+          className="font-sans-semibold text-[15px] text-ink"
+        >
+          {item.native}
+        </Text>
+        {item.code !== "en" ? (
+          <Text
+            numberOfLines={1}
+            style={{ writingDirection: "ltr" }}
+            className="font-num text-[12px] text-muted"
+          >
+            {item.english}
+          </Text>
+        ) : null}
+        <Text
+          numberOfLines={1}
+          style={{ writingDirection: item.rtl ? "rtl" : "ltr" }}
+          className="mt-0.5 font-sans text-[12.5px] text-muted"
+        >
+          {item.sample}
+        </Text>
+      </View>
+
+      <View
+        className={cn(
+          "h-[22px] w-[22px] items-center justify-center rounded-full border",
+          selected ? "border-brand bg-brand" : "border-border bg-surface",
+        )}
+      >
+        {selected ? <Check size={13} strokeWidth={2.8} color="#FFFFFF" /> : null}
+      </View>
+    </Pressable>
+  );
+});
+
+export const LanguageButton = memo(function LanguageButton() {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const current = findLanguage(i18n.language);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return APP_LANGUAGES;
+    return APP_LANGUAGES.filter((lang) =>
+      `${lang.code} ${lang.native} ${lang.english}`.toLowerCase().includes(q),
+    );
+  }, [query]);
+
+  const handleSelect = useCallback(async (code: string) => {
+    await setAppLocale(code);
+    setOpen(false);
+    setQuery("");
+  }, []);
+
+  const renderItem = useCallback(
+    ({ item }: { item: AppLanguage }) => (
+      <LanguageTile
+        item={item}
+        selected={item.code === current.code}
+        onSelect={handleSelect}
+      />
+    ),
+    [current.code, handleSelect],
+  );
+
+  return (
+    <>
+      <GlassSurface variant="pill" interactive>
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("chooseLanguage")}, ${current.native}`}
+          hitSlop={6}
+          className="h-10 max-w-[175px] flex-row items-center gap-1.5 px-3"
+          style={({ pressed }) => [pressed ? { opacity: 0.8 } : undefined]}
+        >
+          <Globe size={16} strokeWidth={1.85} color="#6A54D8" />
+          <Text
+            numberOfLines={1}
+            className="flex-shrink font-sans-semibold text-[13px] text-ink"
+          >
+            {current.native}
+          </Text>
+          <ChevronDown size={14} strokeWidth={2} color="#6B6880" />
+        </Pressable>
+      </GlassSurface>
+
+      <AppSheet
+        visible={open}
+        title={t("chooseLanguage")}
+        subtitle={t("chooseLanguageSub")}
+        size="tall"
+        onClose={() => setOpen(false)}
+      >
+        <View className="px-5 pt-3.5 pb-2.5">
+          <View className="h-11 flex-row items-center gap-2.5 rounded-field border border-[#E2E0EC] bg-surface-soft px-3.5">
+            <Search size={17} strokeWidth={1.75} color="#6B6880" />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t("searchLanguageHint")}
+              placeholderTextColor="#B4B2C3"
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="flex-1 font-sans text-[14.5px] text-ink"
+            />
+            {query.length > 0 ? (
+              <Pressable
+                onPress={() => setQuery("")}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t("close")}
+              >
+                <X size={16} strokeWidth={1.75} color="#6B6880" />
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+
+        {filtered.length === 0 ? (
+          <View className="flex-1 items-center justify-center gap-2 px-6">
+            <Globe size={28} strokeWidth={1.5} color="#8A87A0" />
+            <Text className="font-sans text-[14px] text-muted">
+              {t("languageNoMatch")}
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={filtered}
+            keyExtractor={(item) => item.code}
+            renderItem={renderItem}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            contentContainerClassName="gap-2 px-5 pt-1 pb-8"
+          />
+        )}
+      </AppSheet>
+    </>
+  );
+});

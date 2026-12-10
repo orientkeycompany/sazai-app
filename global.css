@@ -1,0 +1,55 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+@source "./app";
+@source "./src";
+
+:root {
+  font-size: 16px;
+}
+
+@theme {
+  --color-brand: #6A54D8;
+  --color-brand-dark: #4B36B8;
+  --color-brand-soft: #F1EEFD;
+  --color-canvas: #F8F8FC;
+  --color-canvas-dark: #0F0F13;
+  --color-surface: #FFFFFF;
+  --color-surface-dark: #1C1C21;
+  --color-surface-soft: #FAF9FD;
+  --color-ink: #13111C;
+  --color-ink-dark: #F8FAFC;
+  --color-text2: #4A4760;
+  --color-muted: #6B6880;
+  --color-faint: #8A87A0;
+  --color-placeholder: #B4B2C3;
+  --color-border: #E5E5EA;
+  --color-border-dark: #37363E;
+  --color-divider: #EEEBF5;
+  --color-field: #F2F0F9;
+  --color-field-dark: #202026;
+  --color-success: #15803D;
+  --color-success-bg: #E8F7EE;
+  --color-warning: #B45309;
+  --color-warning-bg: #FFF4E0;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEF1F1;
+  --color-info: #075985;
+  --color-info-bg: #E0F2FE;
+
+  --font-sans: "Vazirmatn-Regular";
+  --font-sans-medium: "Vazirmatn-Medium";
+  --font-sans-semibold: "Vazirmatn-SemiBold";
+  --font-sans-bold: "Vazirmatn-Bold";
+  --font-num: "Geist-Regular";
+  --font-num-medium: "Geist-Medium";
+  --font-num-semibold: "Geist-SemiBold";
+  --font-num-bold: "Geist-Bold";
+
+  --radius-card: 16px;
+  --radius-button: 14px;
+  --radius-field: 14px;
+  --radius-sheet: 26px;
+}

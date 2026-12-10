@@ -1,37 +1,58 @@
 {
   "expo": {
-    "name": "SazAi-App-v2",
-    "slug": "SazAi-App-v2",
+    "name": "Saz AI",
+    "slug": "saz-ai",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "sazaiappv2",
+    "icon": "./assets/brand/saz-ai-app-icon-square.png",
+    "scheme": "sazai",
+    "backgroundColor": "#0D0A1A",
     "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "bundleIdentifier": "net.sazai.app"
     },
     "android": {
+      "package": "net.sazai.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0D0A1A",
+        "foregroundImage": "./assets/brand/saz-ai-app-icon-square.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "bundler": "metro",
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/brand/saz-ai-app-icon-square.png"
     },
     "plugins": [
       "expo-router",
+      "expo-secure-store",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/brand/saz-ai-splash.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#0D0A1A"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Vazirmatn-Regular.ttf",
+            "./assets/fonts/Vazirmatn-Medium.ttf",
+            "./assets/fonts/Vazirmatn-SemiBold.ttf",
+            "./assets/fonts/Vazirmatn-Bold.ttf",
+            "./assets/fonts/Vazirmatn-ExtraBold.ttf",
+            "./assets/fonts/Geist-Regular.ttf",
+            "./assets/fonts/Geist-Medium.ttf",
+            "./assets/fonts/Geist-SemiBold.ttf",
+            "./assets/fonts/Geist-Bold.ttf"
+          ]
         }
       ]
     ],

@@ -1,41 +1,46 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Saz AI Mobile App (React Native + Expo) — Instructions for Agents
 
-## Expo has changed — do not trust your training data
+Read this file, then every file in `.ai/rules/` that touches your task, before you change code.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Hard rules
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+- **Never commit, push, merge, rebase or tag.** No `git commit`, `git push`, `git merge`, no scripts that do it. The developer commits by hand.
+- Never edit `.gitignore` unless the developer asks for a specific entry.
+- No AI attribution anywhere (code, comments, commit messages).
+- Never hard-code a user-facing string. Add it to `src/l10n/en.json` (source of truth).
+- Never call `fetch` or the network directly from a screen or UI component. Everything goes through `src/data/api/*` and TanStack Query hooks.
+- Never duplicate validation schemas, API helpers, or UI primitives. Share via `src/components/ui/` and feature-level hooks/schemas.
+- Run `npm run typecheck` (`tsc --noEmit`) and `npm test` before you hand off. Both must be clean.
+
+## Project in one paragraph
+
+React Native (Expo SDK 58+, TypeScript, Expo Router, NativeWind v5 + Tailwind CSS v4) mobile app (iOS + Android) for Saz AI shop owners: one inbox for WhatsApp / Instagram / Messenger / Telegram / web chat, an AI that answers from the shop's products and facts, orders taken in chat, analytics, campaigns. Currently configured with English (`src/l10n/en.json`), structured for future `ckb`/`ar` localization. Auth and data run on the Laravel mobile API (`/api/mobile/v1/*`).
+
+Rules index: `.ai/rules/README.md`
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+```
+npm install
+npx expo start
+npx expo start --clear
+npm run typecheck
+npm test
 ```
 
-Run lint and typecheck before declaring any task done.
+Config: `.env.local` (git-ignored, template `.env.example`) -> `src/core/config/env.ts`. Never commit `.env.local`.
 
-## Navigation & Routing
+## Session handoff format (required)
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+```
+### Suggested commit message
+feat(x): add X screen with empty, loading and error states
+```
 
-## Building with EAS
+Commit subject: conventional prefix (`feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `chore`), imperative, under 72 characters, no emoji, no AI mention. Optional short body.
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+## Learned rules
 
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- When adding or changing translation strings, update only the English (`en`) language file (`src/l10n/en.json`) unless asked to localize others.
+- Use the same design-matching skeleton loading animation for all loading states in the app, not only search.
+- When changing any backend mobile API, add a dedicated test for each mobile endpoint and run the test suite after every change.
