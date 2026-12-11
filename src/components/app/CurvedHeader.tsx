@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { Bell, ChevronDown, Search } from "lucide-react-native";
 import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
   Circle,
@@ -13,6 +13,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useSessionStore } from "@/state/sessionStore";
@@ -88,7 +89,7 @@ export const CurvedHeader = memo(function CurvedHeader({
       <SafeAreaView edges={["top"]}>
         <View className="mx-auto w-full max-w-[640px] px-5 pt-2 pb-10">
           <View className="flex-row items-center gap-2.5">
-            <Pressable
+            <AnimatedPressable
               onPress={() => router.push("/(app)/(tabs)/settings")}
               accessibilityRole="button"
               accessibilityLabel={t("tabSettings")}
@@ -97,16 +98,15 @@ export const CurvedHeader = memo(function CurvedHeader({
               <Text className="font-sans-bold text-[14px] text-white">
                 {getInitials(name)}
               </Text>
-            </Pressable>
+            </AnimatedPressable>
 
             <View className="flex-1 items-start">
               <GlassSurface variant="header-pill" interactive>
-                <Pressable
+                <AnimatedPressable
                   onPress={() => setSwitcherOpen(true)}
                   accessibilityRole="button"
                   accessibilityLabel={t("switchWorkspace")}
                   className="flex-row items-center gap-1 px-3 py-1"
-                  style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
                 >
                   <Text
                     numberOfLines={1}
@@ -115,7 +115,7 @@ export const CurvedHeader = memo(function CurvedHeader({
                     {workspaceName}
                   </Text>
                   <ChevronDown size={13} strokeWidth={2} color="#FFFFFF" />
-                </Pressable>
+                </AnimatedPressable>
               </GlassSurface>
               <Text
                 numberOfLines={1}
@@ -127,25 +127,25 @@ export const CurvedHeader = memo(function CurvedHeader({
 
             <View className="flex-row items-center gap-1.5">
               <GlassSurface variant="header-pill" interactive>
-                <Pressable
+                <AnimatedPressable
                   onPress={() => router.push("/(app)/(tabs)/inbox")}
                   accessibilityRole="button"
                   accessibilityLabel={t("tabInbox")}
                   className="h-[38px] w-[38px] items-center justify-center"
                 >
                   <Search size={18} strokeWidth={1.85} color="#FFFFFF" />
-                </Pressable>
+                </AnimatedPressable>
               </GlassSurface>
 
               <GlassSurface variant="header-pill" interactive>
-                <Pressable
+                <AnimatedPressable
                   onPress={() => router.push("/(app)/security")}
                   accessibilityRole="button"
                   accessibilityLabel={t("twoFactor")}
                   className="h-[38px] w-[38px] items-center justify-center"
                 >
                   <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
-                </Pressable>
+                </AnimatedPressable>
               </GlassSurface>
             </View>
           </View>

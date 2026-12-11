@@ -15,13 +15,13 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LanguageButton } from "@/components/ui/LanguagePicker";
 import { BRAND_ICON } from "@/core/assets/brand";
@@ -134,7 +134,7 @@ export function AuthLayout({
             <View className="flex-1 flex-row items-center gap-2.5">
               {canGoBack ? (
                 <GlassSurface variant="pill" interactive>
-                  <Pressable
+                  <AnimatedPressable
                     onPress={handleBack}
                     accessibilityRole="button"
                     accessibilityLabel={t("back")}
@@ -146,7 +146,7 @@ export function AuthLayout({
                     ) : (
                       <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
                     )}
-                  </Pressable>
+                  </AnimatedPressable>
                 </GlassSurface>
               ) : null}
 

@@ -3,12 +3,12 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
-  Pressable,
   Text,
   TextInput,
   View,
 } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { cn } from "@/core/utils/cn";
 
@@ -42,7 +42,7 @@ const OptionRow = memo(function OptionRow({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
@@ -52,7 +52,6 @@ const OptionRow = memo(function OptionRow({
           ? "border-brand bg-brand-soft/60"
           : "border-border bg-surface",
       )}
-      style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
     >
       <View className="flex-1 gap-0.5">
         <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
@@ -72,7 +71,7 @@ const OptionRow = memo(function OptionRow({
       >
         {selected ? <Check size={13} strokeWidth={2.8} color="#FFFFFF" /> : null}
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 });
 

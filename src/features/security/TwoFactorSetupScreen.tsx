@@ -2,9 +2,10 @@ import { router } from "expo-router";
 import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck, ShieldOff } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AuthCodeInput } from "@/components/ui/AuthCodeInput";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { SazButton } from "@/components/ui/SazButton";
@@ -151,7 +152,7 @@ export function TwoFactorSetupScreen() {
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-row items-center gap-3 border-b border-border bg-surface px-5 py-3">
-        <Pressable
+        <AnimatedPressable
           onPress={handleBack}
           accessibilityRole="button"
           accessibilityLabel={t("back")}
@@ -163,7 +164,7 @@ export function TwoFactorSetupScreen() {
           ) : (
             <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
           )}
-        </Pressable>
+        </AnimatedPressable>
         <Text
           accessibilityRole="header"
           className="flex-1 font-sans-semibold text-[17px] text-ink"

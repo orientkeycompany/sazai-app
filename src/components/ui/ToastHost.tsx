@@ -1,16 +1,17 @@
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react-native";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { duration, easeOut } from "@/core/motion/motion";
 import { useToastStore } from "@/state/toastStore";
 
 export function ToastHost() {
@@ -26,8 +27,8 @@ export function ToastHost() {
     if (current) {
       translateY.value = -20;
       opacity.value = 0;
-      translateY.value = withSpring(0, { damping: 18, stiffness: 220 });
-      opacity.value = withTiming(1, { duration: 180 });
+      translateY.value = withTiming(0, { duration: duration.base, easing: easeOut });
+      opacity.value = withTiming(1, { duration: duration.fast, easing: easeOut });
     }
   }, [current, opacity, translateY]);
 
@@ -80,7 +81,7 @@ export function ToastHost() {
           <Text className="flex-1 font-sans-medium text-[13.5px] leading-5 text-ink">
             {current.message}
           </Text>
-          <Pressable
+          <AnimatedPressable
             onPress={hide}
             accessibilityRole="button"
             accessibilityLabel={t("close")}
@@ -88,7 +89,7 @@ export function ToastHost() {
             className="h-7 w-7 items-center justify-center rounded-full bg-black/5"
           >
             <X size={14} strokeWidth={2} color="#4A4760" />
-          </Pressable>
+          </AnimatedPressable>
         </GlassSurface>
       </Animated.View>
     </View>

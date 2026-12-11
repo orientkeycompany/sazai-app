@@ -1,8 +1,9 @@
 import { Eye, EyeOff, Lock } from "lucide-react-native";
 import { forwardRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, type TextInputProps } from "react-native";
+import { type TextInputProps } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { LabeledField, type TextInputHandle } from "@/components/ui/LabeledField";
 
 interface PasswordFieldProps extends Omit<TextInputProps, "secureTextEntry"> {
@@ -33,7 +34,7 @@ export const PasswordField = forwardRef<TextInputHandle, PasswordFieldProps>(
         ltr
         icon={<Lock size={18} strokeWidth={1.75} color="#6B6880" />}
         suffix={
-          <Pressable
+          <AnimatedPressable
             onPress={() => setHidden((prev) => !prev)}
             accessibilityRole="button"
             accessibilityLabel={hidden ? t("showPassword") : t("hidePassword")}
@@ -45,7 +46,7 @@ export const PasswordField = forwardRef<TextInputHandle, PasswordFieldProps>(
             ) : (
               <EyeOff size={18} strokeWidth={1.75} color="#6B6880" />
             )}
-          </Pressable>
+          </AnimatedPressable>
         }
         {...rest}
       />

@@ -23,7 +23,6 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -32,6 +31,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import {
@@ -97,12 +97,11 @@ function SelectField({
         {label}
         {required ? <Text className="text-danger"> *</Text> : null}
       </Text>
-      <Pressable
+      <AnimatedPressable
         onPress={disabled ? undefined : onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
         className="h-12 flex-row items-center gap-2.5 rounded-field border border-[#E2E0EC] bg-surface px-3.5"
-        style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
       >
         {icon}
         <Text
@@ -115,7 +114,7 @@ function SelectField({
           {value || placeholder || ""}
         </Text>
         <ChevronDown size={16} strokeWidth={1.85} color="#8A87A0" />
-      </Pressable>
+      </AnimatedPressable>
     </View>
   );
 }
@@ -329,7 +328,7 @@ export function WorkspaceEditScreen() {
     <SafeAreaView edges={["top"]} className="flex-1 bg-white">
       <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
         <GlassSurface variant="pill" interactive>
-          <Pressable
+          <AnimatedPressable
             onPress={handleBack}
             accessibilityRole="button"
             accessibilityLabel={t("back")}
@@ -340,7 +339,7 @@ export function WorkspaceEditScreen() {
             ) : (
               <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
             )}
-          </Pressable>
+          </AnimatedPressable>
         </GlassSurface>
         <Text
           accessibilityRole="header"

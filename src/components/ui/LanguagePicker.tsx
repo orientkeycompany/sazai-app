@@ -1,14 +1,10 @@
 import { Check, ChevronDown, Globe, Search, X } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  FlatList,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Text, TextInput, View } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { cn } from "@/core/utils/cn";
@@ -31,18 +27,15 @@ const LanguageTile = memo(function LanguageTile({
   onSelect,
 }: LanguageTileProps) {
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={() => onSelect(item.code)}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={`${item.native}, ${item.english}`}
       className={cn(
         "flex-row items-center gap-3 rounded-card border px-3.5 py-3",
-        selected
-          ? "border-brand bg-brand-soft/60"
-          : "border-border bg-surface",
+        selected ? "border-brand bg-brand-soft/60" : "border-border bg-surface",
       )}
-      style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
     >
       <View
         className={cn(
@@ -92,9 +85,11 @@ const LanguageTile = memo(function LanguageTile({
           selected ? "border-brand bg-brand" : "border-border bg-surface",
         )}
       >
-        {selected ? <Check size={13} strokeWidth={2.8} color="#FFFFFF" /> : null}
+        {selected ? (
+          <Check size={13} strokeWidth={2.8} color="#FFFFFF" />
+        ) : null}
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 });
 
@@ -120,12 +115,14 @@ export const LanguageButton = memo(function LanguageButton() {
   }, []);
 
   const renderItem = useCallback(
-    ({ item }: { item: AppLanguage }) => (
-      <LanguageTile
-        item={item}
-        selected={item.code === current.code}
-        onSelect={handleSelect}
-      />
+    ({ item, index }: { item: AppLanguage; index: number }) => (
+      <StaggeredItem index={index}>
+        <LanguageTile
+          item={item}
+          selected={item.code === current.code}
+          onSelect={handleSelect}
+        />
+      </StaggeredItem>
     ),
     [current.code, handleSelect],
   );
@@ -133,13 +130,12 @@ export const LanguageButton = memo(function LanguageButton() {
   return (
     <>
       <GlassSurface variant="pill" interactive>
-        <Pressable
+        <AnimatedPressable
           onPress={() => setOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`${t("chooseLanguage")}, ${current.native}`}
           hitSlop={6}
           className="h-10 max-w-[175px] flex-row items-center gap-1.5 px-3"
-          style={({ pressed }) => [pressed ? { opacity: 0.8 } : undefined]}
         >
           <Globe size={16} strokeWidth={1.85} color="#6A54D8" />
           <Text
@@ -149,7 +145,7 @@ export const LanguageButton = memo(function LanguageButton() {
             {current.native}
           </Text>
           <ChevronDown size={14} strokeWidth={2} color="#6B6880" />
-        </Pressable>
+        </AnimatedPressable>
       </GlassSurface>
 
       <AppSheet
@@ -172,14 +168,14 @@ export const LanguageButton = memo(function LanguageButton() {
               className="flex-1 font-sans text-[14.5px] text-ink"
             />
             {query.length > 0 ? (
-              <Pressable
+              <AnimatedPressable
                 onPress={() => setQuery("")}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={t("close")}
               >
                 <X size={16} strokeWidth={1.75} color="#6B6880" />
-              </Pressable>
+              </AnimatedPressable>
             ) : null}
           </View>
         </View>

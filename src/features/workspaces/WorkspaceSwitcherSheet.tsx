@@ -2,14 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Building2, Check, Pencil, Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceList } from "@/components/ui/Skeleton";
@@ -92,74 +88,71 @@ export function WorkspaceSwitcherSheet({
         </View>
       }
     >
-      <ScrollView
-        bounces={false}
-        contentContainerClassName="gap-2.5 px-5 py-4"
-      >
+      <ScrollView bounces={false} contentContainerClassName="gap-2.5 px-5 py-4">
         {listQuery.isPending && !listQuery.data ? (
           <SkeletonWorkspaceList rows={2} />
         ) : null}
 
-        {entries.map((entry) => {
+        {entries.map((entry, entryIndex) => {
           const active = entry.isCurrent || entry.id === user?.workspace_id;
           const switchingThis =
             switchMutation.isPending && switchMutation.variables === entry.id;
 
           return (
-            <Pressable
-              key={entry.id}
-              onPress={() => {
-                if (active || switchMutation.isPending) return;
-                switchMutation.mutate(entry.id);
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              className={cn(
-                "flex-row items-center gap-3 rounded-[18px] border px-4 py-3.5",
-                active
-                  ? "border-brand bg-brand-soft/60"
-                  : "border-border bg-surface",
-              )}
-              style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
-            >
-              <View
+            <StaggeredItem key={entry.id} index={entryIndex}>
+              <AnimatedPressable
+                onPress={() => {
+                  if (active || switchMutation.isPending) return;
+                  switchMutation.mutate(entry.id);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
                 className={cn(
-                  "h-10 w-10 items-center justify-center rounded-full",
-                  active ? "bg-brand" : "bg-canvas",
+                  "flex-row items-center gap-3 rounded-[18px] border px-4 py-3.5",
+                  active
+                    ? "border-brand bg-brand-soft/60"
+                    : "border-border bg-surface",
                 )}
               >
-                <Building2
-                  size={18}
-                  strokeWidth={1.85}
-                  color={active ? "#FFFFFF" : "#4A4760"}
-                />
-              </View>
-
-              <View className="flex-1 gap-0.5">
-                <Text
-                  numberOfLines={1}
-                  className="font-sans-semibold text-[15px] text-ink"
+                <View
+                  className={cn(
+                    "h-10 w-10 items-center justify-center rounded-full",
+                    active ? "bg-brand" : "bg-canvas",
+                  )}
                 >
-                  {entry.name}
-                </Text>
-                {entry.roleLabel ? (
+                  <Building2
+                    size={18}
+                    strokeWidth={1.85}
+                    color={active ? "#FFFFFF" : "#4A4760"}
+                  />
+                </View>
+
+                <View className="flex-1 gap-0.5">
                   <Text
                     numberOfLines={1}
-                    className="font-sans text-[12.5px] text-muted"
+                    className="font-sans-semibold text-[15px] text-ink"
                   >
-                    {entry.roleLabel}
+                    {entry.name}
                   </Text>
-                ) : null}
-              </View>
-
-              {switchingThis ? (
-                <ActivityIndicator size="small" color="#6A54D8" />
-              ) : active ? (
-                <View className="h-6 w-6 items-center justify-center rounded-full bg-brand">
-                  <Check size={14} strokeWidth={2.5} color="#FFFFFF" />
+                  {entry.roleLabel ? (
+                    <Text
+                      numberOfLines={1}
+                      className="font-sans text-[12.5px] text-muted"
+                    >
+                      {entry.roleLabel}
+                    </Text>
+                  ) : null}
                 </View>
-              ) : null}
-            </Pressable>
+
+                {switchingThis ? (
+                  <ActivityIndicator size="small" color="#6A54D8" />
+                ) : active ? (
+                  <View className="h-6 w-6 items-center justify-center rounded-full bg-brand">
+                    <Check size={14} strokeWidth={2.5} color="#FFFFFF" />
+                  </View>
+                ) : null}
+              </AnimatedPressable>
+            </StaggeredItem>
           );
         })}
 

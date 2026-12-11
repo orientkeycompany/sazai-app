@@ -1,7 +1,8 @@
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { cn } from "@/core/utils/cn";
 
 export type ButtonVariant = "primary" | "outline" | "ghost";
@@ -40,7 +41,7 @@ export function SazButton({
   };
 
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={handlePress}
       disabled={isDisabled}
       accessibilityRole="button"
@@ -56,11 +57,6 @@ export function SazButton({
         isDisabled && !loading && "opacity-50",
         className,
       )}
-      style={({ pressed }) => [
-        pressed && !isDisabled
-          ? { opacity: 0.92, transform: [{ scale: 0.985 }] }
-          : undefined,
-      ]}
     >
       <View className="flex-row items-center justify-center gap-2">
         {loading ? (
@@ -83,6 +79,6 @@ export function SazButton({
         </Text>
         {!loading ? icon : null}
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 }

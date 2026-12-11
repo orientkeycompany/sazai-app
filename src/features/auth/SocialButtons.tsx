@@ -4,9 +4,10 @@ import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { env } from "@/core/config/env";
 import { cn } from "@/core/utils/cn";
 import { authApi } from "@/data/api/authApi";
@@ -217,7 +218,7 @@ export const SocialButtons = memo(function SocialButtons({
       </View>
 
       {showGoogle ? (
-        <Pressable
+        <AnimatedPressable
           onPress={() => void handleGooglePress()}
           disabled={isBusy}
           accessibilityRole="button"
@@ -226,9 +227,6 @@ export const SocialButtons = memo(function SocialButtons({
             "h-12 flex-row items-center justify-between rounded-full border border-[#E2E0EC] bg-surface px-4",
             isBusy && busyProvider !== "google" && "opacity-50",
           )}
-          style={({ pressed }) => [
-            pressed && !isBusy ? { opacity: 0.85 } : undefined,
-          ]}
         >
           <View className="w-6 items-center">
             <GoogleLogo />
@@ -241,11 +239,11 @@ export const SocialButtons = memo(function SocialButtons({
             </Text>
           )}
           <View className="w-6" />
-        </Pressable>
+        </AnimatedPressable>
       ) : null}
 
       {showApple ? (
-        <Pressable
+        <AnimatedPressable
           onPress={() => void handleApplePress()}
           disabled={isBusy}
           accessibilityRole="button"
@@ -254,9 +252,6 @@ export const SocialButtons = memo(function SocialButtons({
             "h-12 flex-row items-center justify-between rounded-full bg-ink px-4",
             isBusy && busyProvider !== "apple" && "opacity-50",
           )}
-          style={({ pressed }) => [
-            pressed && !isBusy ? { opacity: 0.88 } : undefined,
-          ]}
         >
           <View className="w-6 items-center">
             <AppleLogo />
@@ -269,7 +264,7 @@ export const SocialButtons = memo(function SocialButtons({
             </Text>
           )}
           <View className="w-6" />
-        </Pressable>
+        </AnimatedPressable>
       ) : null}
     </View>
   );

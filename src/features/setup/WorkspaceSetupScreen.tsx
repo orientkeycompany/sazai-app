@@ -13,9 +13,10 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { z } from "zod";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { LabeledField, type TextInputHandle } from "@/components/ui/LabeledField";
 import {
   OptionPickerModal,
@@ -94,7 +95,7 @@ function SelectField({
         {label}
         {required ? <Text className="text-danger"> *</Text> : null}
       </Text>
-      <Pressable
+      <AnimatedPressable
         onPress={disabled ? undefined : onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -102,7 +103,6 @@ function SelectField({
           "h-12 flex-row items-center gap-2.5 rounded-field border bg-surface px-3.5",
           error ? "border-danger" : "border-[#E2E0EC]",
         )}
-        style={({ pressed }) => [pressed ? { opacity: 0.85 } : undefined]}
       >
         {icon}
         <Text
@@ -115,7 +115,7 @@ function SelectField({
           {value || placeholder || ""}
         </Text>
         <ChevronDown size={16} strokeWidth={1.85} color="#8A87A0" />
-      </Pressable>
+      </AnimatedPressable>
       {error ? (
         <Text className="font-sans text-[12.5px] text-danger">{error}</Text>
       ) : null}
@@ -491,7 +491,7 @@ export function WorkspaceSetupScreen({
               {languages.map((lang) => {
                 const selected = aiLanguage === lang.code;
                 return (
-                  <Pressable
+                  <AnimatedPressable
                     key={lang.code}
                     onPress={() => setAiLanguage(lang.code)}
                     accessibilityRole="button"
@@ -511,7 +511,7 @@ export function WorkspaceSetupScreen({
                     >
                       {lang.label}
                     </Text>
-                  </Pressable>
+                  </AnimatedPressable>
                 );
               })}
             </View>

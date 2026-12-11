@@ -1,8 +1,9 @@
 import { Mail } from "lucide-react-native";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { LegalModal } from "@/components/ui/LegalModal";
 import { cn } from "@/core/utils/cn";
 
@@ -22,7 +23,7 @@ export const AuthTextLink = memo(function AuthTextLink({
   className,
 }: AuthTextLinkProps) {
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -33,7 +34,6 @@ export const AuthTextLink = memo(function AuthTextLink({
         compact ? "min-h-0 py-0.5" : "min-h-11 px-1",
         className,
       )}
-      style={({ pressed }) => [pressed && !disabled ? { opacity: 0.7 } : undefined]}
     >
       <Text
         className={cn(
@@ -44,7 +44,7 @@ export const AuthTextLink = memo(function AuthTextLink({
       >
         {label}
       </Text>
-    </Pressable>
+    </AnimatedPressable>
   );
 });
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 
 import { SPLASH_IMAGE } from "@/core/assets/brand";
+import { duration, easeOut } from "@/core/motion/motion";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -23,16 +24,15 @@ export const SplashView = memo(function SplashView() {
   const barTranslateX = useSharedValue(-56);
 
   useEffect(() => {
-    const easeOut = Easing.out(Easing.cubic);
-    logoScale.value = withTiming(1, { duration: 480, easing: easeOut });
-    logoOpacity.value = withTiming(1, { duration: 480, easing: easeOut });
+    logoScale.value = withTiming(1, { duration: duration.slow, easing: easeOut });
+    logoOpacity.value = withTiming(1, { duration: duration.slow, easing: easeOut });
     textOpacity.value = withDelay(
       160,
-      withTiming(1, { duration: 380, easing: easeOut }),
+      withTiming(1, { duration: duration.base, easing: easeOut }),
     );
     textTranslateY.value = withDelay(
       160,
-      withTiming(0, { duration: 380, easing: easeOut }),
+      withTiming(0, { duration: duration.base, easing: easeOut }),
     );
     barTranslateX.value = withRepeat(
       withTiming(112, { duration: 950, easing: Easing.inOut(Easing.ease) }),
