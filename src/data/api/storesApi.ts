@@ -116,7 +116,7 @@ export const storesApi = {
 };
 
 /** True when the OAuth redirect reports success for `platform`. */
-export function oauthSucceeded(redirect: string, platform: OAuthPlatform): boolean {
+export function oauthSucceeded(redirect: string, platform: string): boolean {
   const match = /^sazai:\/\/oauth\/callback\?([^#]*)/.exec(redirect);
   if (!match) return false;
   const params: Record<string, string> = {};

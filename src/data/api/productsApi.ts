@@ -1,10 +1,7 @@
-import * as FileSystem from "expo-file-system/legacy";
-
-import { env } from "@/core/config/env";
 import { fetchCursorPage, parseOrThrow, type CursorPage } from "@/data/api/cursor";
-import { getStoredToken, mobileRequest } from "@/data/api/httpClient";
+import { mobileDownload } from "@/data/api/download";
+import { mobileRequest } from "@/data/api/httpClient";
 import type { UploadFile } from "@/data/api/inboxApi";
-import { AuthError, ServerError } from "@/data/models/auth";
 import {
   ImportResultSchema,
   ProductSchema,
@@ -14,8 +11,6 @@ import {
   type ProductSummary,
   type StockFilter,
 } from "@/data/models/commerce";
-import i18n from "@/l10n/i18n";
-import { findLanguage } from "@/l10n/languages";
 
 export interface ProductFilters {
   search?: string;
@@ -106,17 +101,7 @@ export const productsApi = {
   },
 
   /** Downloads the CSV import template into the cache and returns its local uri. */
-  async downloadTemplate(): Promise<string> {
-    const token = await getStoredToken();
-    if (!token) throw new AuthError("sessionExpired");
-    const target = `${FileSystem.cacheDirectory}catalog-template.csv`;
-    const { uri, status } = await FileSystem.downloadAsync(`${env.apiBaseUrl}/api/mobile/v1/products/template`, target, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Accept-Language": findLanguage(i18n.language).acceptLanguage,
-      },
-    });
-    if (status >= 400) throw new ServerError(status);
-    return uri;
+  downloadTemplate(): Promise<string> {
+    return mobileDownload("products/template", "catalog-template.csv");
   },
 };

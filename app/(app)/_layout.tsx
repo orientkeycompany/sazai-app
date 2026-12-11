@@ -27,6 +27,12 @@ export default function AppGroupLayout() {
       <Stack.Screen name="orders/[id]" />
       <Stack.Screen name="products/index" />
       <Stack.Screen name="stores/index" />
+      <Stack.Screen name="knowledge" />
+      <Stack.Screen name="ai-settings" />
+      <Stack.Screen name="test-ai" />
+      <Stack.Screen name="automations/index" />
+      <Stack.Screen name="automations/builder" />
+      <Stack.Screen name="channels/index" />
     </Stack>
   );
 }
