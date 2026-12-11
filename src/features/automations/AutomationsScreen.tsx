@@ -1,6 +1,6 @@
 import { router, type Href } from "expo-router";
-import { Plus, Trash2, Zap } from "lucide-react-native";
-import { memo, useCallback } from "react";
+import { Plus, Zap } from "lucide-react-native";
+import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, RefreshControl, Switch, Text, View } from "react-native";
 
@@ -8,11 +8,13 @@ import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { editDeleteActions, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { automationsApi } from "@/data/api/automationsApi";
 import { AUTOMATION_TEMPLATES, type AutomationsOverview, type AutomationTemplate, type FlowSummary } from "@/data/models/automations";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { usePlanLocked } from "@/features/settings/hooks";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, SectionLabel, SettingsPage } from "@/features/settings/ui";
 
@@ -32,7 +34,9 @@ const FlowRow = memo(function FlowRow({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const actions = manage ? editDeleteActions(t, () => openBuilder(item.id), () => onDelete(item)) : [];
   return (
+    <SwipeRow actions={actions}>
     <GlassSurface variant="card" className="flex-row items-center">
       <AnimatedPressable
         onPress={() => openBuilder(item.id)}
@@ -60,20 +64,9 @@ const FlowRow = memo(function FlowRow({
         trackColor={{ false: colors.border, true: colors.brand }}
         thumbColor="#FFFFFF"
       />
-      {manage ? (
-        <AnimatedPressable
-          onPress={() => onDelete(item)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t("delete")}, ${item.name}`}
-          hitSlop={6}
-          className="mx-1 h-10 w-10 items-center justify-center rounded-full"
-        >
-          <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
-        </AnimatedPressable>
-      ) : (
-        <View className="w-3" />
-      )}
+      {manage ? <RowMenuButton title={item.name} actions={actions} /> : <View className="w-3" />}
     </GlassSurface>
+    </SwipeRow>
   );
 });
 
@@ -138,6 +131,7 @@ export function AutomationsScreen() {
     onSuccess: (flow) => openBuilder(flow.id),
   });
 
+  const [search, setSearch] = useState("");
   const onToggle = useCallback((f: FlowSummary) => toggle.mutate(f), [toggle]);
   const onDelete = useCallback(
     (f: FlowSummary) =>
@@ -162,11 +156,21 @@ export function AutomationsScreen() {
       <PlanGate>
         {query.data ? (
           <FlatList
-            data={query.data.flows}
+            data={query.data.flows.filter((f) => matchesSearch(search, f.name))}
+            keyboardDismissMode="on-drag"
             keyExtractor={(f) => f.id}
             renderItem={renderItem}
             ItemSeparatorComponent={Separator}
-            ListHeaderComponent={<Header data={query.data} onTemplate={(tpl) => template.mutate(tpl)} busy={template.isPending} />}
+            ListHeaderComponent={
+              <>
+                <Header data={query.data} onTemplate={(tpl) => template.mutate(tpl)} busy={template.isPending} />
+                {query.data.flows.length ? (
+                  <View className="pb-3">
+                    <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
+                  </View>
+                ) : null}
+              </>
+            }
             ListEmptyComponent={<EmptyState title={t("flowEmptyTitle")} body={t("flowEmptyBody")} />}
             contentContainerClassName="pb-12"
             refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}

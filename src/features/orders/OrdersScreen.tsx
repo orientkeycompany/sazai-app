@@ -116,7 +116,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
   const query = useWorkspaceInfinite<OrderPage>(
     ["orders", { status, search }],
     (cursor) => ordersApi.list({ status, search }, cursor),
-    { staleTime: 60_000, enabled: !locked },
+    { staleTime: 60_000, enabled: !locked, keepPrevious: true },
   );
   const summary = query.data?.pages[0]?.summary ?? null;
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);

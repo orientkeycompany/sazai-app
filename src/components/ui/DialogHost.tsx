@@ -1,0 +1,85 @@
+import * as Haptics from "expo-haptics";
+import { useEffect } from "react";
+import { Modal, Platform, Pressable, Text, View } from "react-native";
+import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { cn } from "@/core/utils/cn";
+import { useDialogStore } from "@/state/dialogStore";
+
+function DialogButton({ label, tone, onPress }: { label: string; tone: "primary" | "danger" | "cancel"; onPress: () => void }) {
+  return (
+    <AnimatedPressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className={cn(
+        "min-h-[46px] flex-1 items-center justify-center rounded-[14px] px-4",
+        tone === "danger" ? "bg-danger" : tone === "primary" ? "bg-brand" : "border border-border bg-surface",
+      )}
+    >
+      <Text numberOfLines={1} className={cn("font-sans-semibold text-[15px]", tone === "cancel" ? "text-ink" : "text-white")}>
+        {label}
+      </Text>
+    </AnimatedPressable>
+  );
+}
+
+/** Renders the front queued dialog as its own Modal so it shows above sheets on iOS and Android. */
+export function DialogHost() {
+  const dialog = useDialogStore((s) => s.queue[0]);
+  const settle = useDialogStore((s) => s.settle);
+  const destructive = dialog?.actions.some((a) => a.tone === "danger") ?? false;
+
+  useEffect(() => {
+    if (dialog && destructive && Platform.OS !== "web") void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+  }, [dialog, destructive]);
+
+  if (!dialog) return null;
+  const stacked = dialog.actions.length > 1;
+  const cancel = () => settle(-1);
+
+  return (
+    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
+      <Animated.View entering={FadeIn.duration(160)} className="flex-1 items-center justify-center bg-black/50 px-6">
+        <Pressable className="absolute inset-0" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
+        <Animated.View
+          entering={ZoomIn.duration(200)}
+          accessibilityViewIsModal
+          accessibilityRole="alert"
+          className="w-full max-w-[360px] gap-4 rounded-[24px] border border-border bg-surface p-5"
+        >
+          <View className="gap-1.5">
+            <Text accessibilityRole="header" className="font-sans-bold text-[17px] text-ink">
+              {dialog.title}
+            </Text>
+            {dialog.message ? <Text className="font-sans text-[14.5px] leading-[21px] text-muted">{dialog.message}</Text> : null}
+          </View>
+          {stacked ? (
+            <View className="gap-2">
+              {dialog.actions.map((a, i) => (
+                <View key={a.label} className="flex-row">
+                  <DialogButton label={a.label} tone={a.tone === "danger" ? "danger" : "primary"} onPress={() => settle(i)} />
+                </View>
+              ))}
+              <View className="flex-row">
+                <DialogButton label={dialog.cancelLabel} tone="cancel" onPress={cancel} />
+              </View>
+            </View>
+          ) : (
+            <View className="flex-row gap-2.5">
+              <DialogButton label={dialog.cancelLabel} tone="cancel" onPress={cancel} />
+              {dialog.actions[0] ? (
+                <DialogButton
+                  label={dialog.actions[0].label}
+                  tone={dialog.actions[0].tone === "danger" ? "danger" : "primary"}
+                  onPress={() => settle(0)}
+                />
+              ) : null}
+            </View>
+          )}
+        </Animated.View>
+      </Animated.View>
+    </Modal>
+  );
+}

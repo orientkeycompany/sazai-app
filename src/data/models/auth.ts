@@ -78,9 +78,9 @@ export class NetworkError extends AppError {
 export class ServerError extends AppError {
   constructor(
     public readonly statusCode?: number,
-    message = "Server error",
+    public readonly serverMessage?: string,
   ) {
-    super(message);
+    super(serverMessage ?? "Server error");
     this.name = "ServerError";
   }
 }

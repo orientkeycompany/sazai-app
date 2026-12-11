@@ -1,5 +1,5 @@
 import * as DocumentPicker from "expo-document-picker";
-import { FileText, Plus, Trash2 } from "lucide-react-native";
+import { FileText, Plus } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
@@ -11,12 +11,14 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { editDeleteActions, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { timeAgo } from "@/core/utils/time";
 import { knowledgeApi, type KnowledgeInput, type KnowledgePage } from "@/data/api/aiApi";
 import type { UploadFile } from "@/data/api/inboxApi";
 import { KNOWLEDGE_FILE_TYPES, type KnowledgeDoc } from "@/data/models/ai";
 import { useWorkspaceInfinite, useWorkspaceMutation } from "@/data/query/workspaceQuery";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, SettingsPage, type PillTone } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
@@ -39,7 +41,9 @@ const DocRow = memo(function DocRow({ item, manage, onDelete }: { item: Knowledg
   const meta = [item.source_url ?? item.source_type, item.chunks_count ? t("knChunks", { count: item.chunks_count }) : null, timeAgo(item.created_at, t, i18n.language)]
     .filter(Boolean)
     .join(" · ");
+  const actions = manage ? editDeleteActions(t, undefined, () => onDelete(item)) : [];
   return (
+    <SwipeRow actions={actions}>
     <GlassSurface variant="card" className="flex-row items-center gap-3 p-3">
       <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-soft">
         <FileText size={18} strokeWidth={1.8} color={colors.brand} />
@@ -53,18 +57,9 @@ const DocRow = memo(function DocRow({ item, manage, onDelete }: { item: Knowledg
         </Text>
       </View>
       <Pill label={t(status.key)} tone={status.tone} />
-      {manage ? (
-        <AnimatedPressable
-          onPress={() => onDelete(item)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t("delete")}, ${item.title}`}
-          hitSlop={6}
-          className="h-10 w-10 items-center justify-center rounded-full"
-        >
-          <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
-        </AnimatedPressable>
-      ) : null}
+      <RowMenuButton title={item.title} actions={actions} />
     </GlassSurface>
+    </SwipeRow>
   );
 });
 
@@ -153,7 +148,9 @@ export function KnowledgeScreen() {
   const [adding, setAdding] = useState(false);
   const query = useWorkspaceInfinite<KnowledgePage>(["knowledge"], (cursor) => knowledgeApi.list(cursor), { staleTime: 60_000 });
   const first = query.data?.pages[0];
-  const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
+  const [search, setSearch] = useState("");
+  const allItems = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
+  const items = useMemo(() => allItems.filter((d) => matchesSearch(search, d.title, d.source_url, d.source_type)), [allItems, search]);
   const manage = first?.canManage ?? false;
   const full = first?.limit != null && first.used >= first.limit;
 
@@ -189,9 +186,15 @@ export function KnowledgeScreen() {
           {first.limit != null ? t("knUsage", { used: first.used, limit: first.limit }) : t("knUsageUnlimited", { count: first.used })}
         </Text>
       ) : null}
+      {allItems.length ? (
+        <View className="pb-3">
+          <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
+        </View>
+      ) : null}
       {query.data ? (
         <FlatList
           data={items}
+          keyboardDismissMode="on-drag"
           keyExtractor={(d) => d.id}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}

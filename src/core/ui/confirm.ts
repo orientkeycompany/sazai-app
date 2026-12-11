@@ -1,6 +1,5 @@
-import { Alert, Platform } from "react-native";
-
 import i18n from "@/l10n/i18n";
+import { showDialog } from "@/state/dialogStore";
 
 interface ConfirmOptions {
   title: string;
@@ -10,7 +9,7 @@ interface ConfirmOptions {
   destructive?: boolean;
 }
 
-/** Native confirm dialog (Alert); resolves true when the user confirms. */
+/** App confirm dialog (same look on iOS and Android); resolves true when the user confirms. */
 export function confirmNative({
   title,
   message,
@@ -18,18 +17,10 @@ export function confirmNative({
   cancelLabel = i18n.t("cancel"),
   destructive = false,
 }: ConfirmOptions): Promise<boolean> {
-  if (Platform.OS === "web") {
-    return Promise.resolve(globalThis.confirm?.(message ? `${title}\n\n${message}` : title) ?? false);
-  }
-  return new Promise((resolve) => {
-    Alert.alert(
-      title,
-      message,
-      [
-        { text: cancelLabel, style: "cancel", onPress: () => resolve(false) },
-        { text: confirmLabel, style: destructive ? "destructive" : "default", onPress: () => resolve(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
-  });
+  return showDialog({
+    title,
+    message,
+    cancelLabel,
+    actions: [{ label: confirmLabel, tone: destructive ? "danger" : "default" }],
+  }).then((index) => index === 0);
 }

@@ -227,6 +227,16 @@ describe("authApi", () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the provider message on a 5xx response", async () => {
+    global.fetch = jest.fn(async () =>
+      new Response(JSON.stringify({ error: { message: "OpenAI quota exceeded" } }), { status: 502 }),
+    ) as unknown as typeof fetch;
+
+    const error = await authApi.verifyPasswordResetCode("zana@sazai.net", "12345678").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect(formatApiError(error, (k) => k)).toBe("OpenAI quota exceeded");
+  });
+
   it("validates 64-character reset_token on verifyPasswordResetCode", async () => {
     global.fetch = jest.fn(async () =>
       new Response(

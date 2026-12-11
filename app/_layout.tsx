@@ -18,6 +18,7 @@ import { SplashView } from "@/components/ui/SplashView";
 import { useScheme, useThemeColors, useThemeVars } from "@/features/settings/theme";
 import { hydrateAppearance } from "@/features/settings/appearanceStore";
 import { useOnboardingStore } from "@/state/onboardingStore";
+import { DialogHost } from "@/components/ui/DialogHost";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { findLanguage } from "@/l10n/languages";
 import { useSessionStore } from "@/state/sessionStore";
@@ -158,6 +159,7 @@ function RootNavigator() {
           <StatusBar style={scheme === "dark" ? "light" : "dark"} />
           <Slot />
           <ToastHost />
+          <DialogHost />
         </View>
       </ThemeProvider>
     </VariableContextProvider>

@@ -1,30 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import {
-  BookOpen,
   Bot,
   CheckCircle2,
   CircleDollarSign,
   FlaskConical,
-  LayoutGrid,
   ListChecks,
-  Lock,
   Megaphone,
   MessageCircle,
-  Newspaper,
-  Package,
   PackageOpen,
   PackagePlus,
-  Radio,
   ShoppingBag,
-  Sparkles,
-  Store,
-  Ticket,
   TrendingDown,
   TrendingUp,
   Trophy,
   Users,
-  Zap,
   type LucideIcon,
 } from "lucide-react-native";
 import { memo, useEffect, useState, type ReactNode } from "react";
@@ -52,7 +42,6 @@ import { money } from "@/core/utils/money";
 import { dashboardApi } from "@/data/api/dashboardApi";
 import type { Dashboard } from "@/data/models/dashboard";
 import { ORDER_STATUS } from "@/features/orders/orderStatus";
-import { usePlanLocked } from "@/features/settings/hooks";
 import { DirChevron, Pill, useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
@@ -71,12 +60,10 @@ function useLayout() {
   const content = Math.min(width, MAX_WIDTH) - PAGE_PADDING * 2;
   const statCols = width >= 720 ? 4 : 2;
   const sectionCols = width >= 720 ? 2 : 1;
-  const shortcutCols = width >= 720 ? 6 : width >= 540 ? 4 : 3;
   const basis = (cols: number) => Math.floor((content - GAP * (cols - 1)) / cols);
   return {
     statBasis: basis(statCols),
     sectionBasis: basis(sectionCols),
-    shortcutBasis: Math.floor((content - 8 * (shortcutCols - 1)) / shortcutCols),
   };
 }
 
@@ -279,63 +266,6 @@ function CreditBar({ pct }: { pct: number }) {
   );
 }
 
-/** `paid` modules need an active plan; the screen itself shows the upgrade gate. */
-const SHORTCUTS: { href: string; label: string; Icon: LucideIcon; paid: boolean }[] = [
-  { href: "/products", label: "navProducts", Icon: Package, paid: true },
-  { href: "/contacts", label: "navContacts", Icon: Users, paid: false },
-  { href: "/campaigns", label: "navCampaigns", Icon: Megaphone, paid: false },
-  { href: "/channels", label: "navChannels", Icon: Radio, paid: true },
-  { href: "/ai-settings", label: "navAiSettings", Icon: Sparkles, paid: true },
-  { href: "/knowledge", label: "navKnowledge", Icon: BookOpen, paid: false },
-  { href: "/test-ai", label: "navTestAi", Icon: FlaskConical, paid: true },
-  { href: "/automations", label: "navAutomations", Icon: Zap, paid: true },
-  { href: "/posts", label: "navPosts", Icon: Newspaper, paid: true },
-  { href: "/tickets", label: "navTickets", Icon: Ticket, paid: true },
-  { href: "/stores", label: "navStores", Icon: Store, paid: true },
-];
-
-function Shortcuts({ index }: { index: number }) {
-  const { t } = useTranslation();
-  const colors = useThemeColors();
-  const locked = usePlanLocked();
-  const { shortcutBasis } = useLayout();
-  return (
-    <StaggeredItem index={index}>
-      <View className="mb-2 flex-row items-center gap-2 px-1">
-        <LayoutGrid {...ICON} color={colors.text2} />
-        <Text accessibilityRole="header" className="font-sans-semibold text-[16px] text-ink">
-          {t("navShortcuts")}
-        </Text>
-      </View>
-      <View className="flex-row flex-wrap gap-2">
-        {SHORTCUTS.map(({ href, label, Icon, paid }) => (
-          <AnimatedPressable
-            key={href}
-            onPress={go(href)}
-            accessibilityRole="button"
-            accessibilityLabel={paid && locked ? `${t(label)}, ${t("navNeedsPlan")}` : t(label)}
-            style={{ width: shortcutBasis }}
-          >
-            <GlassSurface variant="card" className="min-h-[84px] items-center justify-center gap-2 px-2 py-3">
-              <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-soft">
-                <Icon size={18} strokeWidth={1.75} color={colors.brand} />
-              </View>
-              <Text numberOfLines={2} className="text-center font-sans-medium text-[12.5px] leading-[16px] text-ink">
-                {t(label)}
-              </Text>
-              {paid && locked ? (
-                <View className="absolute end-2 top-2">
-                  <Lock size={12} strokeWidth={2} color={colors.faint} />
-                </View>
-              ) : null}
-            </GlassSurface>
-          </AnimatedPressable>
-        ))}
-      </View>
-    </StaggeredItem>
-  );
-}
-
 /** The four jobs an owner does most, on the header like Flutter's quick actions. */
 const QUICK_ACTIONS: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/products?new=1", label: "homeAddProduct", Icon: PackagePlus },
@@ -455,7 +385,6 @@ function DashboardBody({ data }: { data: Dashboard }) {
         </View>
       </StaggeredItem>
 
-      <Shortcuts index={1} />
 
       <View className="flex-row flex-wrap items-start gap-3">
         <Section title={t("yourTasks")} Icon={ListChecks} basis={sectionBasis} index={1}>

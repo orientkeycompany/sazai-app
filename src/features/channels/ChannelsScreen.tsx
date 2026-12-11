@@ -14,6 +14,7 @@ import type { Channel, ChannelsOverview, OAuthProvider } from "@/data/models/cha
 import { useInvalidate, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { EmailSheet, ManageChannelSheet, TelegramSheet, WebChatSheet, WhatsAppSheet } from "@/features/channels/ChannelSheets";
 import { channelLabel, channelMeta } from "@/features/inbox/channels";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { ErrorState, Pill, SectionLabel, SettingsPage, type PillTone } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
@@ -102,9 +103,11 @@ function Body({ data, onRefresh, refreshing }: { data: ChannelsOverview; onRefre
     return n ? t("chConnectedCount", { count: n }) : null;
   };
 
+  const [search, setSearch] = useState("");
   return (
     <ScrollView
       contentContainerClassName="gap-4 pb-12"
+      keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <Metrics data={data} />
@@ -112,8 +115,9 @@ function Body({ data, onRefresh, refreshing }: { data: ChannelsOverview; onRefre
       {data.channels.length ? (
         <>
           <SectionLabel text={t("chConnectedSection")} />
+          {data.channels.length > 3 ? <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} /> : null}
           <View className="gap-2.5">
-            {data.channels.map((c) => (
+            {data.channels.filter((c) => matchesSearch(search, c.name, c.channel_type)).map((c) => (
               <AnimatedPressable
                 key={c.id}
                 disabled={!manage}

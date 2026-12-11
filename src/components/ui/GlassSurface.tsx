@@ -202,19 +202,12 @@ export function GlassSurface({
   };
 
   return (
-    <View style={[radiusStyle, shadowStyle, style]} className={containerClassName}>
-      <View
-        style={[
-          radiusStyle,
-          borderStyle,
-          { overflow: "hidden" },
-        ]}
-      >
+    // Layout classes (flex-1, h-11, widths) must sit on the outer view or it collapses.
+    <View style={[radiusStyle, shadowStyle, style]} className={cn(containerClassName, className)}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, radiusStyle, borderStyle, { overflow: "hidden" }]}>
         {renderBackground()}
-        <View className={cn(className)}>
-          {children}
-        </View>
       </View>
+      {children}
     </View>
   );
 }

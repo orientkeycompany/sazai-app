@@ -1,5 +1,5 @@
 import * as Clipboard from "expo-clipboard";
-import { Copy, Monitor, Plus, Store as StoreIcon, Trash2 } from "lucide-react-native";
+import { Copy, Monitor, Plus, Store as StoreIcon } from "lucide-react-native";
 import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
@@ -11,13 +11,14 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { OptionPickerModal, type PickerOption } from "@/components/ui/OptionPickerModal";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { editDeleteActions, openRowMenu, SwipeRow } from "@/components/ui/SwipeRow";
+import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { timeAgo } from "@/core/utils/time";
 import { storesApi } from "@/data/api/storesApi";
 import { STORE_PLATFORMS, type PairCode, type Store, type StorePlatform } from "@/data/models/commerce";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { usePlanLocked } from "@/features/settings/hooks";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, ICON, ListRow, Pill, RowGroup, SectionLabel, SettingsPage, type PillTone } from "@/features/settings/ui";
 import { platformLabel, StoreEditorSheet } from "@/features/stores/StoreEditorSheet";
@@ -82,17 +83,7 @@ const StoreRow = memo(function StoreRow({
             body
           )}
         </View>
-        {manage ? (
-          <AnimatedPressable
-            onPress={() => onDelete(store)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("stoDisconnect")}, ${title}`}
-            hitSlop={6}
-            className="me-2 h-11 w-11 items-center justify-center rounded-full"
-          >
-            <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
-          </AnimatedPressable>
-        ) : null}
+        <RowMenuButton title={title} actions={actions} />
       </GlassSurface>
     </SwipeRow>
   );
@@ -159,6 +150,7 @@ export function StoresScreen() {
 
   const platforms: PickerOption<StorePlatform>[] = STORE_PLATFORMS.map((p) => ({ value: p, label: platformLabel(p, t) }));
   const data = query.data;
+  const [search, setSearch] = useState("");
   const manage = data?.can_manage ?? false;
   const refresh = () => void query.refetch();
 
@@ -181,6 +173,7 @@ export function StoresScreen() {
             contentContainerClassName="gap-2.5 pb-12"
             refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} />}
           >
+            {data.stores.length ? <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} /> : null}
             {data.stores.length === 0 ? (
               <EmptyState
                 title={t("stoEmptyTitle")}
@@ -188,7 +181,7 @@ export function StoresScreen() {
                 action={manage ? <SazButton label={t("stoAdd")} onPress={() => setChoosing(true)} /> : undefined}
               />
             ) : (
-              data.stores.map((store) => <StoreRow key={store.id} store={store} manage={manage} onEdit={edit} onDelete={onDelete} />)
+              data.stores.filter((s) => matchesSearch(search, s.name, s.domain, s.platform)).map((store) => <StoreRow key={store.id} store={store} manage={manage} onEdit={edit} onDelete={onDelete} />)
             )}
 
             {manage ? (

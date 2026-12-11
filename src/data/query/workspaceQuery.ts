@@ -23,14 +23,23 @@ export function useWorkspaceId(): number | null {
   return useSessionStore((s) => s.user?.workspace_id ?? null);
 }
 
-interface QueryOpts {
+interface QueryOpts<T = unknown> {
   enabled?: boolean;
   staleTime?: number;
-  refetchInterval?: number;
+  /** A number, or a function of the latest data (return false to stop polling). */
+  refetchInterval?: number | ((data: T | undefined) => number | false);
+  /** Keeps showing the last result while a filter/range key loads (same workspace only). */
+  keepPrevious?: boolean;
 }
 
+/** placeholderData that never carries data across a workspace switch. */
+const samePlaceholder =
+  (workspaceId: number | null, on?: boolean) =>
+  <D,>(prev: D | undefined, prevQuery?: { queryKey: QueryKey }): D | undefined =>
+    on && prevQuery?.queryKey[1] === (workspaceId ?? 0) ? prev : undefined;
+
 /** Workspace-scoped query; 5 min fresh by default. */
-export function useWorkspaceQuery<T>(key: [string, ...Part[]], fn: () => Promise<T>, opts: QueryOpts = {}) {
+export function useWorkspaceQuery<T>(key: [string, ...Part[]], fn: () => Promise<T>, opts: QueryOpts<T> = {}) {
   const workspaceId = useWorkspaceId();
   const [name, ...parts] = key;
   return useQuery({
@@ -39,7 +48,8 @@ export function useWorkspaceQuery<T>(key: [string, ...Part[]], fn: () => Promise
     enabled: Boolean(workspaceId) && (opts.enabled ?? true),
     staleTime: opts.staleTime ?? 5 * 60_000,
     gcTime: 30 * 60_000,
-    refetchInterval: opts.refetchInterval,
+    refetchInterval: typeof opts.refetchInterval === "function" ? (q) => (opts.refetchInterval as (d: T | undefined) => number | false)(q.state.data) : opts.refetchInterval,
+    placeholderData: samePlaceholder(workspaceId, opts.keepPrevious),
   });
 }
 
@@ -59,6 +69,7 @@ export function useWorkspaceInfinite<P extends CursorPage<unknown>>(
     enabled: Boolean(workspaceId) && (opts.enabled ?? true),
     staleTime: opts.staleTime ?? 5 * 60_000,
     gcTime: 30 * 60_000,
+    placeholderData: samePlaceholder(workspaceId, opts.keepPrevious),
   });
 }
 

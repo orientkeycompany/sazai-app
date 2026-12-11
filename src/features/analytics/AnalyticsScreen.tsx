@@ -206,7 +206,7 @@ export function AnalyticsScreen() {
   const colors = useThemeColors();
   const locked = usePlanLocked();
   const [range, setRange] = useState<AnalyticsRange>("7d");
-  const query = useWorkspaceQuery(["analytics", range], () => analyticsApi.metrics(range), { enabled: !locked, staleTime: 2 * 60_000 });
+  const query = useWorkspaceQuery(["analytics", range], () => analyticsApi.metrics(range), { enabled: !locked, staleTime: 2 * 60_000, keepPrevious: true });
   const exportCsv = useWorkspaceMutation({
     mutationFn: () => analyticsApi.exportCsv(range),
     onSuccess: (uri) =>
@@ -243,7 +243,9 @@ export function AnalyticsScreen() {
               {query.data.dates.start ? (
                 <SectionLabel text={query.data.dates.start === query.data.dates.end ? query.data.dates.start : `${query.data.dates.start} – ${query.data.dates.end}`} />
               ) : null}
-              <Report data={query.data} />
+              <View style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }} className="gap-4">
+                <Report data={query.data} />
+              </View>
             </>
           ) : query.isError ? (
             <ErrorState onRetry={() => void query.refetch()} />

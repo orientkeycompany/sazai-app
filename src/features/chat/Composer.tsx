@@ -3,7 +3,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Bot, Paperclip, SendHorizontal, StickyNote } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ActionSheetIOS, Alert, Platform, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -13,6 +13,7 @@ import type { SendInput, UploadFile } from "@/data/api/inboxApi";
 import { AttachSheet, DraftSheet, GifSheet, SavedRepliesSheet, type AttachChoice } from "@/features/chat/ChatSheets";
 import { useOwnTyping } from "@/features/chat/hooks";
 import { useThemeColors } from "@/features/settings/theme";
+import { confirmNative } from "@/core/ui/confirm";
 import { showToast } from "@/state/toastStore";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -49,14 +50,9 @@ export function Composer({ conversationId, aiHandling, closed, sending, takingOv
   };
 
   const sendAndClose = () => {
-    const title = t("chatSendAndClose");
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions({ options: [title, t("cancel")], cancelButtonIndex: 1 }, (i) => {
-        if (i === 0) send({ resolve: true });
-      });
-    } else {
-      Alert.alert(title, undefined, [{ text: t("cancel"), style: "cancel" }, { text: title, onPress: () => send({ resolve: true }) }]);
-    }
+    void confirmNative({ title: t("chatSendAndClose"), confirmLabel: t("chatSendAndClose") }).then((ok) => {
+      if (ok) send({ resolve: true });
+    });
   };
 
   const upload = (file: UploadFile, size?: number | null) => {

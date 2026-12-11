@@ -22,8 +22,6 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -42,6 +40,7 @@ import {
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceEditForm } from "@/components/ui/Skeleton";
 import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation";
+import { confirmNative } from "@/core/ui/confirm";
 import { cn } from "@/core/utils/cn";
 import { authApi } from "@/data/api/authApi";
 import { formatApiError } from "@/data/api/httpClient";
@@ -258,16 +257,9 @@ export function WorkspaceEditScreen() {
 
   const confirmAction = useCallback(
     (title: string, message: string, onConfirm: () => void) => {
-      if (Platform.OS === "web") {
-        if (typeof window !== "undefined" && window.confirm(`${title}\n\n${message}`)) {
-          onConfirm();
-        }
-        return;
-      }
-      Alert.alert(title, message, [
-        { text: t("close"), style: "cancel" },
-        { text: title, style: "destructive", onPress: onConfirm },
-      ]);
+      void confirmNative({ title, message, confirmLabel: title, cancelLabel: t("close"), destructive: true }).then((ok) => {
+        if (ok) onConfirm();
+      });
     },
     [t],
   );

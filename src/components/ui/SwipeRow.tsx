@@ -1,13 +1,16 @@
 import * as Haptics from "expo-haptics";
-import { Pencil, Trash2, type LucideIcon } from "lucide-react-native";
+import { EllipsisVertical, Pencil, Trash2, type LucideIcon } from "lucide-react-native";
 import { useCallback, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActionSheetIOS, Alert, Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { useThemeColors } from "@/features/settings/theme";
+import { showDialog } from "@/state/dialogStore";
 import { findLanguage } from "@/l10n/languages";
 
 export interface RowAction {
@@ -30,32 +33,40 @@ export function editDeleteActions(
   return actions;
 }
 
-/** Native action menu: the long-press fallback for swipe actions. */
+/** Action menu dialog: the long-press fallback for swipe actions. */
 export function openRowMenu(title: string, actions: RowAction[], cancelLabel: string): void {
   if (actions.length === 0) return;
-  if (Platform.OS === "ios") {
-    const options = [...actions.map((a) => a.label), cancelLabel];
-    const destructive = actions.findIndex((a) => a.tone === "danger");
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title,
-        options,
-        cancelButtonIndex: actions.length,
-        destructiveButtonIndex: destructive >= 0 ? destructive : undefined,
-      },
-      (index) => actions[index]?.onPress(),
-    );
-    return;
-  }
-  // Android alerts hold at most three buttons: cancel plus two actions.
-  Alert.alert(title, undefined, [
-    { text: cancelLabel, style: "cancel" },
-    ...actions.slice(0, 2).map((a) => ({
-      text: a.label,
-      style: a.tone === "danger" ? ("destructive" as const) : ("default" as const),
-      onPress: a.onPress,
-    })),
-  ]);
+  void showDialog({
+    title,
+    cancelLabel,
+    actions: actions.map((a) => ({ label: a.label, tone: a.tone === "danger" ? "danger" : "default", onPress: a.onPress })),
+  });
+}
+
+/** Visible fallback for swipe actions: one action shows its own icon, several open the menu. */
+export function RowMenuButton({ title, actions }: { title: string; actions: RowAction[] }) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  if (actions.length === 0) return null;
+  const single = actions.length === 1 ? actions[0] : null;
+  const Icon = single?.Icon ?? EllipsisVertical;
+  return (
+    <AnimatedPressable
+      onPress={() => (single ? single.onPress() : openRowMenu(title, actions, t("cancel")))}
+      accessibilityRole="button"
+      accessibilityLabel={single ? `${single.label}, ${title}` : `${t("rowMore")}, ${title}`}
+      hitSlop={6}
+      className="me-1.5 h-10 w-10 items-center justify-center rounded-full"
+    >
+      <Icon size={18} strokeWidth={1.9} color={single?.tone === "danger" ? colors.danger : colors.text2} />
+    </AnimatedPressable>
+  );
+}
+
+/** Hides the action layer at rest so it never peeks through a rounded or translucent row. */
+function ActionsLayer({ progress, children }: { progress: SharedValue<number>; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: progress.value > 0.01 ? 1 : 0 }));
+  return <Animated.View style={[{ flexDirection: "row" }, style]}>{children}</Animated.View>;
 }
 
 // One open row at a time across every list.
@@ -76,7 +87,8 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
   const self = useRef<SwipeableMethods>(null);
 
   const renderActions = useCallback(
-    (_p: unknown, _t: unknown, methods: SwipeableMethods) => (
+    (progress: SharedValue<number>, _t: unknown, methods: SwipeableMethods) => (
+      <ActionsLayer progress={progress}>
       <View className={grouped ? "flex-row items-stretch" : "flex-row items-stretch gap-2 ps-2"}>
         {actions.map((action) => {
           const bg =
@@ -102,6 +114,7 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
           );
         })}
       </View>
+      </ActionsLayer>
     ),
     [actions, colors, grouped],
   );

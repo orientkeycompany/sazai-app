@@ -31,6 +31,7 @@ import { notificationsApi, type NotificationPage } from "@/data/api/notification
 import type { AppNotification } from "@/data/models/notifications";
 import { useWorkspaceId, useWorkspaceMutation } from "@/data/query/workspaceQuery";
 import { notificationHref, useNotifications } from "@/features/notifications/hooks";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import {
   ConfirmSheet,
@@ -134,7 +135,8 @@ export function NotificationsScreen() {
   const category = filter === ALL || filter === UNREAD ? null : filter;
   const query = useNotifications({ unreadOnly: filter === UNREAD, category });
   const first = query.data?.pages[0];
-  const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
+  const [search, setSearch] = useState("");
+  const items = useMemo(() => (query.data?.pages.flatMap((p) => p.items) ?? []).filter((n) => matchesSearch(search, n.title, n.type)), [query.data, search]);
 
   // Patch every cached notifications list so a tap reads instantly, then let the server confirm.
   const patchRead = useCallback(
@@ -239,7 +241,8 @@ export function NotificationsScreen() {
 
   return (
     <SettingsPage title={t("notifications")} right={actions} scroll={false}>
-      <View className="pb-2">
+      <View className="gap-3 pb-2">
+        <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
         <FilterChips chips={chips} value={filter} onChange={setFilter} />
       </View>
       {query.data ? (

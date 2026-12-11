@@ -1,4 +1,4 @@
-import { Package, Plus, Search, SlidersHorizontal, Trash2, Upload, X } from "lucide-react-native";
+import { Package, Plus, Search, SlidersHorizontal, Upload, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
@@ -9,7 +9,7 @@ import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
-import { editDeleteActions, openRowMenu, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
+import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { cn } from "@/core/utils/cn";
 import { money } from "@/core/utils/money";
@@ -101,17 +101,7 @@ const ProductRow = memo(function ProductRow({
             body
           )}
         </View>
-        {manage ? (
-          <AnimatedPressable
-            onPress={() => onDelete(item)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("delete")}, ${item.name}`}
-            hitSlop={6}
-            className="me-2 h-11 w-11 items-center justify-center rounded-full"
-          >
-            <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
-          </AnimatedPressable>
-        ) : null}
+        <RowMenuButton title={item.name} actions={actions} />
       </GlassSurface>
     </SwipeRow>
   );
@@ -172,7 +162,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
   const query = useWorkspaceInfinite<CursorPage<Product>>(
     ["products", { search, category, stock }],
     (cursor) => productsApi.list({ search, category, stock }, cursor),
-    { staleTime: 60_000, enabled: !locked },
+    { staleTime: 60_000, enabled: !locked, keepPrevious: true },
   );
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const manage = summary.data?.can_manage ?? false;

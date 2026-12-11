@@ -21,7 +21,9 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerClassName="gap-2 py-1"
+      // ScrollView flexes by default: chips stretch tall in a column, collapse in a row.
+      style={{ flexGrow: 0, flexShrink: 0 }}
+      contentContainerClassName="items-center gap-2 py-1"
       keyboardShouldPersistTaps="handled"
     >
       {chips.map((chip) => {

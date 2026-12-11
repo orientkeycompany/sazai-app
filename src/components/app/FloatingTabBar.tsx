@@ -5,6 +5,7 @@ import {
   BarChart3,
   Home,
   MessageSquare,
+  Newspaper,
   Settings,
   ShoppingBag,
 } from "lucide-react-native";
@@ -43,7 +44,7 @@ interface BottomTabBarProps {
   };
 }
 
-const MAIN_TABS = new Set(["home", "inbox", "orders", "analytics"]);
+const MAIN_TABS = new Set(["home", "inbox", "orders", "posts", "analytics"]);
 
 function renderTabIcon(name: string, active: boolean, palette: { brand: string; faint: string }) {
   const color = active ? palette.brand : palette.faint;
@@ -55,6 +56,8 @@ function renderTabIcon(name: string, active: boolean, palette: { brand: string; 
       return <MessageSquare size={20} strokeWidth={strokeWidth} color={color} />;
     case "orders":
       return <ShoppingBag size={20} strokeWidth={strokeWidth} color={color} />;
+    case "posts":
+      return <Newspaper size={20} strokeWidth={strokeWidth} color={color} />;
     case "analytics":
       return <BarChart3 size={20} strokeWidth={strokeWidth} color={color} />;
     case "settings":
@@ -150,8 +153,11 @@ export function FloatingTabBar({
                 <View>
                   {renderTabIcon(route.name, isFocused, colors)}
                   {count > 0 ? (
-                    <View className="absolute -end-2.5 -top-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1">
-                      <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[9.5px] text-white">
+                    <View
+                      style={{ borderColor: colors.surface }}
+                      className="absolute -end-3 -top-2 h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] bg-danger px-1"
+                    >
+                      <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[10px] leading-[12px] text-white">
                         {count > 99 ? "99+" : count}
                       </Text>
                     </View>
@@ -160,7 +166,7 @@ export function FloatingTabBar({
                 <Text
                   numberOfLines={1}
                   className={cn(
-                    "mt-0.5 text-[10.5px]",
+                    "mt-0.5 text-[10px]",
                     isFocused
                       ? "font-sans-semibold text-brand"
                       : "font-sans-medium text-muted",

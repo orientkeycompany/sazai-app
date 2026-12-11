@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
-import Svg, { Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 
 import { useThemeColors } from "@/features/settings/theme";
 
@@ -51,8 +51,9 @@ export const LineChart = memo(function LineChart({ series, labels, summary }: { 
   const [width, onLayout] = useWidth();
   const max = Math.max(1, ...series.flatMap((s) => s.values));
   const n = Math.max(1, ...series.map((s) => s.values.length));
-  const x = (i: number) => (n === 1 ? width / 2 : (i / (n - 1)) * width);
+  const x = (i: number) => (n === 1 ? width / 2 : 4 + (i / (n - 1)) * (width - 8));
   const y = (v: number) => HEIGHT - 4 - (v / max) * (HEIGHT - 12);
+  const path = (values: number[]) => values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
 
   return (
     <View className="gap-2" accessible accessibilityLabel={summary}>
@@ -62,17 +63,25 @@ export const LineChart = memo(function LineChart({ series, labels, summary }: { 
             {[0.25, 0.5, 0.75].map((f) => (
               <Line key={f} x1={0} x2={width} y1={HEIGHT * f} y2={HEIGHT * f} stroke={colors.border} strokeWidth={1} />
             ))}
+            {series[0] && n > 1 ? (
+              <>
+                <Defs>
+                  <LinearGradient id="lineArea" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor={series[0].color} stopOpacity={0.22} />
+                    <Stop offset="1" stopColor={series[0].color} stopOpacity={0} />
+                  </LinearGradient>
+                </Defs>
+                <Path d={`${path(series[0].values)} L${x(n - 1).toFixed(1)},${HEIGHT} L0,${HEIGHT} Z`} fill="url(#lineArea)" />
+              </>
+            ) : null}
             {series.map((s) => (
-              <Path
-                key={s.label}
-                d={s.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}
-                stroke={s.color}
-                strokeWidth={2.2}
-                fill="none"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
+              <Path key={s.label} d={path(s.values)} stroke={s.color} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
             ))}
+            {series.map((s) =>
+              s.values.length ? (
+                <Circle key={`${s.label}-end`} cx={x(s.values.length - 1)} cy={y(s.values[s.values.length - 1])} r={3.5} fill={colors.surface} stroke={s.color} strokeWidth={2} />
+              ) : null,
+            )}
           </Svg>
         ) : null}
       </View>

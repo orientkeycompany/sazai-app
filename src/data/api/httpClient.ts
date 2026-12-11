@@ -164,7 +164,7 @@ export async function mobileEnvelope(
   }
 
   if (response.status >= 500 || response.status < 200) {
-    throw new ServerError(response.status);
+    throw new ServerError(response.status, await extractErrorMessage(response));
   }
 
   let decoded: unknown;
@@ -279,6 +279,9 @@ export function formatApiError(
       default:
         return t("errServer");
     }
+  }
+  if (error instanceof ServerError && error.serverMessage) {
+    return error.serverMessage;
   }
   if (error instanceof AppError) {
     return t("errServer");

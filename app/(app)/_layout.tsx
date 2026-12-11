@@ -33,6 +33,12 @@ export default function AppGroupLayout() {
       <Stack.Screen name="automations/index" />
       <Stack.Screen name="automations/builder" />
       <Stack.Screen name="channels/index" />
+      <Stack.Screen name="contacts/index" />
+      <Stack.Screen name="campaigns/index" />
+      <Stack.Screen name="campaigns/create" />
+      <Stack.Screen name="campaigns/[id]" />
+      <Stack.Screen name="tickets/index" />
+      <Stack.Screen name="tickets/[id]" />
     </Stack>
   );
 }

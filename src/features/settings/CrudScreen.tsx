@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useThemeColors } from "@/features/settings/theme";
-import { Plus, Trash2 } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, ScrollView, Switch, Text, View } from "react-native";
@@ -13,7 +13,7 @@ import type { PickerOption } from "@/components/ui/OptionPickerModal";
 import { PickerField } from "@/components/ui/PickerField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceList } from "@/components/ui/Skeleton";
-import { editDeleteActions, openRowMenu, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
+import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { cn } from "@/core/utils/cn";
 import {
   ConfirmSheet,
@@ -28,6 +28,7 @@ import {
   useSettingsMutation,
   useSettingsQuery,
 } from "@/features/settings/hooks";
+import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { showToast } from "@/state/toastStore";
 
 export type FieldValue = string | boolean | (string | number)[];
@@ -245,8 +246,6 @@ interface ItemRowProps {
 
 const ItemRow = memo(function ItemRow({ row, onPress, actions }: ItemRowProps) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
-  const remove = actions.find((a) => a.key === "delete");
   const body = (
     <View className="flex-row items-center gap-3 p-4">
       <View className="flex-1 gap-0.5">
@@ -279,17 +278,7 @@ const ItemRow = memo(function ItemRow({ row, onPress, actions }: ItemRowProps) {
             body
           )}
         </View>
-        {remove ? (
-          <AnimatedPressable
-            onPress={remove.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={`${remove.label}, ${row.title}`}
-            hitSlop={6}
-            className="me-2 h-11 w-11 items-center justify-center rounded-full"
-          >
-            <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
-          </AnimatedPressable>
-        ) : null}
+        <RowMenuButton title={row.title} actions={actions} />
       </GlassSurface>
     </SwipeRow>
   );
@@ -310,6 +299,8 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
     setEditing(null);
     setErrors({});
   }, []);
+
+  const [search, setSearch] = useState("");
 
   const saveMutation = useSettingsMutation({
     mutationFn: (vars: { id: number | null; body: Record<string, unknown> }) =>
@@ -413,7 +404,8 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
     );
   }
 
-  const items = data ? props.items(data) : [];
+  const allItems = data ? props.items(data) : [];
+  const items = data && search ? allItems.filter((i) => { const r = props.describe(i, data); return matchesSearch(search, r.title, r.subtitle, r.pill?.label); }) : allItems;
   const actions = editing?.item ? (props.rowActions?.(editing.item) ?? []) : [];
 
   return (
@@ -425,22 +417,30 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
           <SkeletonWorkspaceList rows={5} />
         )
       ) : (
+        <>
+        {allItems.length > 0 ? (
+          <View className="pb-3">
+            <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
+          </View>
+        ) : null}
         <FlatList
           data={items}
           keyExtractor={keyExtractor}
+          keyboardDismissMode="on-drag"
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
           ListHeaderComponent={props.header ? <View className="pb-3">{props.header(data)}</View> : undefined}
           ListEmptyComponent={
-            <EmptyState
-              title={props.copy.empty}
-              body={props.copy.emptyBody}
-              action={props.emptyAction?.(data)}
-            />
+            search ? (
+              <EmptyState title={t("searchNoMatches")} />
+            ) : (
+              <EmptyState title={props.copy.empty} body={props.copy.emptyBody} action={props.emptyAction?.(data)} />
+            )
           }
           contentContainerClassName="pb-12"
           showsVerticalScrollIndicator={false}
         />
+        </>
       )}
 
       <AppSheet padded

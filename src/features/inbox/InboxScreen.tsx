@@ -135,7 +135,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   const query = useWorkspaceInfinite<ConversationPage>(
     ["inbox", { folder, channel, search }],
     (cursor) => inboxApi.conversations({ folder, channel, search }, cursor),
-    { staleTime: 60_000 },
+    { staleTime: 60_000, keepPrevious: true },
   );
   const counts = query.data?.pages[0]?.counts ?? null;
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);

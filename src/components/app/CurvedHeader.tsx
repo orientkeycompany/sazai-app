@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Bell, ChevronDown, Search } from "lucide-react-native";
+import { Bell, ChevronDown, LayoutGrid, Search } from "lucide-react-native";
 import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, useWindowDimensions, View } from "react-native";
@@ -9,14 +9,16 @@ import Svg, {
   Circle,
   Defs,
   LinearGradient,
-  Path,
+  Rect,
   Stop,
 } from "react-native-svg";
 
+import { ShortcutsDrawer } from "@/components/app/ShortcutsDrawer";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useBadges } from "@/features/notifications/hooks";
+import { useThemeColors } from "@/features/settings/theme";
 import { useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
@@ -46,49 +48,36 @@ export const CurvedHeader = memo(function CurvedHeader({
   const insets = useSafeAreaInsets();
   const user = useSessionStore((s) => s.user);
   const isRtl = useIsRtl();
+  const colors = useThemeColors();
   const unread = useBadges()?.unread_notifications ?? 0;
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const name = user?.name ?? "";
   const workspaceName = user?.workspace_name ?? t("homeWorkspace");
 
-  // Grows with header content (quick actions) so cards overlap the curve instead of the page.
+  // Gradient sized from the measured header (every safe area); it fades into the page behind the quick actions.
   const [contentHeight, setContentHeight] = useState(0);
-  const waveHeight = Math.round(Math.max(insets.top + 168, contentHeight - 30));
-  const wave = 22;
+  const height = Math.round(contentHeight > 0 ? contentHeight : insets.top + 160);
   const w = Math.max(width, 320);
-
-  const wavePath = `M 0 0 L ${w} 0 L ${w} ${waveHeight - wave} C ${w * 0.72} ${waveHeight + 6} ${w * 0.36} ${waveHeight - wave * 1.9} 0 ${waveHeight - wave * 0.5} Z`;
 
   return (
     <View className="relative">
       <StatusBar style="light" />
-      <View
-        pointerEvents="none"
-        style={{ height: waveHeight, transform: [{ scaleX: isRtl ? -1 : 1 }] }}
-        className="absolute inset-x-0 top-0 overflow-hidden"
-      >
-        <Svg width={w} height={waveHeight}>
+      <View pointerEvents="none" style={{ height }} className="absolute inset-x-0 top-0 overflow-hidden">
+        <Svg width={w} height={height}>
           <Defs>
-            <LinearGradient id="sazHeaderGrad" x1="0" y1="0" x2="1" y2="1">
+            <LinearGradient id="sazHeaderGrad" x1={isRtl ? "1" : "0"} y1="0" x2={isRtl ? "0" : "1"} y2="1">
               <Stop offset="0" stopColor="#4A3BA0" />
               <Stop offset="1" stopColor="#6A54D8" />
             </LinearGradient>
+            <LinearGradient id="sazHeaderFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0.45" stopColor={colors.page} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.page} stopOpacity={1} />
+            </LinearGradient>
           </Defs>
-          <Path d={wavePath} fill="url(#sazHeaderGrad)" />
-          <Circle
-            cx={w * 0.92}
-            cy={waveHeight * 0.16}
-            r={w * 0.22}
-            fill="#FFFFFF"
-            fillOpacity={0.09}
-          />
-          <Circle
-            cx={w * 0.07}
-            cy={waveHeight * 0.82}
-            r={w * 0.18}
-            fill="#FFFFFF"
-            fillOpacity={0.07}
-          />
+          <Rect width={w} height={height} fill="url(#sazHeaderGrad)" />
+          <Circle cx={isRtl ? w * 0.08 : w * 0.92} cy={height * 0.12} r={w * 0.22} fill="#FFFFFF" fillOpacity={0.08} />
+          <Rect width={w} height={height} fill="url(#sazHeaderFade)" />
         </Svg>
       </View>
 
@@ -143,23 +132,39 @@ export const CurvedHeader = memo(function CurvedHeader({
                 </AnimatedPressable>
               </GlassSurface>
 
+              <View>
+                <GlassSurface variant="header-pill" interactive>
+                  <AnimatedPressable
+                    onPress={() => router.push("/(app)/notifications")}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      unread > 0 ? `${t("notifications")}, ${t("ntfUnreadCount", { count: unread })}` : t("notifications")
+                    }
+                    className="h-[38px] w-[38px] items-center justify-center"
+                  >
+                    <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
+                  </AnimatedPressable>
+                </GlassSurface>
+                {unread > 0 ? (
+                  <View
+                    pointerEvents="none"
+                    className="absolute -end-1 -top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] border-white bg-danger px-1"
+                  >
+                    <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[10px] leading-[12px] text-white">
+                      {unread > 99 ? "99+" : unread}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
               <GlassSurface variant="header-pill" interactive>
                 <AnimatedPressable
-                  onPress={() => router.push("/(app)/notifications")}
+                  onPress={() => setDrawerOpen(true)}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    unread > 0 ? `${t("notifications")}, ${t("ntfUnreadCount", { count: unread })}` : t("notifications")
-                  }
+                  accessibilityLabel={t("navShortcuts")}
                   className="h-[38px] w-[38px] items-center justify-center"
                 >
-                  <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
-                  {unread > 0 ? (
-                    <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border border-white bg-danger px-1">
-                      <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[10px] text-white">
-                        {unread > 99 ? "99+" : unread}
-                      </Text>
-                    </View>
-                  ) : null}
+                  <LayoutGrid size={18} strokeWidth={1.85} color="#FFFFFF" />
                 </AnimatedPressable>
               </GlassSurface>
             </View>
@@ -169,6 +174,7 @@ export const CurvedHeader = memo(function CurvedHeader({
         </View>
       </SafeAreaView>
 
+      <ShortcutsDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <WorkspaceSwitcherSheet
         visible={switcherOpen}
         onClose={() => setSwitcherOpen(false)}
