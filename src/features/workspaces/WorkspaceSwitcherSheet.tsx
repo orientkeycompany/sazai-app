@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useThemeColors } from "@/features/settings/theme";
 import { router } from "expo-router";
 import { Building2, Check, Pencil, Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -24,6 +25,7 @@ export function WorkspaceSwitcherSheet({
   visible,
   onClose,
 }: WorkspaceSwitcherSheetProps) {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const user = useSessionStore((s) => s.user);
@@ -45,7 +47,7 @@ export function WorkspaceSwitcherSheet({
       if (updated.workspace_name) {
         showToast(updated.workspace_name, { tone: "success" });
       }
-      router.replace("/(app)/home");
+      router.replace("/(app)/(tabs)/home");
     },
     onError: (err) => {
       showToast(formatApiError(err, t), { tone: "error" });
@@ -72,7 +74,7 @@ export function WorkspaceSwitcherSheet({
                 onClose();
                 setTimeout(() => router.push("/(app)/workspace-edit"), 60);
               }}
-              icon={<Pencil size={16} strokeWidth={1.85} color="#13111C" />}
+              icon={<Pencil size={16} strokeWidth={1.85} color={colors.ink} />}
             />
           ) : null}
           <SazButton
@@ -117,13 +119,13 @@ export function WorkspaceSwitcherSheet({
                 <View
                   className={cn(
                     "h-10 w-10 items-center justify-center rounded-full",
-                    active ? "bg-brand" : "bg-canvas",
+                    active ? "bg-brand" : "bg-field",
                   )}
                 >
                   <Building2
                     size={18}
                     strokeWidth={1.85}
-                    color={active ? "#FFFFFF" : "#4A4760"}
+                    color={active ? "#FFFFFF" : colors.text2}
                   />
                 </View>
 
@@ -145,7 +147,7 @@ export function WorkspaceSwitcherSheet({
                 </View>
 
                 {switchingThis ? (
-                  <ActivityIndicator size="small" color="#6A54D8" />
+                  <ActivityIndicator size="small" color={colors.brand} />
                 ) : active ? (
                   <View className="h-6 w-6 items-center justify-center rounded-full bg-brand">
                     <Check size={14} strokeWidth={2.5} color="#FFFFFF" />

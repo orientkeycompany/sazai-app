@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useThemeColors } from "@/features/settings/theme";
 import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck, ShieldOff } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,7 @@ import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
 
 export function TwoFactorSetupScreen() {
+  const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const isRtl = findLanguage(i18n.language).rtl;
   const user = useSessionStore((s) => s.user);
@@ -150,19 +152,19 @@ export function TwoFactorSetupScreen() {
   const activeAction = mutation.isPending ? mutation.variables?.action : undefined;
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-page">
       <View className="flex-row items-center gap-3 border-b border-border bg-surface px-5 py-3">
         <AnimatedPressable
           onPress={handleBack}
           accessibilityRole="button"
           accessibilityLabel={t("back")}
           hitSlop={8}
-          className="h-10 w-10 items-center justify-center rounded-full border border-[#E2E0EC] bg-surface"
+          className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
         >
           {isRtl ? (
-            <ArrowRight size={18} strokeWidth={1.75} color="#13111C" />
+            <ArrowRight size={18} strokeWidth={1.75} color={colors.ink} />
           ) : (
-            <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
+            <ArrowLeft size={18} strokeWidth={1.75} color={colors.ink} />
           )}
         </AnimatedPressable>
         <Text
@@ -175,7 +177,7 @@ export function TwoFactorSetupScreen() {
           className={
             enabled
               ? "rounded-full bg-success-bg px-3 py-1"
-              : "rounded-full bg-canvas px-3 py-1"
+              : "rounded-full bg-field px-3 py-1"
           }
         >
           <Text
@@ -199,7 +201,7 @@ export function TwoFactorSetupScreen() {
           <View className="gap-4 rounded-card border border-border bg-surface p-5">
             <View className="flex-row items-center gap-3">
               <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-soft">
-                <ShieldCheck size={22} strokeWidth={1.75} color="#6A54D8" />
+                <ShieldCheck size={22} strokeWidth={1.75} color={colors.brand} />
               </View>
               <View className="flex-1 gap-0.5">
                 <Text className="font-sans-semibold text-[16px] text-ink">
@@ -234,7 +236,7 @@ export function TwoFactorSetupScreen() {
         {!enabled && secret ? (
           <View className="gap-4 rounded-card border border-border bg-surface p-5">
             <View className="flex-row items-center gap-2.5">
-              <KeyRound size={20} strokeWidth={1.75} color="#6A54D8" />
+              <KeyRound size={20} strokeWidth={1.75} color={colors.brand} />
               <Text className="font-sans-semibold text-[15.5px] text-ink">
                 {t("twoFactorSecretLabel")}
               </Text>
@@ -244,7 +246,7 @@ export function TwoFactorSetupScreen() {
               {t("twoFactorSecretHint")}
             </Text>
 
-            <View className="rounded-field border border-border bg-canvas px-4 py-3">
+            <View className="rounded-field border border-border bg-field px-4 py-3">
               <Text
                 selectable
                 style={{ writingDirection: "ltr" }}
@@ -324,7 +326,7 @@ export function TwoFactorSetupScreen() {
 
             <View className="mt-2 gap-3 border-t border-divider pt-4">
               <View className="flex-row items-center gap-2">
-                <ShieldOff size={18} strokeWidth={1.75} color="#B91C1C" />
+                <ShieldOff size={18} strokeWidth={1.75} color={colors.danger} />
                 <Text className="font-sans-semibold text-[14.5px] text-danger">
                   {t("twoFactorDisableTitle")}
                 </Text>
@@ -363,7 +365,7 @@ export function TwoFactorSetupScreen() {
               {recoveryCodes.map((rc) => (
                 <View
                   key={rc}
-                  className="rounded-lg border border-border bg-canvas px-3 py-2"
+                  className="rounded-lg border border-border bg-field px-3 py-2"
                 >
                   <Text
                     selectable

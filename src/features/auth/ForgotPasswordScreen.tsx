@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useThemeColors } from "@/features/settings/theme";
 import { router } from "expo-router";
 import { Mail } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,6 +32,7 @@ import { showToast } from "@/state/toastStore";
 type Step = 1 | 2 | 3;
 
 export function ForgotPasswordScreen() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const confirmRef = useRef<TextInputHandle>(null);
 
@@ -239,7 +241,7 @@ export function ForgotPasswordScreen() {
               returnKeyType="send"
               ltr
               onSubmitEditing={() => void emailForm.handleSubmit((v) => sendCode(v.email))()}
-              icon={<Mail size={18} strokeWidth={1.75} color="#6B6880" />}
+              icon={<Mail size={18} strokeWidth={1.75} color={colors.muted} />}
               error={
                 emailForm.formState.errors.email?.message
                   ? t(emailForm.formState.errors.email.message)

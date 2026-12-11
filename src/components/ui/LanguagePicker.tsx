@@ -1,4 +1,6 @@
 import { Check, ChevronDown, Globe, Search, X } from "lucide-react-native";
+import { useIsRtl } from "@/features/settings/ui";
+import { useThemeColors } from "@/features/settings/theme";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Text, TextInput, View } from "react-native";
@@ -26,6 +28,8 @@ const LanguageTile = memo(function LanguageTile({
   selected,
   onSelect,
 }: LanguageTileProps) {
+  const appRtl = useIsRtl();
+  const align = { textAlign: appRtl ? "right" : "left" } as const;
   return (
     <AnimatedPressable
       onPress={() => onSelect(item.code)}
@@ -40,7 +44,7 @@ const LanguageTile = memo(function LanguageTile({
       <View
         className={cn(
           "h-10 w-10 items-center justify-center rounded-xl",
-          selected ? "bg-brand" : "bg-canvas",
+          selected ? "bg-brand" : "bg-field",
         )}
       >
         <Text
@@ -56,7 +60,7 @@ const LanguageTile = memo(function LanguageTile({
       <View className="flex-1 gap-0.5">
         <Text
           numberOfLines={1}
-          style={{ writingDirection: item.rtl ? "rtl" : "ltr" }}
+          style={{ writingDirection: item.rtl ? "rtl" : "ltr", ...align }}
           className="font-sans-semibold text-[15px] text-ink"
         >
           {item.native}
@@ -64,7 +68,7 @@ const LanguageTile = memo(function LanguageTile({
         {item.code !== "en" ? (
           <Text
             numberOfLines={1}
-            style={{ writingDirection: "ltr" }}
+            style={{ writingDirection: "ltr", ...align }}
             className="font-num text-[12px] text-muted"
           >
             {item.english}
@@ -72,7 +76,7 @@ const LanguageTile = memo(function LanguageTile({
         ) : null}
         <Text
           numberOfLines={1}
-          style={{ writingDirection: item.rtl ? "rtl" : "ltr" }}
+          style={{ writingDirection: item.rtl ? "rtl" : "ltr", ...align }}
           className="mt-0.5 font-sans text-[12.5px] text-muted"
         >
           {item.sample}
@@ -94,6 +98,7 @@ const LanguageTile = memo(function LanguageTile({
 });
 
 export const LanguageButton = memo(function LanguageButton() {
+  const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -137,14 +142,14 @@ export const LanguageButton = memo(function LanguageButton() {
           hitSlop={6}
           className="h-10 max-w-[175px] flex-row items-center gap-1.5 px-3"
         >
-          <Globe size={16} strokeWidth={1.85} color="#6A54D8" />
+          <Globe size={16} strokeWidth={1.85} color={colors.brand} />
           <Text
             numberOfLines={1}
             className="flex-shrink font-sans-semibold text-[13px] text-ink"
           >
             {current.native}
           </Text>
-          <ChevronDown size={14} strokeWidth={2} color="#6B6880" />
+          <ChevronDown size={14} strokeWidth={2} color={colors.muted} />
         </AnimatedPressable>
       </GlassSurface>
 
@@ -156,13 +161,13 @@ export const LanguageButton = memo(function LanguageButton() {
         onClose={() => setOpen(false)}
       >
         <View className="px-5 pt-3.5 pb-2.5">
-          <View className="h-11 flex-row items-center gap-2.5 rounded-field border border-[#E2E0EC] bg-surface-soft px-3.5">
-            <Search size={17} strokeWidth={1.75} color="#6B6880" />
+          <View className="h-11 flex-row items-center gap-2.5 rounded-field border border-border bg-surface-soft px-3.5">
+            <Search size={17} strokeWidth={1.75} color={colors.muted} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder={t("searchLanguageHint")}
-              placeholderTextColor="#B4B2C3"
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
               className="flex-1 font-sans text-[14.5px] text-ink"
@@ -174,7 +179,7 @@ export const LanguageButton = memo(function LanguageButton() {
                 accessibilityRole="button"
                 accessibilityLabel={t("close")}
               >
-                <X size={16} strokeWidth={1.75} color="#6B6880" />
+                <X size={16} strokeWidth={1.75} color={colors.muted} />
               </AnimatedPressable>
             ) : null}
           </View>
@@ -182,7 +187,7 @@ export const LanguageButton = memo(function LanguageButton() {
 
         {filtered.length === 0 ? (
           <View className="flex-1 items-center justify-center gap-2 px-6">
-            <Globe size={28} strokeWidth={1.5} color="#8A87A0" />
+            <Globe size={28} strokeWidth={1.5} color={colors.faint} />
             <Text className="font-sans text-[14px] text-muted">
               {t("languageNoMatch")}
             </Text>

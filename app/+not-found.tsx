@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 
 export default function NotFoundScreen() {
   return (
-    <View className="flex-1 items-center justify-center gap-3 bg-canvas px-6">
+    <View className="flex-1 items-center justify-center gap-3 bg-field px-6">
       <Text className="font-sans-semibold text-[18px] text-ink">
         Page not found
       </Text>

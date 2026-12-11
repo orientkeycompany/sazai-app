@@ -12,7 +12,11 @@ import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { VariableContextProvider } from "nativewind";
 import { SplashView } from "@/components/ui/SplashView";
+import { useScheme, useThemeColors, useThemeVars } from "@/features/settings/theme";
+import { hydrateAppearance } from "@/features/settings/appearanceStore";
+import { useOnboardingStore } from "@/state/onboardingStore";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { findLanguage } from "@/l10n/languages";
 import { useSessionStore } from "@/state/sessionStore";
@@ -35,10 +39,14 @@ const queryClient = new QueryClient({
 function RootNavigator() {
   const { i18n } = useTranslation();
   const isRtl = findLanguage(i18n.language).rtl;
+  const scheme = useScheme();
+  const themeVars = useThemeVars();
+  const colors = useThemeColors();
   const segments = useSegments();
   const status = useSessionStore((s) => s.status);
   const user = useSessionStore((s) => s.user);
   const pendingChallenge = useSessionStore((s) => s.pendingChallenge);
+  const onboardingSeen = useOnboardingStore((s) => s.seen);
   const bootstrap = useSessionStore((s) => s.bootstrap);
   const [minSplashDone, setMinSplashDone] = useState(false);
 
@@ -57,6 +65,8 @@ function RootNavigator() {
   useEffect(() => {
     void SplashScreen.hideAsync();
     void bootstrap();
+    void useOnboardingStore.getState().hydrate();
+    void hydrateAppearance();
     const timer = setTimeout(() => setMinSplashDone(true), 950);
     return () => clearTimeout(timer);
   }, [bootstrap]);
@@ -67,23 +77,29 @@ function RootNavigator() {
     }
   }, [isRtl]);
 
-  const ready = fontsLoaded && status !== "booting" && minSplashDone;
+  const ready =
+    fontsLoaded && status !== "booting" && minSplashDone && onboardingSeen !== null;
 
   useEffect(() => {
     if (!ready) return;
-    void SystemUI.setBackgroundColorAsync("#FFFFFF");
+    void SystemUI.setBackgroundColorAsync(colors.page);
 
     const segmentList = segments as string[];
     const firstSegment = segmentList[0];
     const secondSegment = segmentList[1];
     const inAuthGroup = firstSegment === "(auth)";
     const inAppGroup = firstSegment === "(app)";
+    const inOnboarding = firstSegment === "onboarding";
 
     if (status === "unauthenticated") {
       if (pendingChallenge) {
         if (!inAuthGroup || secondSegment !== "two-factor") {
           router.replace("/(auth)/two-factor");
         }
+        return;
+      }
+      if (!onboardingSeen) {
+        if (!inOnboarding) router.replace("/onboarding");
         return;
       }
       if (!inAuthGroup) {
@@ -93,6 +109,7 @@ function RootNavigator() {
     }
 
     if (status === "authenticated" && user) {
+      if (!onboardingSeen) useOnboardingStore.getState().complete();
       if (!user.email_verified) {
         if (!inAuthGroup || secondSegment !== "verify-email") {
           router.replace("/(auth)/verify-email");
@@ -106,21 +123,23 @@ function RootNavigator() {
         return;
       }
       if (!inAppGroup) {
-        router.replace("/(app)/home");
+        router.replace("/(app)/(tabs)/home");
       }
     }
-  }, [pendingChallenge, ready, segments, status, user]);
+  }, [colors.page, onboardingSeen, pendingChallenge, ready, segments, status, user]);
 
   if (!ready) {
     return <SplashView />;
   }
 
   return (
-    <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr" }}>
-      <StatusBar style="dark" />
-      <Slot />
-      <ToastHost />
-    </View>
+    <VariableContextProvider value={themeVars}>
+      <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
+        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+        <Slot />
+        <ToastHost />
+      </View>
+    </VariableContextProvider>
   );
 }
 

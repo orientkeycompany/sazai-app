@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react-native";
+import { useThemeColors } from "@/features/settings/theme";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -17,6 +18,7 @@ import { useToastStore } from "@/state/toastStore";
 export function ToastHost() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const current = useToastStore((s) => s.current);
   const hide = useToastStore((s) => s.hide);
 
@@ -43,18 +45,14 @@ export function ToastHost() {
   const isSuccess = current.tone === "success";
 
   const icon = isError ? (
-    <AlertCircle size={18} strokeWidth={2} color="#B91C1C" />
+    <AlertCircle size={18} strokeWidth={2} color={colors.danger} />
   ) : isSuccess ? (
-    <CheckCircle2 size={18} strokeWidth={2} color="#15803D" />
+    <CheckCircle2 size={18} strokeWidth={2} color={colors.success} />
   ) : (
-    <Info size={18} strokeWidth={2} color="#6A54D8" />
+    <Info size={18} strokeWidth={2} color={colors.brand} />
   );
 
-  const tint = isError
-    ? "rgba(254, 241, 241, 0.88)"
-    : isSuccess
-      ? "rgba(232, 247, 238, 0.88)"
-      : "rgba(255, 255, 255, 0.88)";
+  const tint = isError ? colors["danger-bg"] : isSuccess ? colors["success-bg"] : colors.surface;
 
   return (
     <View
@@ -88,7 +86,7 @@ export function ToastHost() {
             hitSlop={8}
             className="h-7 w-7 items-center justify-center rounded-full bg-black/5"
           >
-            <X size={14} strokeWidth={2} color="#4A4760" />
+            <X size={14} strokeWidth={2} color={colors.text2} />
           </AnimatedPressable>
         </GlassSurface>
       </Animated.View>

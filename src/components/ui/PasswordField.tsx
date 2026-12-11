@@ -1,4 +1,5 @@
 import { Eye, EyeOff, Lock } from "lucide-react-native";
+import { useThemeColors } from "@/features/settings/theme";
 import { forwardRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { type TextInputProps } from "react-native";
@@ -19,6 +20,7 @@ export const PasswordField = forwardRef<TextInputHandle, PasswordFieldProps>(
     ref,
   ) {
     const { t } = useTranslation();
+    const colors = useThemeColors();
     const [hidden, setHidden] = useState(true);
 
     return (
@@ -32,7 +34,7 @@ export const PasswordField = forwardRef<TextInputHandle, PasswordFieldProps>(
         autoCapitalize="none"
         autoCorrect={false}
         ltr
-        icon={<Lock size={18} strokeWidth={1.75} color="#6B6880" />}
+        icon={<Lock size={18} strokeWidth={1.75} color={colors.muted} />}
         suffix={
           <AnimatedPressable
             onPress={() => setHidden((prev) => !prev)}
@@ -42,9 +44,9 @@ export const PasswordField = forwardRef<TextInputHandle, PasswordFieldProps>(
             className="h-10 w-10 items-center justify-center"
           >
             {hidden ? (
-              <Eye size={18} strokeWidth={1.75} color="#6B6880" />
+              <Eye size={18} strokeWidth={1.75} color={colors.muted} />
             ) : (
-              <EyeOff size={18} strokeWidth={1.75} color="#6B6880" />
+              <EyeOff size={18} strokeWidth={1.75} color={colors.muted} />
             )}
           </AnimatedPressable>
         }

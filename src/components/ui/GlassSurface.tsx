@@ -5,6 +5,7 @@ import { StyleSheet, type StyleProp, View, type ViewStyle } from "react-native";
 
 import { getGlassTier } from "@/core/ui/glassCapabilities";
 import { cn } from "@/core/utils/cn";
+import { useScheme } from "@/features/settings/theme";
 
 export type GlassVariant = "card" | "pill" | "sheet" | "header-pill";
 
@@ -81,8 +82,14 @@ export function GlassSurface({
   style,
 }: GlassSurfaceProps) {
   const tier = getGlassTier();
+  const dark = useScheme() === "dark";
+  const tone = (value: string) =>
+    dark && !value.includes("0.18")
+      ? value.replace("255, 255, 255", "28, 28, 33").replace("226, 224, 236", "55, 54, 62")
+      : value;
   const radiusStyle = VARIANT_RADIUS_STYLE[variant];
-  const borderStyle = VARIANT_BORDER_STYLE[variant];
+  const rawBorder = VARIANT_BORDER_STYLE[variant];
+  const borderStyle = { ...rawBorder, ...(rawBorder.borderColor ? { borderColor: tone(String(rawBorder.borderColor)) } : {}) };
   const shadowStyle = VARIANT_SHADOW[variant];
 
   const isCard = variant === "card";
@@ -90,7 +97,9 @@ export function GlassSurface({
     tint ??
     (variant === "header-pill"
       ? "rgba(255, 255, 255, 0.18)"
-      : "rgba(255, 255, 255, 0.82)");
+      : dark
+        ? "rgba(28, 28, 33, 0.82)"
+        : "rgba(255, 255, 255, 0.82)");
 
   const renderBackground = () => {
     // Content cards stay crisp bright frosted white across all OS versions (Apple HIG)
@@ -101,7 +110,7 @@ export function GlassSurface({
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: tint ?? FALLBACK_OVERLAY.card },
+            { backgroundColor: tint ?? tone(FALLBACK_OVERLAY.card) },
           ]}
         />
       );
@@ -111,7 +120,7 @@ export function GlassSurface({
       return (
         <GlassView
           pointerEvents="none"
-          glassEffectStyle="clear"
+          glassEffectStyle={dark ? "regular" : "clear"}
           isInteractive={interactive}
           tintColor={defaultGlassTint}
           style={StyleSheet.absoluteFill}
@@ -134,9 +143,11 @@ export function GlassSurface({
             tint={
               variant === "header-pill"
                 ? "dark"
-                : tier === "ios-blur"
-                  ? "systemUltraThinMaterialLight"
-                  : "light"
+                : dark
+                  ? "dark"
+                  : tier === "ios-blur"
+                    ? "systemUltraThinMaterialLight"
+                    : "light"
             }
             experimentalBlurMethod={
               tier === "android-blur" ? "dimezisBlurView" : undefined
@@ -151,8 +162,8 @@ export function GlassSurface({
                 backgroundColor:
                   tint ??
                   (tier === "android-blur" && variant === "pill"
-                    ? "rgba(255, 255, 255, 0.78)"
-                    : BLUR_OVERLAY[variant]),
+                    ? tone("rgba(255, 255, 255, 0.78)")
+                    : tone(BLUR_OVERLAY[variant])),
               },
             ]}
           />
@@ -170,8 +181,8 @@ export function GlassSurface({
               backgroundColor:
                 tint ??
                 (variant === "pill"
-                  ? "rgba(255, 255, 255, 0.84)"
-                  : BLUR_OVERLAY[variant]),
+                  ? tone("rgba(255, 255, 255, 0.84)")
+                  : tone(BLUR_OVERLAY[variant])),
               backdropFilter: "blur(20px) saturate(180%)",
             } as unknown as ViewStyle,
           ]}
@@ -184,7 +195,7 @@ export function GlassSurface({
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: tint ?? FALLBACK_OVERLAY[variant] },
+          { backgroundColor: tint ?? tone(FALLBACK_OVERLAY[variant]) },
         ]}
       />
     );
@@ -200,7 +211,9 @@ export function GlassSurface({
         ]}
       >
         {renderBackground()}
-        <View className={cn(className)}>{children}</View>
+        <View className={cn(className)}>
+          {children}
+        </View>
       </View>
     </View>
   );

@@ -1,4 +1,5 @@
 import { Check, Search } from "lucide-react-native";
+import { useThemeColors } from "@/features/settings/theme";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -87,6 +88,7 @@ export function OptionPickerModal<T = string>({
   onClose,
 }: OptionPickerModalProps<T>) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -121,13 +123,13 @@ export function OptionPickerModal<T = string>({
     <AppSheet visible={visible} title={title} size="tall" onClose={handleClose}>
       {searchable ? (
         <View className="px-5 pt-3.5 pb-1">
-          <View className="h-11 flex-row items-center gap-2 rounded-field border border-[#E2E0EC] bg-surface-soft px-3.5">
-            <Search size={17} strokeWidth={1.75} color="#8A87A0" />
+          <View className="h-11 flex-row items-center gap-2 rounded-field border border-border bg-surface-soft px-3.5">
+            <Search size={17} strokeWidth={1.75} color={colors.faint} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder={searchPlaceholder ?? t("searchOptionHint")}
-              placeholderTextColor="#B4B2C3"
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
               className="flex-1 font-sans text-[14.5px] text-ink"

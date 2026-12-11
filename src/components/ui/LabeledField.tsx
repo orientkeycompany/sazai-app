@@ -1,4 +1,5 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from "react";
+import { useThemeColors } from "@/features/settings/theme";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
 import { cn } from "@/core/utils/cn";
@@ -35,6 +36,7 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
     ref,
   ) {
     const [focused, setFocused] = useState(false);
+    const colors = useThemeColors();
 
     return (
       <View className="w-full gap-1.5">
@@ -57,13 +59,13 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
               ? "border-danger"
               : focused
                 ? "border-brand"
-                : "border-[#E2E0EC]",
+                : "border-border",
           )}
         >
           {icon ? <View className="items-center justify-center">{icon}</View> : null}
           <TextInput
             ref={ref}
-            placeholderTextColor="#B4B2C3"
+            placeholderTextColor={colors.placeholder}
             onFocus={(e) => {
               setFocused(true);
               onFocus?.(e);

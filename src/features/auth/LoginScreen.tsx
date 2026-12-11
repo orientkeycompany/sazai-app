@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useThemeColors } from "@/features/settings/theme";
 import { router } from "expo-router";
 import { Mail } from "lucide-react-native";
 import { useCallback, useRef } from "react";
@@ -20,6 +21,7 @@ import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
 
 export function LoginScreen() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputHandle>(null);
   const restoreError = useSessionStore((s) => s.restoreError);
@@ -112,7 +114,7 @@ export function LoginScreen() {
             returnKeyType="next"
             ltr
             onSubmitEditing={() => passwordRef.current?.focus()}
-            icon={<Mail size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<Mail size={18} strokeWidth={1.75} color={colors.muted} />}
             error={errors.email?.message ? t(errors.email.message) : undefined}
           />
         )}

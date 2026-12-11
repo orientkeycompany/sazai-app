@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { useThemeColors } from "@/features/settings/theme";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
 
@@ -30,6 +31,7 @@ export function SazButton({
   compact = false,
   pill = false,
 }: SazButtonProps) {
+  const colors = useThemeColors();
   const isDisabled = disabled || loading;
 
   const handlePress = () => {
@@ -62,7 +64,7 @@ export function SazButton({
         {loading ? (
           <ActivityIndicator
             size="small"
-            color={variant === "primary" ? "#FFFFFF" : "#6A54D8"}
+            color={variant === "primary" ? "#FFFFFF" : colors.brand}
           />
         ) : null}
         <Text

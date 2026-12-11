@@ -1,12 +1,16 @@
 import { Stack } from "expo-router";
 
+import { useThemeColors } from "@/features/settings/theme";
+
 export default function AuthGroupLayout() {
+  const colors = useThemeColors();
+
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",
-        contentStyle: { backgroundColor: "#FFFFFF" },
+        contentStyle: { backgroundColor: colors.page },
       }}
     >
       <Stack.Screen name="verify-email" options={{ gestureEnabled: false }} />

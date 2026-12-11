@@ -36,7 +36,7 @@ export const SkeletonBox = memo(function SkeletonBox({
   return (
     <Animated.View
       style={[animatedStyle, style]}
-      className={cn("rounded-lg bg-[#E6E3F2]", className)}
+      className={cn("rounded-lg bg-divider", className)}
     />
   );
 });

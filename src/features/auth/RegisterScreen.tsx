@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useThemeColors } from "@/features/settings/theme";
 import { router } from "expo-router";
 import { Mail, User } from "lucide-react-native";
 import { useCallback, useRef } from "react";
@@ -19,6 +20,7 @@ import { useRegisterMutation } from "@/features/auth/useAuthMutations";
 import { showToast } from "@/state/toastStore";
 
 export function RegisterScreen() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const emailRef = useRef<TextInputHandle>(null);
   const passwordRef = useRef<TextInputHandle>(null);
@@ -102,7 +104,7 @@ export function RegisterScreen() {
             textContentType="name"
             returnKeyType="next"
             onSubmitEditing={() => emailRef.current?.focus()}
-            icon={<User size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<User size={18} strokeWidth={1.75} color={colors.muted} />}
             error={errors.name?.message ? t(errors.name.message) : undefined}
           />
         )}
@@ -128,7 +130,7 @@ export function RegisterScreen() {
             returnKeyType="next"
             ltr
             onSubmitEditing={() => passwordRef.current?.focus()}
-            icon={<Mail size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<Mail size={18} strokeWidth={1.75} color={colors.muted} />}
             error={errors.email?.message ? t(errors.email.message) : undefined}
           />
         )}

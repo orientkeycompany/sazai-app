@@ -11,6 +11,7 @@
 }
 
 @theme {
+  --color-page: #FFFFFF;
   --color-brand: #6A54D8;
   --color-brand-dark: #4B36B8;
   --color-brand-soft: #F1EEFD;

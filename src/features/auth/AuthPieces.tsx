@@ -1,4 +1,5 @@
 import { Mail } from "lucide-react-native";
+import { useThemeColors } from "@/features/settings/theme";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -74,9 +75,10 @@ interface AuthEmailCardProps {
 export const AuthEmailCard = memo(function AuthEmailCard({
   email,
 }: AuthEmailCardProps) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-center gap-2.5 rounded-field border border-border bg-surface px-3.5 py-3">
-      <Mail size={18} strokeWidth={1.75} color="#6A54D8" />
+      <Mail size={18} strokeWidth={1.75} color={colors.brand} />
       <Text
         numberOfLines={1}
         ellipsizeMode="middle"

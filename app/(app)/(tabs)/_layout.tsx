@@ -1,10 +1,12 @@
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { useThemeColors } from "@/features/settings/theme";
 import { FloatingTabBar } from "@/components/app/FloatingTabBar";
 
 export default function AppTabsLayout() {
   const { t } = useTranslation();
+  const colors = useThemeColors();
 
   return (
     <Tabs
@@ -18,7 +20,7 @@ export default function AppTabsLayout() {
       )}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: "#FFFFFF" },
+        sceneStyle: { backgroundColor: colors.page },
       }}
     >
       <Tabs.Screen name="home" options={{ title: t("tabHome") }} />

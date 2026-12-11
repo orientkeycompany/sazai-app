@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Bell, ChevronDown, Search } from "lucide-react-native";
@@ -16,6 +17,8 @@ import Svg, {
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
+import { dashboardApi } from "@/data/api/dashboardApi";
+import { useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
 function getInitials(name: string): string {
@@ -43,6 +46,14 @@ export const CurvedHeader = memo(function CurvedHeader({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const user = useSessionStore((s) => s.user);
+  const isRtl = useIsRtl();
+  const unread = useQuery({
+    queryKey: ["dashboard", user?.workspace_id ?? 0],
+    queryFn: dashboardApi.get,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    enabled: Boolean(user?.workspace_id),
+  }).data?.unread_notifications;
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const name = user?.name ?? "";
   const workspaceName = user?.workspace_name ?? t("homeWorkspace");
@@ -58,7 +69,7 @@ export const CurvedHeader = memo(function CurvedHeader({
       <StatusBar style="light" />
       <View
         pointerEvents="none"
-        style={{ height: waveHeight }}
+        style={{ height: waveHeight, transform: [{ scaleX: isRtl ? -1 : 1 }] }}
         className="absolute inset-x-0 top-0 overflow-hidden"
       >
         <Svg width={w} height={waveHeight}>
@@ -87,7 +98,7 @@ export const CurvedHeader = memo(function CurvedHeader({
       </View>
 
       <SafeAreaView edges={["top"]}>
-        <View className="mx-auto w-full max-w-[640px] px-5 pt-2 pb-10">
+        <View className="mx-auto w-full max-w-[1080px] px-5 pt-2 pb-10">
           <View className="flex-row items-center gap-2.5">
             <AnimatedPressable
               onPress={() => router.push("/(app)/(tabs)/settings")}
@@ -139,12 +150,15 @@ export const CurvedHeader = memo(function CurvedHeader({
 
               <GlassSurface variant="header-pill" interactive>
                 <AnimatedPressable
-                  onPress={() => router.push("/(app)/security")}
+                  onPress={() => router.push("/(app)/settings/notifications")}
                   accessibilityRole="button"
-                  accessibilityLabel={t("twoFactor")}
+                  accessibilityLabel={t("notifications")}
                   className="h-[38px] w-[38px] items-center justify-center"
                 >
                   <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
+                  {unread ? (
+                    <View className="absolute end-1 top-1 h-2.5 w-2.5 rounded-full border border-white bg-danger" />
+                  ) : null}
                 </AnimatedPressable>
               </GlassSurface>
             </View>

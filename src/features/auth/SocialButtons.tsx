@@ -224,7 +224,7 @@ export const SocialButtons = memo(function SocialButtons({
           accessibilityRole="button"
           accessibilityLabel={t("continueWithGoogle")}
           className={cn(
-            "h-12 flex-row items-center justify-between rounded-full border border-[#E2E0EC] bg-surface px-4",
+            "h-12 flex-row items-center justify-between rounded-full border border-border bg-surface px-4",
             isBusy && busyProvider !== "google" && "opacity-50",
           )}
         >

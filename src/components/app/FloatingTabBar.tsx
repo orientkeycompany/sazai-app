@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { useThemeColors } from "@/features/settings/theme";
 import { router } from "expo-router";
 import {
   BarChart3,
@@ -43,8 +44,8 @@ interface BottomTabBarProps {
 
 const MAIN_TABS = new Set(["home", "inbox", "orders", "analytics"]);
 
-function renderTabIcon(name: string, active: boolean) {
-  const color = active ? "#6A54D8" : "#8A87A0";
+function renderTabIcon(name: string, active: boolean, palette: { brand: string; faint: string }) {
+  const color = active ? palette.brand : palette.faint;
   const strokeWidth = active ? 2.1 : 1.75;
   switch (name) {
     case "home":
@@ -68,6 +69,7 @@ export function FloatingTabBar({
   navigation,
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const mainRoutes = state.routes.filter((r) => MAIN_TABS.has(r.name));
   const settingsRoute = state.routes.find((r) => r.name === "settings");
   const settingsFocused = settingsRoute
@@ -117,7 +119,7 @@ export function FloatingTabBar({
             shadowOffset: { width: 0, height: 4 },
             elevation: 6,
           }}
-          className="h-14 flex-1 flex-row items-center rounded-full border border-border/80 bg-white/95 px-1.5"
+          className="h-14 flex-1 flex-row items-center rounded-full border border-border/80 bg-surface/95 px-1.5"
         >
           {mainRoutes.map((route) => {
             const routeIndex = state.routes.findIndex((r) => r.key === route.key);
@@ -140,7 +142,7 @@ export function FloatingTabBar({
                   isFocused && "bg-brand-soft/80",
                 )}
               >
-                {renderTabIcon(route.name, isFocused)}
+                {renderTabIcon(route.name, isFocused, colors)}
                 <Text
                   numberOfLines={1}
                   className={cn(
@@ -166,7 +168,7 @@ export function FloatingTabBar({
               shadowOffset: { width: 0, height: 4 },
               elevation: 6,
             }}
-            className="h-14 w-14 items-center justify-center rounded-full border border-border/80 bg-white/95"
+            className="h-14 w-14 items-center justify-center rounded-full border border-border/80 bg-surface/95"
           >
             <Pressable
               onPress={() => {
@@ -187,7 +189,7 @@ export function FloatingTabBar({
                 settingsFocused && "bg-brand-soft/80",
               )}
             >
-              {renderTabIcon("settings", settingsFocused)}
+              {renderTabIcon("settings", settingsFocused, colors)}
             </Pressable>
           </View>
         ) : null}

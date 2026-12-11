@@ -90,16 +90,23 @@ export interface MobileRequestOptions {
   /** Path relative to `/api/mobile/v1/`, e.g. `auth/login` or `workspaces/options`. */
   path: string;
   body?: Record<string, unknown>;
+  query?: Record<string, string | number | undefined>;
   authenticated?: boolean;
   headers?: Record<string, string>;
 }
 
-export async function mobileRequest(
+/** Sends the request and returns the whole JSON envelope (`data`, `meta`, extras). */
+export async function mobileEnvelope(
   options: MobileRequestOptions,
 ): Promise<Record<string, unknown>> {
-  const { method, path, body, authenticated = false, headers: extraHeaders } = options;
+  const { method, path, body, query, authenticated = false, headers: extraHeaders } = options;
   const normalizedPath = path.replace(/^\/+/, "");
-  const url = `${env.apiBaseUrl}/api/mobile/v1/${normalizedPath}`;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const qs = search.toString();
+  const url = `${env.apiBaseUrl}/api/mobile/v1/${normalizedPath}${qs ? `?${qs}` : ""}`;
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -226,9 +233,17 @@ export async function mobileRequest(
     throw new ServerError(response.status);
   }
 
+  return record;
+}
+
+export async function mobileRequest(
+  options: MobileRequestOptions,
+): Promise<Record<string, unknown>> {
+  const record = await mobileEnvelope(options);
+  if (Object.keys(record).length === 0) return {};
   const data = record.data;
   if (!data || typeof data !== "object") {
-    throw new ServerError(response.status);
+    throw new ServerError();
   }
   return data as Record<string, unknown>;
 }

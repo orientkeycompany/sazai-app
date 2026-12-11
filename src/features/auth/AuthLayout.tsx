@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useThemeColors } from "@/features/settings/theme";
 import {
   ArrowLeft,
   ArrowRight,
@@ -52,9 +53,10 @@ interface AuthLayoutProps {
 }
 
 function HeroMedallion({ icon }: { icon: AuthHeroIcon }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-4 items-center">
-      <View className="relative h-24 w-24 items-center justify-center rounded-full bg-[#F4F2FC]">
+      <View className="relative h-24 w-24 items-center justify-center rounded-full bg-brand-soft">
         {icon === "brand" ? (
           <Image
             source={BRAND_ICON}
@@ -64,19 +66,19 @@ function HeroMedallion({ icon }: { icon: AuthHeroIcon }) {
             accessibilityIgnoresInvertColors
           />
         ) : icon === "register" ? (
-          <User size={38} strokeWidth={1.75} color="#6A54D8" />
+          <User size={38} strokeWidth={1.75} color={colors.brand} />
         ) : icon === "mail" ? (
-          <Mail size={38} strokeWidth={1.75} color="#6A54D8" />
+          <Mail size={38} strokeWidth={1.75} color={colors.brand} />
         ) : icon === "shield" ? (
-          <Shield size={38} strokeWidth={1.75} color="#6A54D8" />
+          <Shield size={38} strokeWidth={1.75} color={colors.brand} />
         ) : icon === "lock" ? (
-          <Lock size={38} strokeWidth={1.75} color="#6A54D8" />
+          <Lock size={38} strokeWidth={1.75} color={colors.brand} />
         ) : (
-          <Building2 size={38} strokeWidth={1.75} color="#6A54D8" />
+          <Building2 size={38} strokeWidth={1.75} color={colors.brand} />
         )}
 
         {icon === "register" ? (
-          <View className="absolute right-0.5 top-0.5 h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-white bg-brand">
+          <View className="absolute end-0.5 top-0.5 h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-white bg-brand">
             <Plus size={14} strokeWidth={2.5} color="#FFFFFF" />
           </View>
         ) : null}
@@ -99,6 +101,7 @@ export function AuthLayout({
   showBack = true,
   headerTitle,
 }: AuthLayoutProps) {
+  const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const isRtl = findLanguage(i18n.language).rtl;
   const canGoBack = showBack && (onBack !== undefined || router.canGoBack());
@@ -114,15 +117,15 @@ export function AuthLayout({
   };
 
   return (
-    <SafeAreaView className="relative flex-1 overflow-hidden bg-white">
+    <SafeAreaView className="relative flex-1 overflow-hidden bg-page">
       {/* Subtle ambient background shapes */}
       <View
         pointerEvents="none"
-        className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#F3F0FD]/70"
+        className="absolute -end-24 -top-24 h-64 w-64 rounded-full bg-brand-soft/70"
       />
       <View
         pointerEvents="none"
-        className="absolute -left-20 top-12 h-44 w-44 rounded-full bg-[#F6F4FE]/80"
+        className="absolute -start-20 top-12 h-44 w-44 rounded-full bg-brand-soft/80"
       />
 
       <KeyboardAvoidingView
@@ -142,9 +145,9 @@ export function AuthLayout({
                     className="h-10 w-10 items-center justify-center"
                   >
                     {isRtl ? (
-                      <ArrowRight size={18} strokeWidth={1.75} color="#13111C" />
+                      <ArrowRight size={18} strokeWidth={1.75} color={colors.ink} />
                     ) : (
-                      <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
+                      <ArrowLeft size={18} strokeWidth={1.75} color={colors.ink} />
                     )}
                   </AnimatedPressable>
                 </GlassSurface>

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useThemeColors } from "@/features/settings/theme";
 import { useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import {
@@ -89,6 +90,7 @@ function SelectField({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="gap-1.5">
       <Text className="font-sans-medium text-[13.5px] text-ink">
@@ -101,7 +103,7 @@ function SelectField({
         accessibilityLabel={label}
         className={cn(
           "h-12 flex-row items-center gap-2.5 rounded-field border bg-surface px-3.5",
-          error ? "border-danger" : "border-[#E2E0EC]",
+          error ? "border-danger" : "border-border",
         )}
       >
         {icon}
@@ -114,7 +116,7 @@ function SelectField({
         >
           {value || placeholder || ""}
         </Text>
-        <ChevronDown size={16} strokeWidth={1.85} color="#8A87A0" />
+        <ChevronDown size={16} strokeWidth={1.85} color={colors.faint} />
       </AnimatedPressable>
       {error ? (
         <Text className="font-sans text-[12.5px] text-danger">{error}</Text>
@@ -126,6 +128,7 @@ function SelectField({
 export function WorkspaceSetupScreen({
   mode = "setup",
 }: WorkspaceSetupScreenProps) {
+  const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const industryRef = useRef<TextInputHandle>(null);
@@ -224,7 +227,7 @@ export function WorkspaceSetupScreen({
       if (router.canGoBack()) {
         router.back();
       } else {
-        router.replace("/(app)/home");
+        router.replace("/(app)/(tabs)/home");
       }
     }
   }, [busy, isCreate, step]);
@@ -271,7 +274,7 @@ export function WorkspaceSetupScreen({
       {
         onSuccess: () => {
           showToast(t("workspaceSavedNotice"), { tone: "success" });
-          router.replace("/(app)/home");
+          router.replace("/(app)/(tabs)/home");
         },
         onError: (err) => {
           showToast(formatApiError(err, t), { tone: "error" });
@@ -400,7 +403,7 @@ export function WorkspaceSetupScreen({
                 placeholder={t("workspaceNameHint")}
                 returnKeyType="next"
                 onSubmitEditing={() => industryRef.current?.focus()}
-                icon={<Building2 size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Building2 size={18} strokeWidth={1.75} color={colors.muted} />}
                 error={
                   errors.name?.message ? t(errors.name.message) : undefined
                 }
@@ -421,7 +424,7 @@ export function WorkspaceSetupScreen({
                 placeholder={t("workspaceIndustryHint")}
                 returnKeyType="next"
                 onSubmitEditing={() => websiteRef.current?.focus()}
-                icon={<Briefcase size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Briefcase size={18} strokeWidth={1.75} color={colors.muted} />}
               />
             )}
           />
@@ -443,7 +446,7 @@ export function WorkspaceSetupScreen({
                 returnKeyType="done"
                 ltr
                 onSubmitEditing={handleNext}
-                icon={<Link2 size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Link2 size={18} strokeWidth={1.75} color={colors.muted} />}
                 error={
                   errors.website_url?.message
                     ? t(errors.website_url.message)
@@ -467,7 +470,7 @@ export function WorkspaceSetupScreen({
             error={countryError}
             disabled={busy}
             onPress={() => setPicker("country")}
-            icon={<Globe size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<Globe size={18} strokeWidth={1.75} color={colors.muted} />}
           />
 
           <SelectField
@@ -476,7 +479,7 @@ export function WorkspaceSetupScreen({
             value={timezone}
             disabled={busy}
             onPress={() => setPicker("timezone")}
-            icon={<Clock size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<Clock size={18} strokeWidth={1.75} color={colors.muted} />}
           />
         </>
       ) : null}
@@ -523,7 +526,7 @@ export function WorkspaceSetupScreen({
             value={currency}
             disabled={busy}
             onPress={() => setPicker("currency")}
-            icon={<Coins size={18} strokeWidth={1.75} color="#6B6880" />}
+            icon={<Coins size={18} strokeWidth={1.75} color={colors.muted} />}
           />
         </>
       ) : null}

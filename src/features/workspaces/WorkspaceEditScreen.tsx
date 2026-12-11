@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useThemeColors } from "@/features/settings/theme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import {
@@ -91,6 +92,7 @@ function SelectField({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   return (
     <View className="gap-1.5">
       <Text className="font-sans-medium text-[13.5px] text-ink">
@@ -101,7 +103,7 @@ function SelectField({
         onPress={disabled ? undefined : onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
-        className="h-12 flex-row items-center gap-2.5 rounded-field border border-[#E2E0EC] bg-surface px-3.5"
+        className="h-12 flex-row items-center gap-2.5 rounded-field border border-border bg-surface px-3.5"
       >
         {icon}
         <Text
@@ -113,13 +115,14 @@ function SelectField({
         >
           {value || placeholder || ""}
         </Text>
-        <ChevronDown size={16} strokeWidth={1.85} color="#8A87A0" />
+        <ChevronDown size={16} strokeWidth={1.85} color={colors.faint} />
       </AnimatedPressable>
     </View>
   );
 }
 
 export function WorkspaceEditScreen() {
+  const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const isRtl = findLanguage(i18n.language).rtl;
   const queryClient = useQueryClient();
@@ -218,7 +221,7 @@ export function WorkspaceEditScreen() {
     onSuccess: (updated) => {
       queryClient.clear();
       setAuthenticated(updated);
-      router.replace("/(app)/home");
+      router.replace("/(app)/(tabs)/home");
     },
     onError: (err) => {
       showToast(formatApiError(err, t), { tone: "error" });
@@ -230,7 +233,7 @@ export function WorkspaceEditScreen() {
     onSuccess: (updated) => {
       queryClient.clear();
       setAuthenticated(updated);
-      router.replace("/(app)/home");
+      router.replace("/(app)/(tabs)/home");
     },
     onError: (err) => {
       showToast(formatApiError(err, t), { tone: "error" });
@@ -325,7 +328,7 @@ export function WorkspaceEditScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
       <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
         <GlassSurface variant="pill" interactive>
           <AnimatedPressable
@@ -335,9 +338,9 @@ export function WorkspaceEditScreen() {
             className="h-10 w-10 items-center justify-center"
           >
             {isRtl ? (
-              <ArrowRight size={18} strokeWidth={1.75} color="#13111C" />
+              <ArrowRight size={18} strokeWidth={1.75} color={colors.ink} />
             ) : (
-              <ArrowLeft size={18} strokeWidth={1.75} color="#13111C" />
+              <ArrowLeft size={18} strokeWidth={1.75} color={colors.ink} />
             )}
           </AnimatedPressable>
         </GlassSurface>
@@ -373,7 +376,7 @@ export function WorkspaceEditScreen() {
                     onBlur={onBlur}
                     placeholder={t("workspaceNameHint")}
                     editable={canManage && !busy}
-                    icon={<Building2 size={18} strokeWidth={1.75} color="#6B6880" />}
+                    icon={<Building2 size={18} strokeWidth={1.75} color={colors.muted} />}
                     error={
                       errors.name?.message ? t(errors.name.message) : undefined
                     }
@@ -387,7 +390,7 @@ export function WorkspaceEditScreen() {
                 placeholder={t("workspaceIndustryHint")}
                 disabled={!canManage || busy}
                 onPress={() => setPicker("industry")}
-                icon={<Briefcase size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Briefcase size={18} strokeWidth={1.75} color={colors.muted} />}
               />
 
               <SelectField
@@ -396,7 +399,7 @@ export function WorkspaceEditScreen() {
                 placeholder={t("workspaceCompanySizeHint")}
                 disabled={!canManage || busy}
                 onPress={() => setPicker("company_size")}
-                icon={<Users size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Users size={18} strokeWidth={1.75} color={colors.muted} />}
               />
 
               <Controller
@@ -414,7 +417,7 @@ export function WorkspaceEditScreen() {
                     autoCorrect={false}
                     ltr
                     editable={canManage && !busy}
-                    icon={<Link2 size={18} strokeWidth={1.75} color="#6B6880" />}
+                    icon={<Link2 size={18} strokeWidth={1.75} color={colors.muted} />}
                     error={
                       errors.website_url?.message
                         ? t(errors.website_url.message)
@@ -437,7 +440,7 @@ export function WorkspaceEditScreen() {
                     keyboardType="phone-pad"
                     ltr
                     editable={canManage && !busy}
-                    icon={<Phone size={18} strokeWidth={1.75} color="#6B6880" />}
+                    icon={<Phone size={18} strokeWidth={1.75} color={colors.muted} />}
                   />
                 )}
               />
@@ -450,7 +453,7 @@ export function WorkspaceEditScreen() {
                 placeholder={t("workspaceCountryHint")}
                 disabled={!canManage || busy}
                 onPress={() => setPicker("country")}
-                icon={<Globe size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Globe size={18} strokeWidth={1.75} color={colors.muted} />}
               />
 
               <SelectField
@@ -459,7 +462,7 @@ export function WorkspaceEditScreen() {
                 value={timezone}
                 disabled={!canManage || busy}
                 onPress={() => setPicker("timezone")}
-                icon={<Clock size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Clock size={18} strokeWidth={1.75} color={colors.muted} />}
               />
 
               <SelectField
@@ -467,7 +470,7 @@ export function WorkspaceEditScreen() {
                 value={currency}
                 disabled={!canManage || busy}
                 onPress={() => setPicker("currency")}
-                icon={<Coins size={18} strokeWidth={1.75} color="#6B6880" />}
+                icon={<Coins size={18} strokeWidth={1.75} color={colors.muted} />}
               />
 
               <Controller
@@ -486,9 +489,9 @@ export function WorkspaceEditScreen() {
                       numberOfLines={4}
                       editable={canManage && !busy}
                       placeholder={t("workspaceDescriptionHint")}
-                      placeholderTextColor="#B4B2C3"
+                      placeholderTextColor={colors.placeholder}
                       textAlignVertical="top"
-                      className="min-h-[96px] rounded-field border border-[#E2E0EC] bg-surface p-3.5 font-sans text-[15px] text-ink"
+                      className="min-h-[96px] rounded-field border border-border bg-surface p-3.5 font-sans text-[15px] text-ink"
                     />
                   </View>
                 )}
@@ -522,7 +525,7 @@ export function WorkspaceEditScreen() {
                         () => leaveMutation.mutate(teamId),
                       )
                     }
-                    icon={<LogOut size={17} strokeWidth={1.75} color="#B91C1C" />}
+                    icon={<LogOut size={17} strokeWidth={1.75} color={colors.danger} />}
                   />
                 ) : null}
 
@@ -539,7 +542,7 @@ export function WorkspaceEditScreen() {
                         () => deleteMutation.mutate(teamId),
                       )
                     }
-                    icon={<Trash2 size={17} strokeWidth={1.75} color="#B91C1C" />}
+                    icon={<Trash2 size={17} strokeWidth={1.75} color={colors.danger} />}
                   />
                 ) : null}
               </GlassSurface>

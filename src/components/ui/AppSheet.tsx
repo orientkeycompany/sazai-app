@@ -1,4 +1,6 @@
 import { X } from "lucide-react-native";
+import { cn } from "@/core/utils/cn";
+import { useThemeColors } from "@/features/settings/theme";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,6 +24,8 @@ interface AppSheetProps {
   size?: "compact" | "tall";
   footer?: ReactNode;
   children: ReactNode;
+  /** Adds horizontal padding around the body. */
+  padded?: boolean;
 }
 
 export function AppSheet({
@@ -32,9 +36,11 @@ export function AppSheet({
   size = "tall",
   footer,
   children,
+  padded = false,
 }: AppSheetProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const isRtl = findLanguage(i18n.language).rtl;
 
   return (
@@ -68,7 +74,7 @@ export function AppSheet({
             width: "100%",
             maxWidth: 560,
             alignSelf: "center",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: colors.surface,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             maxHeight: size === "compact" ? "68%" : "86%",
@@ -82,7 +88,7 @@ export function AppSheet({
           }}
         >
           <View className="items-center pt-2.5 pb-1">
-            <View className="h-1 w-10 rounded-full bg-[#DAD6EC]" />
+            <View className="h-1 w-10 rounded-full bg-border" />
           </View>
 
           <View className="flex-row items-center justify-between gap-3 border-b border-divider px-5 py-3">
@@ -112,18 +118,18 @@ export function AppSheet({
               className="h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-soft"
               style={({ pressed }) => [pressed ? { opacity: 0.75 } : undefined]}
             >
-              <X size={18} strokeWidth={1.85} color="#4A4760" />
+              <X size={18} strokeWidth={1.85} color={colors.text2} />
             </Pressable>
           </View>
 
-          <View className={size === "tall" ? "flex-1" : "flex-shrink"}>
+          <View className={cn(size === "tall" ? "flex-1" : "flex-shrink", padded && "px-5 pt-3.5")}>
             {children}
           </View>
 
           {footer ? (
             <View
               style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-              className="border-t border-divider bg-white px-5 pt-3.5"
+              className="border-t border-divider bg-page px-5 pt-3.5"
             >
               {footer}
             </View>
