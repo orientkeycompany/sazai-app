@@ -48,10 +48,12 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { easeOut } from "@/core/motion/motion";
 import { cn } from "@/core/utils/cn";
+import { money } from "@/core/utils/money";
 import { dashboardApi } from "@/data/api/dashboardApi";
 import type { Dashboard } from "@/data/models/dashboard";
+import { ORDER_STATUS } from "@/features/orders/orderStatus";
 import { usePlanLocked } from "@/features/settings/hooks";
-import { DirChevron, Pill, useIsRtl, type PillTone } from "@/features/settings/ui";
+import { DirChevron, Pill, useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
 const MAX_WIDTH = 1080;
@@ -61,27 +63,7 @@ const ICON = { size: 18, strokeWidth: 1.75 } as const;
 
 const go = (href: string) => () => router.push(href as Href);
 
-function money(value: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return `${currency} ${Math.round(value)}`;
-  }
-}
-
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
-
-const ORDER_STATUS: Record<string, { key: string; tone: PillTone }> = {
-  pending: { key: "xStatusPending", tone: "warning" },
-  confirmed: { key: "statusConfirmed", tone: "info" },
-  shipped: { key: "statusShipped", tone: "info" },
-  delivered: { key: "statusDelivered", tone: "success" },
-  cancelled: { key: "statusCancelled", tone: "danger" },
-};
 
 /** Responsive column count from the usable width. */
 function useLayout() {
@@ -422,7 +404,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
   const nothingWaiting = data.waiting_chats === 0 && data.pending_orders === 0;
   const limit = data.credit_limit ?? 0;
   const pct = limit > 0 ? Math.min(100, Math.round((data.credits_used / limit) * 100)) : 0;
-  const fmt = (n: number, currency = data.currency) => money(n, currency, i18n.language);
+  const fmt = (n: number, currency = data.currency) => money(n, currency, i18n.language, 0);
   const plain = (n: number) => String(n);
 
   return (

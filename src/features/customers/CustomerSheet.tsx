@@ -5,20 +5,13 @@ import { Linking, ScrollView, Text, View } from "react-native";
 
 import { AppSheet } from "@/components/ui/AppSheet";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { money } from "@/core/utils/money";
 import { timeAgo } from "@/core/utils/time";
 import { contactsApi, ordersApi } from "@/data/api/crmApi";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { channelLabel, ContactAvatar } from "@/features/inbox/channels";
 import { useThemeColors } from "@/features/settings/theme";
 import { ErrorState, ListRow, Pill, RowGroup, SectionLabel, ToggleRow } from "@/features/settings/ui";
-
-function money(value: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency: currency || "USD", maximumFractionDigits: 2 }).format(value);
-  } catch {
-    return `${currency} ${value}`;
-  }
-}
 
 /** Customer profile from a chat: contact info, tags, opt-out, recent orders and other chats. */
 export function CustomerSheet({

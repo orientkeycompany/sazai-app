@@ -72,6 +72,12 @@ export const OrderSchema = z.looseObject({
     )
     .nullish()
     .transform((v) => v ?? []),
+  external_order_id: z.union([z.string(), z.number()]).nullish().transform((v) => (v == null ? null : String(v))),
+  external_sync_error: z.string().nullish().transform((v) => v ?? null),
   created_at: z.string().nullish().transform((v) => v ?? null),
+  confirmed_at: z.string().nullish().transform((v) => v ?? null),
+  shipped_at: z.string().nullish().transform((v) => v ?? null),
+  delivered_at: z.string().nullish().transform((v) => v ?? null),
+  cancelled_at: z.string().nullish().transform((v) => v ?? null),
 });
 export type Order = z.output<typeof OrderSchema>;

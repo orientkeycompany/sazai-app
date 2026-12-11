@@ -24,6 +24,9 @@ export default function AppGroupLayout() {
       <Stack.Screen name="security" />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="chat/[id]" />
+      <Stack.Screen name="orders/[id]" />
+      <Stack.Screen name="products/index" />
+      <Stack.Screen name="stores/index" />
     </Stack>
   );
 }

@@ -1,0 +1,11 @@
+import { router, type Href } from "expo-router";
+import { useEffect } from "react";
+
+/** Store OAuth returns to sazai://oauth/callback; the auth session reads it, so the router only needs to step back. */
+export default function OAuthCallbackRoute() {
+  useEffect(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/stores" as Href);
+  }, []);
+  return null;
+}

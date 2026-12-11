@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useThemeColors } from "@/features/settings/theme";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { memo, useCallback, useEffect, useRef, type ReactNode } from "react";
@@ -31,9 +31,9 @@ export function DirChevron({ size = 18, color }: { size?: number; color?: string
   return <Icon size={size} strokeWidth={1.75} color={color ?? colors.faint} />;
 }
 
-export function goBackToSettings(): void {
+export function goBackToSettings(fallback: Href = "/(app)/(tabs)/settings"): void {
   if (router.canGoBack()) router.back();
-  else router.replace("/(app)/(tabs)/settings");
+  else router.replace(fallback);
 }
 
 interface SettingsPageProps {
@@ -43,6 +43,8 @@ interface SettingsPageProps {
   footer?: ReactNode;
   /** `false` lets the child own scrolling (FlatList). */
   scroll?: boolean;
+  /** Where back goes when there is no history (deep links). */
+  fallback?: Href;
 }
 
 export function SettingsPage({
@@ -51,6 +53,7 @@ export function SettingsPage({
   right,
   footer,
   scroll = true,
+  fallback,
 }: SettingsPageProps) {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
@@ -62,7 +65,7 @@ export function SettingsPage({
       <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
         <GlassSurface variant="pill" interactive>
           <AnimatedPressable
-            onPress={goBackToSettings}
+            onPress={() => goBackToSettings(fallback)}
             accessibilityRole="button"
             accessibilityLabel={t("back")}
             className="h-10 w-10 items-center justify-center"

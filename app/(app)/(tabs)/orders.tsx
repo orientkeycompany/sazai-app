@@ -1,32 +1,12 @@
-import { ShoppingBag } from "lucide-react-native";
-import { useThemeColors } from "@/features/settings/theme";
-import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
+import { z } from "zod";
+
+import { ORDER_STATUSES } from "@/data/models/commerce";
+import { OrdersScreen } from "@/features/orders/OrdersScreen";
+
+const Params = z.object({ status: z.enum(ORDER_STATUSES).optional().catch(undefined) });
 
 export default function OrdersRoute() {
-  const colors = useThemeColors();
-  const { t } = useTranslation();
-
-  return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page px-5 pt-4 pb-28">
-      <Text
-        accessibilityRole="header"
-        className="font-sans-bold text-[24px] text-ink"
-      >
-        {t("tabOrders")}
-      </Text>
-      <View className="flex-1 items-center justify-center gap-3">
-        <View className="h-14 w-14 items-center justify-center rounded-full bg-brand-soft">
-          <ShoppingBag size={26} strokeWidth={1.75} color={colors.brand} />
-        </View>
-        <Text className="font-sans-semibold text-[16px] text-ink">
-          {t("ordersEmptyTitle")}
-        </Text>
-        <Text className="max-w-[260px] text-center font-sans text-[13.5px] text-muted">
-          {t("ordersEmptySubtitle")}
-        </Text>
-      </View>
-    </SafeAreaView>
-  );
+  const { status } = Params.parse(useLocalSearchParams());
+  return <OrdersScreen initialStatus={status} />;
 }

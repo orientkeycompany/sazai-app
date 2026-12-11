@@ -7,7 +7,7 @@ Goal: every Flutter v1 module (`SazAi app/lib/features/*`) rebuilt in the Expo a
 | `phases-01-ux-fixes.md` | UX fixes: native confirm dialogs, sheet animation, swipe rows, 2FA rebuild, dark-mode transitions | Done (code); needs on-device check |
 | `phases-02-home-notifications.md` | Home, Notifications, Badges, Presence, Push | Done (code); needs on-device check |
 | `phases-03-inbox-chat.md` | Inbox, Live chat, Reverb realtime, Customer sheet | Done (code); needs on-device check |
-| `phases-04-commerce.md` | Orders, Products, Stores | Not started |
+| `phases-04-commerce.md` | Orders, Products, Stores | Done (code); needs on-device check |
 | `phases-05-crm-campaigns.md` | Contacts, Campaigns/Templates, Posts, Tickets | Not started |
 | `phases-06-ai-channels-analytics.md` | AI settings, Test AI, Knowledge, Channels, Automations, Analytics | Not started |
 
