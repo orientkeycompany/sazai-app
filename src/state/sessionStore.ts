@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { unregisterPush } from "@/core/push/push";
 import { authApi, registerUnauthorizedHandler } from "@/data/api/authApi";
 import type {
   AuthUser,
@@ -91,6 +92,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 
   signOut: async () => {
+    await unregisterPush();
     await authApi.logout();
     set({
       status: "unauthenticated",

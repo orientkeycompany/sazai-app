@@ -89,17 +89,20 @@ export interface MobileRequestOptions {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** Path relative to `/api/mobile/v1/`, e.g. `auth/login` or `workspaces/options`. */
   path: string;
-  body?: Record<string, unknown>;
+  /** JSON object, or `FormData` for multipart uploads (fetch sets the boundary). */
+  body?: Record<string, unknown> | FormData;
   query?: Record<string, string | number | undefined>;
   authenticated?: boolean;
   headers?: Record<string, string>;
+  /** Overrides the 15 s default (uploads need longer). */
+  timeoutMs?: number;
 }
 
 /** Sends the request and returns the whole JSON envelope (`data`, `meta`, extras). */
 export async function mobileEnvelope(
   options: MobileRequestOptions,
 ): Promise<Record<string, unknown>> {
-  const { method, path, body, query, authenticated = false, headers: extraHeaders } = options;
+  const { method, path, body, query, authenticated = false, headers: extraHeaders, timeoutMs } = options;
   const normalizedPath = path.replace(/^\/+/, "");
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -122,19 +125,20 @@ export async function mobileEnvelope(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  if (body !== undefined) {
+  const multipart = body instanceof FormData;
+  if (body !== undefined && !multipart) {
     headers["Content-Type"] = "application/json; charset=utf-8";
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs ?? REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
     response = await fetch(url, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: multipart ? body : body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
   } catch {

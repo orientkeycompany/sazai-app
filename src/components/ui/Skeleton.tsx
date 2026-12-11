@@ -106,3 +106,28 @@ export const SkeletonWorkspaceList = memo(function SkeletonWorkspaceList({
     </View>
   );
 });
+
+/** Card rows with an optional leading avatar: the default list placeholder. */
+export const SkeletonList = memo(function SkeletonList({
+  rows = 6,
+  avatar = true,
+}: {
+  rows?: number;
+  avatar?: boolean;
+}) {
+  return (
+    <View className="gap-2.5">
+      {Array.from({ length: rows }).map((_, idx) => (
+        <GlassSurface key={idx} variant="card">
+          <View className="flex-row items-center gap-3 p-3.5">
+            {avatar ? <SkeletonBox className="h-10 w-10 rounded-xl" /> : null}
+            <View className="flex-1 gap-2">
+              <SkeletonBox className="h-3 w-24 rounded-md" />
+              <SkeletonBox className="h-4 w-4/5 rounded-md" />
+            </View>
+          </View>
+        </GlassSurface>
+      ))}
+    </View>
+  );
+});

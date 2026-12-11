@@ -42,5 +42,6 @@ Commit subject: conventional prefix (`feat`, `fix`, `refactor`, `perf`, `style`,
 ## Learned rules
 
 - When adding or changing translation strings, update only the English (`en`) language file (`src/l10n/en.json`) unless asked to localize others.
+- Any translation work (any language, any file) must use the `localize` skill and follow `.ai/rules/06-translations.md`.
 - Use the same design-matching skeleton loading animation for all loading states in the app, not only search.
 - When changing any backend mobile API, add a dedicated test for each mobile endpoint and run the test suite after every change.

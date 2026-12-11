@@ -1,9 +1,14 @@
 import { Stack } from "expo-router";
 
+import { useInboxRealtime } from "@/data/realtime/inboxRealtime";
+import { useAppPresence, usePushTaps } from "@/features/notifications/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 
 export default function AppGroupLayout() {
   const colors = useThemeColors();
+  useAppPresence();
+  usePushTaps();
+  useInboxRealtime();
 
   return (
     <Stack
@@ -17,6 +22,8 @@ export default function AppGroupLayout() {
       <Stack.Screen name="workspace-new" />
       <Stack.Screen name="workspace-edit" />
       <Stack.Screen name="security" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="chat/[id]" />
     </Stack>
   );
 }

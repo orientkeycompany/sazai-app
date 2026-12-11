@@ -12,6 +12,7 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cn } from "@/core/utils/cn";
+import { useBadges } from "@/features/notifications/hooks";
 
 interface TabRoute {
   key: string;
@@ -70,6 +71,9 @@ export function FloatingTabBar({
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const badges = useBadges();
+  const countFor = (name: string) =>
+    name === "inbox" ? badges?.waiting_conversations ?? 0 : name === "orders" ? badges?.pending_orders ?? 0 : 0;
   const mainRoutes = state.routes.filter((r) => MAIN_TABS.has(r.name));
   const settingsRoute = state.routes.find((r) => r.name === "settings");
   const settingsFocused = settingsRoute
@@ -129,6 +133,7 @@ export function FloatingTabBar({
               typeof options.tabBarLabel === "string"
                 ? options.tabBarLabel
                 : options.title ?? route.name;
+            const count = countFor(route.name);
 
             return (
               <Pressable
@@ -136,13 +141,22 @@ export function FloatingTabBar({
                 onPress={() => pressRoute(route.key, route.name, isFocused)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isFocused }}
-                accessibilityLabel={label}
+                accessibilityLabel={count > 0 ? `${label}, ${count}` : label}
                 className={cn(
                   "h-11 flex-1 items-center justify-center rounded-full",
                   isFocused && "bg-brand-soft/80",
                 )}
               >
-                {renderTabIcon(route.name, isFocused, colors)}
+                <View>
+                  {renderTabIcon(route.name, isFocused, colors)}
+                  {count > 0 ? (
+                    <View className="absolute -end-2.5 -top-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1">
+                      <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[9.5px] text-white">
+                        {count > 99 ? "99+" : count}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
                 <Text
                   numberOfLines={1}
                   className={cn(
@@ -183,7 +197,7 @@ export function FloatingTabBar({
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: settingsFocused }}
-              accessibilityLabel="Settings"
+              accessibilityLabel={descriptors[settingsRoute.key]?.options.title ?? settingsRoute.name}
               className={cn(
                 "h-11 w-11 items-center justify-center rounded-full",
                 settingsFocused && "bg-brand-soft/80",

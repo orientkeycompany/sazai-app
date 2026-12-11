@@ -1,16 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import {
+  BookOpen,
   Bot,
   CheckCircle2,
   CircleDollarSign,
+  FlaskConical,
+  LayoutGrid,
   ListChecks,
+  Lock,
+  Megaphone,
   MessageCircle,
+  Newspaper,
+  Package,
   PackageOpen,
+  PackagePlus,
+  Radio,
   ShoppingBag,
+  Sparkles,
+  Store,
+  Ticket,
   TrendingDown,
   TrendingUp,
   Trophy,
+  Users,
+  Zap,
   type LucideIcon,
 } from "lucide-react-native";
 import { memo, useEffect, useState, type ReactNode } from "react";
@@ -36,6 +50,7 @@ import { easeOut } from "@/core/motion/motion";
 import { cn } from "@/core/utils/cn";
 import { dashboardApi } from "@/data/api/dashboardApi";
 import type { Dashboard } from "@/data/models/dashboard";
+import { usePlanLocked } from "@/features/settings/hooks";
 import { DirChevron, Pill, useIsRtl, type PillTone } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
@@ -74,8 +89,13 @@ function useLayout() {
   const content = Math.min(width, MAX_WIDTH) - PAGE_PADDING * 2;
   const statCols = width >= 720 ? 4 : 2;
   const sectionCols = width >= 720 ? 2 : 1;
+  const shortcutCols = width >= 720 ? 6 : width >= 540 ? 4 : 3;
   const basis = (cols: number) => Math.floor((content - GAP * (cols - 1)) / cols);
-  return { statBasis: basis(statCols), sectionBasis: basis(sectionCols) };
+  return {
+    statBasis: basis(statCols),
+    sectionBasis: basis(sectionCols),
+    shortcutBasis: Math.floor((content - 8 * (shortcutCols - 1)) / shortcutCols),
+  };
 }
 
 /** Counts up to `value` with an ease-out curve; plain text when motion is reduced. */
@@ -277,6 +297,105 @@ function CreditBar({ pct }: { pct: number }) {
   );
 }
 
+/** `paid` modules need an active plan; the screen itself shows the upgrade gate. */
+const SHORTCUTS: { href: string; label: string; Icon: LucideIcon; paid: boolean }[] = [
+  { href: "/products", label: "navProducts", Icon: Package, paid: true },
+  { href: "/contacts", label: "navContacts", Icon: Users, paid: false },
+  { href: "/campaigns", label: "navCampaigns", Icon: Megaphone, paid: false },
+  { href: "/channels", label: "navChannels", Icon: Radio, paid: true },
+  { href: "/ai-settings", label: "navAiSettings", Icon: Sparkles, paid: true },
+  { href: "/knowledge", label: "navKnowledge", Icon: BookOpen, paid: false },
+  { href: "/test-ai", label: "navTestAi", Icon: FlaskConical, paid: true },
+  { href: "/automations", label: "navAutomations", Icon: Zap, paid: true },
+  { href: "/posts", label: "navPosts", Icon: Newspaper, paid: true },
+  { href: "/tickets", label: "navTickets", Icon: Ticket, paid: true },
+  { href: "/stores", label: "navStores", Icon: Store, paid: true },
+];
+
+function Shortcuts({ index }: { index: number }) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const locked = usePlanLocked();
+  const { shortcutBasis } = useLayout();
+  return (
+    <StaggeredItem index={index}>
+      <View className="mb-2 flex-row items-center gap-2 px-1">
+        <LayoutGrid {...ICON} color={colors.text2} />
+        <Text accessibilityRole="header" className="font-sans-semibold text-[16px] text-ink">
+          {t("navShortcuts")}
+        </Text>
+      </View>
+      <View className="flex-row flex-wrap gap-2">
+        {SHORTCUTS.map(({ href, label, Icon, paid }) => (
+          <AnimatedPressable
+            key={href}
+            onPress={go(href)}
+            accessibilityRole="button"
+            accessibilityLabel={paid && locked ? `${t(label)}, ${t("navNeedsPlan")}` : t(label)}
+            style={{ width: shortcutBasis }}
+          >
+            <GlassSurface variant="card" className="min-h-[84px] items-center justify-center gap-2 px-2 py-3">
+              <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-soft">
+                <Icon size={18} strokeWidth={1.75} color={colors.brand} />
+              </View>
+              <Text numberOfLines={2} className="text-center font-sans-medium text-[12.5px] leading-[16px] text-ink">
+                {t(label)}
+              </Text>
+              {paid && locked ? (
+                <View className="absolute end-2 top-2">
+                  <Lock size={12} strokeWidth={2} color={colors.faint} />
+                </View>
+              ) : null}
+            </GlassSurface>
+          </AnimatedPressable>
+        ))}
+      </View>
+    </StaggeredItem>
+  );
+}
+
+/** The four jobs an owner does most, on the header like Flutter's quick actions. */
+const QUICK_ACTIONS: { href: string; label: string; Icon: LucideIcon }[] = [
+  { href: "/products?new=1", label: "homeAddProduct", Icon: PackagePlus },
+  { href: "/campaigns/create", label: "homeNewCampaign", Icon: Megaphone },
+  { href: "/test-ai", label: "navTestAi", Icon: FlaskConical },
+  { href: "/contacts", label: "homeCustomers", Icon: Users },
+];
+
+function QuickActions() {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const { width } = useWindowDimensions();
+  const cols = width >= 540 ? 4 : 2;
+  const basis = Math.floor((Math.min(width, MAX_WIDTH) - PAGE_PADDING * 2 - 8 * (cols - 1)) / cols);
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {QUICK_ACTIONS.map(({ href, label, Icon }) => (
+        <AnimatedPressable
+          key={href}
+          onPress={go(href)}
+          accessibilityRole="button"
+          accessibilityLabel={t(label)}
+          style={{
+            width: basis,
+            shadowColor: "#000000",
+            shadowOpacity: 0.14,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 4,
+          }}
+          className="min-h-[52px] flex-row items-center gap-2.5 rounded-card bg-surface px-3 py-3"
+        >
+          <Icon size={19} strokeWidth={1.8} color={colors.brand} />
+          <Text numberOfLines={2} className="flex-1 font-sans-semibold text-[13px] leading-[17px] text-ink">
+            {t(label)}
+          </Text>
+        </AnimatedPressable>
+      ))}
+    </View>
+  );
+}
+
 function DashboardSkeleton() {
   const { statBasis, sectionBasis } = useLayout();
   return (
@@ -354,6 +473,8 @@ function DashboardBody({ data }: { data: Dashboard }) {
         </View>
       </StaggeredItem>
 
+      <Shortcuts index={1} />
+
       <View className="flex-row flex-wrap items-start gap-3">
         <Section title={t("yourTasks")} Icon={ListChecks} basis={sectionBasis} index={1}>
           {nothingWaiting ? (
@@ -368,7 +489,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
                   title={t("waitingForYou")}
                   subtitle={t("newChats")}
                   trailing={<Pill label={String(data.waiting_chats)} tone="warning" />}
-                  onPress={go("/(app)/(tabs)/inbox")}
+                  onPress={go("/(app)/(tabs)/inbox?filter=waiting")}
                 />
               ) : null}
               {data.pending_orders > 0 ? (
@@ -377,7 +498,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
                   title={t("awaitingConfirmation", { count: data.pending_orders })}
                   subtitle={t("taskOrdersSub")}
                   trailing={<Pill label={String(data.pending_orders)} tone="warning" />}
-                  onPress={go("/(app)/(tabs)/orders")}
+                  onPress={go("/(app)/(tabs)/orders?status=pending")}
                 />
               ) : null}
             </>
@@ -426,7 +547,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
                   trailing={
                     <Pill label={status ? t(status.key) : order.status} tone={status?.tone ?? "neutral"} />
                   }
-                  onPress={go("/(app)/(tabs)/orders")}
+                  onPress={go(`/orders/${order.id}`)}
                 />
               );
             })
@@ -457,7 +578,14 @@ function DashboardBody({ data }: { data: Dashboard }) {
         </Section>
 
         {data.low_stock.length > 0 ? (
-          <Section title={t("lowStock")} Icon={PackageOpen} basis={sectionBasis} index={5}>
+          <Section
+            title={t("lowStock")}
+            Icon={PackageOpen}
+            action={t("navProducts")}
+            onAction={go("/products")}
+            basis={sectionBasis}
+            index={5}
+          >
             {data.low_stock.map((product, i) => (
               <Row
                 key={product.id}
@@ -505,7 +633,9 @@ export function HomeScreen() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <CurvedHeader />
+        <CurvedHeader>
+          <QuickActions />
+        </CurvedHeader>
         <View className="mx-auto -mt-3 w-full max-w-[1080px] gap-3 px-5">
           {query.data ? (
             <DashboardBody data={query.data} />

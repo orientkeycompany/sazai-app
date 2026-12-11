@@ -2,9 +2,11 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LogOut } from "lucide-react-native";
 import { Share, Text, View } from "react-native";
 
 import { AppSheet } from "@/components/ui/AppSheet";
+import { SwipeRow } from "@/components/ui/SwipeRow";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -82,136 +84,17 @@ function PasswordSheet({ visible, hasPassword, onClose }: { visible: boolean; ha
   );
 }
 
-type PhoneMode = "on" | "off" | null;
-
-function PhoneSheet({ mode, channels, onClose }: { mode: PhoneMode; channels: string[]; onClose: () => void }) {
-  const { t } = useTranslation();
-  const setAuthenticated = useSessionStore((s) => s.setAuthenticated);
-  const refreshUser = useSessionStore((s) => s.refreshUser);
-  const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [channel, setChannel] = useState(channels[0] ?? "sms");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
-  const [codes, setCodes] = useState<string[] | null>(null);
-
-  const reset = () => {
-    setPassword("");
-    setCode("");
-    setSent(false);
-    setCodes(null);
-    onClose();
-  };
-  const send = useSettingsMutation({
-    mutationFn: () =>
-      settingsApi.sendPhoneCode({
-        password,
-        purpose: mode === "on" ? "enroll" : "current",
-        channel,
-        ...(mode === "on" ? { phone: phone.trim() } : {}),
-      }),
-    success: t("verificationCodeRequested"),
-    onSuccess: () => setSent(true),
-  });
-  const verify = useSettingsMutation({
-    mutationFn: async () => {
-      const recovery = code.length > 8;
-      const result = await settingsApi.verifyPhoneCode({
-        password,
-        ...(recovery ? { recovery_code: code } : { code }),
-      });
-      if (mode === "off") await settingsApi.disablePhoneFactor(password);
-      return result;
-    },
-    invalidate: ["security"],
-    onSuccess: async (result) => {
-      if (mode === "off") {
-        showToast(t("secPhoneOff"), { tone: "success" });
-        void refreshUser().then(setAuthenticated);
-        reset();
-      } else {
-        void refreshUser().then(setAuthenticated);
-        setCodes(result);
-      }
-    },
-  });
-  useBlockBackNavigation(send.isPending || verify.isPending);
-
-  return (
-    <AppSheet padded
-      visible={mode !== null}
-      title={codes ? t("secPhoneOnDone") : mode === "on" ? t("secPhoneOnTitle") : t("secPhoneOffTitle")}
-      subtitle={mode === "on" ? t("secPhoneOnBody") : t("secPhoneOffBody")}
-      onClose={send.isPending || verify.isPending ? () => undefined : reset}
-    >
-      <View className="gap-3.5 pb-4">
-        {codes ? (
-          <>
-            <Text className="font-sans text-[14px] text-text2">{t("saveRecoveryCodesHint")}</Text>
-            <Text selectable style={{ writingDirection: "ltr" }} className="rounded-field bg-field p-3.5 font-num text-[14px] leading-[24px] text-ink">
-              {codes.join("\n")}
-            </Text>
-            <SazButton variant="outline" label={t("twoFactorCopyCodes")} onPress={() => void Share.share({ message: codes.join("\n") })} />
-            <SazButton label={t("twoFactorCodesSaved")} onPress={reset} />
-          </>
-        ) : (
-          <>
-            <PasswordField label={t("password")} placeholder={t("twoFactorPasswordFor")} value={password} onChangeText={setPassword} />
-            {mode === "on" ? (
-              <>
-                <LabeledField label={t("secPhoneNumber")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" ltr placeholder="+964…" />
-                <Text className="font-sans text-[12.5px] text-muted">{t("secPhoneNumberHelp")}</Text>
-              </>
-            ) : null}
-            {channels.length > 1 ? (
-              <View className="gap-1.5">
-                <Text className="font-sans-medium text-[13.5px] text-text2">{t("secPhoneChannel")}</Text>
-                <View className="flex-row gap-2">
-                  {channels.map((c) => (
-                    <Chip key={c} label={c === "whatsapp" ? t("secPhoneWhatsapp") : t("secPhoneSms")} selected={channel === c} onPress={() => setChannel(c)} />
-                  ))}
-                </View>
-              </View>
-            ) : null}
-            <SazButton
-              variant={sent ? "outline" : "primary"}
-              label={sent ? t("secPhoneResend") : t("secPhoneSend")}
-              loading={send.isPending}
-              disabled={!password || (mode === "on" && phone.trim().length < 7)}
-              onPress={() => send.mutate()}
-            />
-            {sent ? (
-              <>
-                <LabeledField label={t("secPhoneVerifyTitle")} placeholder={t("secPhoneCodeHint")} value={code} onChangeText={setCode} keyboardType="number-pad" ltr />
-                <SazButton
-                  label={mode === "on" ? t("secPhoneVerify") : t("secPhoneOffConfirm")}
-                  loading={verify.isPending}
-                  disabled={code.length < 6}
-                  onPress={() => verify.mutate()}
-                />
-              </>
-            ) : null}
-          </>
-        )}
-      </View>
-    </AppSheet>
-  );
-}
-
 export function SecurityScreen() {
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const query = useSettingsQuery("security", settingsApi.securityOverview);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [phoneMode, setPhoneMode] = useState<PhoneMode>(null);
 
   return (
     <SettingsPage title={t("setSecurity")}>
       <QueryBoundary query={query} skeleton={<SkeletonWorkspaceList rows={4} />}>
         {(data) => {
-          const channels = data.phone_factor?.channels ?? [];
-          const phoneOn = data.two_factor_method === "phone";
-          const appOn = data.two_factor_method === "totp";
+          const tfaOn = data.two_factor_method === "totp" || data.two_factor_method === "phone";
           return (
             <>
               <SectionLabel text={t("secLoginSection")} />
@@ -226,18 +109,9 @@ export function SecurityScreen() {
                   <ListRow
                     title={t("twoFactor")}
                     subtitle={t("secTwoFactorSub")}
-                    trailing={<Pill label={appOn ? t("profileStatusOn") : t("secRecommended")} tone={appOn ? "success" : "warning"} />}
+                    trailing={<Pill label={tfaOn ? t("profileStatusOn") : t("secRecommended")} tone={tfaOn ? "success" : "warning"} />}
                     chevron
                     onPress={open("/(app)/security")}
-                  />
-                ) : null}
-                {data.can_manage_two_factor && channels.length > 0 ? (
-                  <ListRow
-                    title={t("secPhoneTitle")}
-                    subtitle={appOn ? t("secPhoneBlocked") : data.phone_factor?.masked_phone ?? t("secPhoneSub")}
-                    trailing={phoneOn ? <Pill label={t("profileStatusOn")} tone="success" /> : undefined}
-                    onPress={appOn ? undefined : () => setPhoneMode(phoneOn ? "off" : "on")}
-                    chevron={!appOn}
                   />
                 ) : null}
               </RowGroup>
@@ -253,7 +127,6 @@ export function SecurityScreen() {
                 </RowGroup>
               )}
               <PasswordSheet visible={passwordOpen} hasPassword={data.has_password && user?.has_password !== false} onClose={() => setPasswordOpen(false)} />
-              <PhoneSheet mode={phoneMode} channels={channels} onClose={() => setPhoneMode(null)} />
             </>
           );
         }}
@@ -296,13 +169,18 @@ export function SessionsScreen() {
           <>
             <RowGroup>
               {sessions.map((s) => (
-                <ListRow
+                <SwipeRow
                   key={`${s.kind}-${s.id}`}
+                  grouped
+                  actions={s.is_current ? [] : [{ key: "signout", label: t("signOut"), Icon: LogOut, tone: "danger", onPress: () => setTarget(s) }]}
+                >
+                <ListRow
                   title={s.is_current ? `${s.device} · ${t("thisDevice")}` : s.device}
                   subtitle={[s.ip_address, s.is_current ? t("activeNow") : when(s.last_active)].filter(Boolean).join(" · ")}
                   trailing={s.is_current ? <Pill label={t("current")} tone="success" /> : undefined}
                   onPress={s.is_current ? undefined : () => setTarget(s)}
                 />
+                </SwipeRow>
               ))}
             </RowGroup>
             {sessions.some((s) => !s.is_current) ? (

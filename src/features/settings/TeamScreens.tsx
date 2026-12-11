@@ -1,12 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Plus } from "lucide-react-native";
+import { Plus, Trash2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Share, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
+import { editDeleteActions, SwipeRow } from "@/components/ui/SwipeRow";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { PickerField } from "@/components/ui/PickerField";
@@ -398,13 +399,18 @@ export function TeamScreen() {
             ) : (
               <RowGroup>
                 {team.invitations.map((inv) => (
-                  <ListRow
+                  <SwipeRow
                     key={inv.id}
+                    grouped
+                    actions={team.permissions?.can_manage_members ? [{ key: "revoke", label: t("ctRevoke"), Icon: Trash2, tone: "danger", onPress: () => setRevoking(inv) }] : []}
+                  >
+                  <ListRow
                     title={inv.email}
                     subtitle={inv.inviter_name ? t("ctInvitedBy", { name: inv.inviter_name }) : inv.role}
                     trailing={<Pill label={t("ctRevoke")} tone="warning" />}
                     onPress={team.permissions?.can_manage_members ? () => setRevoking(inv) : undefined}
                   />
+                  </SwipeRow>
                 ))}
               </RowGroup>
             )}

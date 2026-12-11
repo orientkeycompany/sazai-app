@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react-native";
+import { Plus, Trash2 } from "lucide-react-native";
 import { useThemeColors } from "@/features/settings/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import { ScrollView, Share, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
+import { editDeleteActions, SwipeRow } from "@/components/ui/SwipeRow";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
@@ -148,13 +149,18 @@ export function IntegrationsScreen() {
             ) : (
               <RowGroup>
                 {d.api_keys.map((k) => (
-                  <ListRow
+                  <SwipeRow
                     key={k.id}
+                    grouped
+                    actions={d.can_manage ? [{ key: "revoke", label: t("intRevoke"), Icon: Trash2, tone: "danger", onPress: () => setRevoking(k) }] : []}
+                  >
+                  <ListRow
                     title={k.name}
                     subtitle={k.masked_key}
                     trailing={d.can_manage ? <Pill label={t("intRevoke")} tone="warning" /> : undefined}
                     onPress={d.can_manage ? () => setRevoking(k) : undefined}
                   />
+                  </SwipeRow>
                 ))}
               </RowGroup>
             )}
@@ -168,13 +174,18 @@ export function IntegrationsScreen() {
             ) : (
               <RowGroup>
                 {d.webhooks.map((w) => (
-                  <ListRow
+                  <SwipeRow
                     key={w.id}
+                    grouped
+                    actions={d.can_manage ? editDeleteActions(t, () => openHook(w, d), () => setDeleting(w)) : []}
+                  >
+                  <ListRow
                     title={w.name}
                     subtitle={`${w.url} · ${t("intDeliveries", { count: w.deliveries_count })}`}
                     trailing={<Pill label={w.is_active ? t("xOn") : t("xOff")} tone={w.is_active ? "success" : "neutral"} />}
                     onPress={d.can_manage ? () => openHook(w, d) : undefined}
                   />
+                  </SwipeRow>
                 ))}
               </RowGroup>
             )}

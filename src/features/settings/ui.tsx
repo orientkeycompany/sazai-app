@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useThemeColors } from "@/features/settings/theme";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react-native";
-import { memo, useCallback, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
+import { confirmNative } from "@/core/ui/confirm";
 import { cn } from "@/core/utils/cn";
 import { findLanguage } from "@/l10n/languages";
 
@@ -298,7 +299,35 @@ interface ConfirmSheetProps {
   children?: ReactNode;
 }
 
-export function ConfirmSheet({
+export function ConfirmSheet(props: ConfirmSheetProps) {
+  return props.children ? <InputConfirmSheet {...props} /> : <NativeConfirm {...props} />;
+}
+
+/** Plain confirms use the platform alert; it opens each time `visible` turns true. */
+function NativeConfirm({ visible, title, body, confirmLabel, destructive, onConfirm, onClose }: ConfirmSheetProps) {
+  const latest = useRef({ onConfirm, onClose });
+  latest.current = { onConfirm, onClose };
+
+  useEffect(() => {
+    if (!visible) return;
+    let live = true;
+    void confirmNative({ title, message: body, confirmLabel, destructive }).then((ok) => {
+      if (!live) return;
+      if (ok) latest.current.onConfirm();
+      latest.current.onClose();
+    });
+    return () => {
+      live = false;
+    };
+    // Re-open only on a new visible=true, not on copy changes while it is up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  return null;
+}
+
+/** Confirms that need input (password, reason) stay a sheet. */
+function InputConfirmSheet({
   visible,
   title,
   body,

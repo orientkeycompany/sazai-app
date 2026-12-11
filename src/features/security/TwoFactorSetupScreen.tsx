@@ -1,385 +1,501 @@
-import { router } from "expo-router";
-import { useThemeColors } from "@/features/settings/theme";
-import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck, ShieldOff } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import * as Clipboard from "expo-clipboard";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  KeyRound,
+  MessageSquareText,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldOff,
+  Smartphone,
+} from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Linking, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { AppSheet } from "@/components/ui/AppSheet";
 import { AuthCodeInput } from "@/components/ui/AuthCodeInput";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { PasswordField } from "@/components/ui/PasswordField";
+import { QrCode } from "@/components/ui/QrCode";
 import { SazButton } from "@/components/ui/SazButton";
+import { SkeletonWorkspaceList } from "@/components/ui/Skeleton";
 import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation";
+import { confirmNative } from "@/core/ui/confirm";
+import { cn } from "@/core/utils/cn";
+import type { AuthenticatorAction } from "@/data/api/authApi";
 import { formatApiError } from "@/data/api/httpClient";
+import { settingsApi } from "@/data/api/settingsApi";
 import { useChangeAuthenticatorMutation } from "@/features/auth/useAuthMutations";
-import { findLanguage } from "@/l10n/languages";
+import { PhoneFactorSheet, type PhoneMode } from "@/features/security/PhoneFactorSheet";
+import { RecoveryCodes } from "@/features/security/RecoveryCodes";
+import { settingsKey, useSettingsQuery } from "@/features/settings/hooks";
+import { useThemeColors } from "@/features/settings/theme";
+import { ListRow, Pill, QueryBoundary, RowGroup, SectionLabel, SettingsPage } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
 
-export function TwoFactorSetupScreen() {
-  const colors = useThemeColors();
-  const { t, i18n } = useTranslation();
-  const isRtl = findLanguage(i18n.language).rtl;
-  const user = useSessionStore((s) => s.user);
-  const mutation = useChangeAuthenticatorMutation();
+const SIX_DIGITS = /^\d{6}$/;
 
+/** Splits a base32 secret into groups of four for typing by hand. */
+const groupSecret = (secret: string) => secret.replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
+
+function StepBar({ step, total }: { step: number; total: number }) {
+  const { t } = useTranslation();
+  const label = t("tfaStepOf", { step: step + 1, total });
+  return (
+    <View className="gap-2" accessible accessibilityLabel={label}>
+      <View className="flex-row gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <View key={i} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand" : "bg-field")} />
+        ))}
+      </View>
+      <Text className="font-sans-medium text-[12.5px] text-muted">{label}</Text>
+    </View>
+  );
+}
+
+function useInvalidateSecurity() {
+  const queryClient = useQueryClient();
+  const workspaceId = useSessionStore((s) => s.user?.workspace_id);
+  return useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: settingsKey(workspaceId, "security") }),
+    [queryClient, workspaceId],
+  );
+}
+
+/* ---------------- Authenticator setup: password, scan, verify, save codes ---------------- */
+
+function AuthenticatorSetupSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const mutation = useChangeAuthenticatorMutation();
+  const refresh = useInvalidateSecurity();
+  const [step, setStep] = useState(0);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [secret, setSecret] = useState<string | null>(null);
-  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  const enabled = Boolean(user?.two_factor);
+  const [otpauth, setOtpauth] = useState<string | null>(null);
+  const [codes, setCodes] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | undefined>();
   const busy = mutation.isPending;
-  useBlockBackNavigation(busy);
+  useBlockBackNavigation(busy || step === 3);
 
-  const handleBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/(app)/(tabs)/settings");
-    }
-  }, []);
+  const close = () => {
+    setStep(0);
+    setPassword("");
+    setCode("");
+    setSecret(null);
+    setOtpauth(null);
+    setCodes([]);
+    setSaved(false);
+    setError(undefined);
+    onClose();
+  };
 
-  const handleStart = useCallback(() => {
+  const start = () => {
     if (!password) {
-      setLocalError(t("errPasswordRequired"));
+      setError(t("errPasswordRequired"));
       return;
     }
-    setLocalError(null);
+    setError(undefined);
     mutation.mutate(
       { action: "start", password },
       {
         onSuccess: (res) => {
           setSecret(res.secret ?? null);
-          setCode("");
+          setOtpauth(res.otpauth_url ?? null);
+          setStep(1);
         },
-        onError: (err) => {
-          showToast(formatApiError(err, t), { tone: "error" });
-        },
+        onError: (err) => setError(formatApiError(err, t)),
       },
     );
-  }, [mutation, password, t]);
+  };
 
-  const handleConfirm = useCallback(
-    (submittedCode?: string) => {
-      const val = (submittedCode ?? code).trim();
-      if (!password) {
-        setLocalError(t("errPasswordRequired"));
-        return;
-      }
-      if (!/^\d{6}$/.test(val)) {
-        setLocalError(t("errTwoFactorCodeInvalid"));
-        return;
-      }
-      setLocalError(null);
-      mutation.mutate(
-        { action: "confirm", password, code: val },
-        {
-          onSuccess: (res) => {
-            setSecret(null);
-            setCode("");
-            setPassword("");
-            setRecoveryCodes(res.recovery_codes);
-            showToast(t("twoFactorEnabledNotice"), { tone: "success" });
-          },
-          onError: (err) => {
-            showToast(formatApiError(err, t), { tone: "error" });
-          },
-        },
-      );
-    },
-    [code, mutation, password, t],
-  );
-
-  const handleRecoveryAction = useCallback(
-    (action: "show" | "recovery") => {
-      if (!password) {
-        setLocalError(t("errPasswordRequired"));
-        return;
-      }
-      setLocalError(null);
-      mutation.mutate(
-        { action, password },
-        {
-          onSuccess: (res) => {
-            setRecoveryCodes(res.recovery_codes);
-            showToast(
-              action === "recovery"
-                ? t("twoFactorCodesRegenerated")
-                : t("twoFactorCodesShown"),
-              { tone: "success" },
-            );
-          },
-          onError: (err) => {
-            showToast(formatApiError(err, t), { tone: "error" });
-          },
-        },
-      );
-    },
-    [mutation, password, t],
-  );
-
-  const handleDisable = useCallback(() => {
-    const val = code.trim();
-    if (!password) {
-      setLocalError(t("errPasswordRequired"));
+  const confirm = (value = code) => {
+    if (!SIX_DIGITS.test(value)) {
+      setError(t("errTwoFactorCodeInvalid"));
       return;
     }
-    if (!/^\d{6}$/.test(val)) {
-      setLocalError(t("errTwoFactorCodeInvalid"));
-      return;
-    }
-    setLocalError(null);
+    setError(undefined);
     mutation.mutate(
-      { action: "disable", password, code: val },
+      { action: "confirm", password, code: value },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
+          setCodes(res.recovery_codes);
           setPassword("");
-          setCode("");
-          setSecret(null);
-          setRecoveryCodes([]);
-          showToast(t("twoFactorDisabledNotice"), { tone: "success" });
+          setStep(3);
+          refresh();
+          showToast(t("twoFactorEnabledNotice"), { tone: "success" });
         },
         onError: (err) => {
-          showToast(formatApiError(err, t), { tone: "error" });
+          setCode("");
+          setError(formatApiError(err, t));
         },
       },
     );
-  }, [code, mutation, password, t]);
+  };
 
-  const activeAction = mutation.isPending ? mutation.variables?.action : undefined;
+  const footer =
+    step === 0 ? (
+      <SazButton label={t("twoFactorStart")} loading={busy} onPress={start} />
+    ) : step === 1 ? (
+      <SazButton label={t("tfaNext")} onPress={() => setStep(2)} />
+    ) : step === 2 ? (
+      <SazButton label={t("twoFactorConfirm")} loading={busy} onPress={() => confirm()} />
+    ) : (
+      <SazButton label={t("tfaDone")} disabled={!saved} onPress={close} />
+    );
 
   return (
-    <SafeAreaView className="flex-1 bg-page">
-      <View className="flex-row items-center gap-3 border-b border-border bg-surface px-5 py-3">
-        <AnimatedPressable
-          onPress={handleBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("back")}
-          hitSlop={8}
-          className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
-        >
-          {isRtl ? (
-            <ArrowRight size={18} strokeWidth={1.75} color={colors.ink} />
-          ) : (
-            <ArrowLeft size={18} strokeWidth={1.75} color={colors.ink} />
-          )}
-        </AnimatedPressable>
-        <Text
-          accessibilityRole="header"
-          className="flex-1 font-sans-semibold text-[17px] text-ink"
-        >
-          {t("twoFactor")}
-        </Text>
-        <View
-          className={
-            enabled
-              ? "rounded-full bg-success-bg px-3 py-1"
-              : "rounded-full bg-field px-3 py-1"
-          }
-        >
-          <Text
-            className={
-              enabled
-                ? "font-sans-semibold text-[12px] text-success"
-                : "font-sans-medium text-[12px] text-muted"
-            }
-          >
-            {enabled ? t("twoFactorActive") : t("twoFactorOff")}
-          </Text>
-        </View>
-      </View>
+    <AppSheet
+      padded
+      visible={visible}
+      title={t("tfaAppSetupTitle")}
+      onClose={busy || step === 3 ? () => undefined : close}
+      footer={footer}
+    >
+      <View className="gap-5 pb-4">
+        <StepBar step={step} total={4} />
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="mx-auto w-full max-w-[540px] gap-4 px-5 py-5 pb-12"
-        keyboardShouldPersistTaps="handled"
-      >
-        {!enabled && !secret ? (
-          <View className="gap-4 rounded-card border border-border bg-surface p-5">
-            <View className="flex-row items-center gap-3">
-              <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-soft">
-                <ShieldCheck size={22} strokeWidth={1.75} color={colors.brand} />
-              </View>
-              <View className="flex-1 gap-0.5">
-                <Text className="font-sans-semibold text-[16px] text-ink">
-                  {t("twoFactorSetupTitle")}
-                </Text>
-                <Text className="font-sans text-[13px] leading-5 text-muted">
-                  {t("twoFactorSetupSubtitle")}
-                </Text>
-              </View>
-            </View>
-
+        {step === 0 ? (
+          <>
+            <Text className="font-sans text-[14px] leading-[21px] text-text2">{t("tfaPasswordStep")}</Text>
             <PasswordField
               label={t("password")}
+              placeholder={t("twoFactorPasswordFor")}
               value={password}
-              onChangeText={(val) => {
-                setPassword(val);
-                if (localError) setLocalError(null);
+              onChangeText={(v) => {
+                setPassword(v);
+                setError(undefined);
               }}
-              placeholder={t("passwordHint")}
-              error={localError ?? undefined}
+              error={error}
             />
-
-            <SazButton
-              pill
-              label={t("twoFactorStart")}
-              loading={busy}
-              onPress={handleStart}
-            />
-          </View>
+          </>
         ) : null}
 
-        {!enabled && secret ? (
-          <View className="gap-4 rounded-card border border-border bg-surface p-5">
-            <View className="flex-row items-center gap-2.5">
-              <KeyRound size={20} strokeWidth={1.75} color={colors.brand} />
-              <Text className="font-sans-semibold text-[15.5px] text-ink">
-                {t("twoFactorSecretLabel")}
-              </Text>
-            </View>
-
-            <Text className="font-sans text-[13.5px] leading-5 text-muted">
-              {t("twoFactorSecretHint")}
-            </Text>
-
-            <View className="rounded-field border border-border bg-field px-4 py-3">
-              <Text
-                selectable
-                style={{ writingDirection: "ltr" }}
-                className="text-center font-num-semibold text-[15px] tracking-wider text-ink"
-              >
-                {secret}
-              </Text>
-            </View>
-
-            <Text className="font-sans-medium text-[13.5px] text-text2">
-              {t("authenticatorChallengeHint")}
-            </Text>
-
-            <AuthCodeInput
-              value={code}
-              length={6}
-              onChange={(val) => {
-                setCode(val);
-                if (localError) setLocalError(null);
-              }}
-              onComplete={handleConfirm}
-            />
-
-            <SazButton
-              pill
-              label={t("twoFactorConfirm")}
-              loading={busy}
-              onPress={() => handleConfirm()}
-            />
-          </View>
-        ) : null}
-
-        {enabled ? (
-          <View className="gap-4 rounded-card border border-border bg-surface p-5">
-            <View className="gap-1">
-              <Text className="font-sans-semibold text-[16px] text-ink">
-                {t("twoFactorManageTitle")}
-              </Text>
-              <Text className="font-sans text-[13.5px] leading-5 text-muted">
-                {t("twoFactorManageSubtitle")}
-              </Text>
-            </View>
-
-            <PasswordField
-              label={t("password")}
-              value={password}
-              onChangeText={(val) => {
-                setPassword(val);
-                if (localError) setLocalError(null);
-              }}
-              placeholder={t("passwordHint")}
-              error={localError ?? undefined}
-            />
-
-            <View className="flex-row gap-2.5">
-              <View className="flex-1">
-                <SazButton
-                  compact
-                  variant="outline"
-                  label={t("twoFactorShowCodes")}
-                  loading={activeAction === "show"}
-                  disabled={busy}
-                  onPress={() => handleRecoveryAction("show")}
-                />
+        {step === 1 ? (
+          <>
+            <Text className="font-sans text-[14px] leading-[21px] text-text2">{t("tfaScanStep")}</Text>
+            {otpauth ? (
+              <View className="items-center">
+                <View className="rounded-[20px] border border-border bg-white p-3">
+                  <QrCode value={otpauth} label={t("tfaQrLabel")} />
+                </View>
               </View>
-              <View className="flex-1">
-                <SazButton
-                  compact
-                  variant="outline"
-                  label={t("twoFactorRegenerate")}
-                  loading={activeAction === "recovery"}
-                  disabled={busy}
-                  onPress={() => handleRecoveryAction("recovery")}
-                />
-              </View>
-            </View>
-
-            <View className="mt-2 gap-3 border-t border-divider pt-4">
-              <View className="flex-row items-center gap-2">
-                <ShieldOff size={18} strokeWidth={1.75} color={colors.danger} />
-                <Text className="font-sans-semibold text-[14.5px] text-danger">
-                  {t("twoFactorDisableTitle")}
-                </Text>
-              </View>
-              <Text className="font-sans text-[13px] text-muted">
-                {t("twoFactorDisableHint")}
-              </Text>
-              <AuthCodeInput
-                value={code}
-                length={6}
-                onChange={(val) => {
-                  setCode(val);
-                  if (localError) setLocalError(null);
-                }}
-              />
+            ) : null}
+            {otpauth ? (
               <SazButton
                 variant="outline"
-                label={t("twoFactorDisableAction")}
-                loading={activeAction === "disable"}
-                disabled={busy}
-                onPress={handleDisable}
+                label={t("tfaOpenApp")}
+                icon={<ExternalLink size={16} strokeWidth={1.9} color={colors.brand} />}
+                onPress={() => {
+                  void Linking.openURL(otpauth).catch(() => showToast(t("tfaNoApp"), { tone: "info" }));
+                }}
               />
-            </View>
-          </View>
-        ) : null}
-
-        {recoveryCodes.length > 0 ? (
-          <View className="gap-3 rounded-card border border-border bg-surface p-5">
-            <Text className="font-sans-semibold text-[15px] text-ink">
-              {t("twoFactorRecoveryCodesTitle")}
-            </Text>
-            <Text className="font-sans text-[13px] text-muted">
-              {t("twoFactorRecoveryCodesHint")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {recoveryCodes.map((rc) => (
-                <View
-                  key={rc}
-                  className="rounded-lg border border-border bg-field px-3 py-2"
+            ) : null}
+            {secret ? (
+              <View className="gap-2">
+                <Text className="font-sans-medium text-[13.5px] text-text2">{t("tfaManualKey")}</Text>
+                <AnimatedPressable
+                  onPress={() => {
+                    void Clipboard.setStringAsync(secret).then(() => showToast(t("tfaCopied"), { tone: "success" }));
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("tfaCopyKey")}
+                  className="flex-row items-center gap-3 rounded-field border border-border bg-field px-4 py-3"
                 >
                   <Text
                     selectable
                     style={{ writingDirection: "ltr" }}
-                    className="font-num-medium text-[13px] text-ink"
+                    className="flex-1 font-num-semibold text-[15px] tracking-wider text-ink"
                   >
-                    {rc}
+                    {groupSecret(secret)}
                   </Text>
-                </View>
-              ))}
-            </View>
-          </View>
+                  <Copy size={17} strokeWidth={1.9} color={colors.brand} />
+                </AnimatedPressable>
+              </View>
+            ) : null}
+          </>
         ) : null}
-      </ScrollView>
-    </SafeAreaView>
+
+        {step === 2 ? (
+          <>
+            <Text className="font-sans text-[14px] leading-[21px] text-text2">{t("authenticatorChallengeHint")}</Text>
+            <AuthCodeInput
+              value={code}
+              length={6}
+              onChange={(v) => {
+                setCode(v);
+                setError(undefined);
+              }}
+              onComplete={confirm}
+              error={error}
+            />
+            <SazButton variant="ghost" label={t("tfaBackToQr")} disabled={busy} onPress={() => setStep(1)} />
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <View className="flex-row items-start gap-3 rounded-field bg-success-bg p-3.5">
+              <ShieldCheck size={20} strokeWidth={1.9} color={colors.success} />
+              <Text className="flex-1 font-sans text-[13.5px] leading-[20px] text-success">{t("tfaCodesWarning")}</Text>
+            </View>
+            <RecoveryCodes codes={codes} />
+            <AnimatedPressable
+              onPress={() => setSaved((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: saved }}
+              className="min-h-[48px] flex-row items-center gap-3"
+            >
+              <View
+                className={cn(
+                  "h-6 w-6 items-center justify-center rounded-md border-2",
+                  saved ? "border-brand bg-brand" : "border-border bg-surface",
+                )}
+              >
+                {saved ? <Check size={15} strokeWidth={3} color="#FFFFFF" /> : null}
+              </View>
+              <Text className="flex-1 font-sans-medium text-[14px] text-ink">{t("tfaSavedCheck")}</Text>
+            </AnimatedPressable>
+          </>
+        ) : null}
+      </View>
+    </AppSheet>
+  );
+}
+
+/* ---------------- Password-gated actions: show / regenerate codes, disable ---------------- */
+
+type ManageAction = Extract<AuthenticatorAction, "show" | "recovery" | "disable">;
+
+function ManageSheet({ action, onClose }: { action: ManageAction | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const mutation = useChangeAuthenticatorMutation();
+  const refresh = useInvalidateSecurity();
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [errors, setErrors] = useState<{ password?: string; code?: string }>({});
+  useBlockBackNavigation(mutation.isPending);
+
+  const close = () => {
+    setPassword("");
+    setCode("");
+    setCodes(null);
+    setErrors({});
+    onClose();
+  };
+
+  const submit = async () => {
+    if (!action) return;
+    const next: typeof errors = {};
+    if (!password) next.password = t("errPasswordRequired");
+    if (action === "disable" && !SIX_DIGITS.test(code)) next.code = t("errTwoFactorCodeInvalid");
+    setErrors(next);
+    if (next.password || next.code) return;
+    if (action === "disable") {
+      const ok = await confirmNative({
+        title: t("twoFactorDisableTitle"),
+        message: t("tfaDisableConfirm"),
+        confirmLabel: t("twoFactorDisableAction"),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    mutation.mutate(
+      { action, password, code: action === "disable" ? code : undefined },
+      {
+        onSuccess: (res) => {
+          refresh();
+          if (action === "disable") {
+            showToast(t("twoFactorDisabledNotice"), { tone: "success" });
+            close();
+            return;
+          }
+          setCodes(res.recovery_codes);
+          showToast(action === "recovery" ? t("twoFactorCodesRegenerated") : t("twoFactorCodesShown"), {
+            tone: "success",
+          });
+        },
+        onError: (err) => showToast(formatApiError(err, t), { tone: "error" }),
+      },
+    );
+  };
+
+  const title =
+    action === "disable"
+      ? t("twoFactorDisableTitle")
+      : action === "recovery"
+        ? t("twoFactorRegenerate")
+        : t("twoFactorShowCodes");
+
+  return (
+    <AppSheet
+      padded
+      size="compact"
+      visible={action !== null}
+      title={codes ? t("twoFactorRecoveryCodesTitle") : title}
+      onClose={mutation.isPending ? () => undefined : close}
+      footer={
+        codes ? (
+          <SazButton label={t("tfaDone")} onPress={close} />
+        ) : (
+          <SazButton
+            label={action === "disable" ? t("twoFactorDisableAction") : t("tfaContinue")}
+            loading={mutation.isPending}
+            className={action === "disable" ? "bg-danger" : undefined}
+            onPress={() => void submit()}
+          />
+        )
+      }
+    >
+      <View className="gap-4 pb-4">
+        {codes ? (
+          <>
+            <Text className="font-sans text-[13.5px] leading-[20px] text-muted">{t("twoFactorRecoveryCodesHint")}</Text>
+            <RecoveryCodes codes={codes} />
+          </>
+        ) : (
+          <>
+            <Text className="font-sans text-[14px] leading-[21px] text-text2">
+              {action === "disable" ? t("twoFactorDisableHint") : t("tfaPasswordStep")}
+            </Text>
+            <PasswordField
+              label={t("password")}
+              placeholder={t("twoFactorPasswordFor")}
+              value={password}
+              onChangeText={setPassword}
+              error={errors.password}
+            />
+            {action === "disable" ? <AuthCodeInput value={code} length={6} onChange={setCode} error={errors.code} /> : null}
+          </>
+        )}
+      </View>
+    </AppSheet>
+  );
+}
+
+/* ---------------- Hub ---------------- */
+
+export function TwoFactorSetupScreen() {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const query = useSettingsQuery("security", settingsApi.securityOverview);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [manage, setManage] = useState<ManageAction | null>(null);
+  const [phoneMode, setPhoneMode] = useState<PhoneMode>(null);
+
+  const regenerate = async () => {
+    const ok = await confirmNative({
+      title: t("twoFactorRegenerate"),
+      message: t("tfaRegenerateConfirm"),
+      confirmLabel: t("twoFactorRegenerate"),
+    });
+    if (ok) setManage("recovery");
+  };
+
+  return (
+    <SettingsPage title={t("twoFactor")}>
+      <QueryBoundary query={query} skeleton={<SkeletonWorkspaceList rows={4} />}>
+        {(data) => {
+          const method = data.two_factor_method ?? null;
+          const appOn = method === "totp";
+          const phoneOn = method === "phone";
+          const on = appOn || phoneOn;
+          const channels = data.phone_factor?.channels ?? [];
+          return (
+            <>
+              <GlassSurface variant="card" className="items-center gap-3 p-6">
+                <View className={cn("h-16 w-16 items-center justify-center rounded-full", on ? "bg-success-bg" : "bg-warning-bg")}>
+                  {on ? (
+                    <ShieldCheck size={30} strokeWidth={1.75} color={colors.success} />
+                  ) : (
+                    <ShieldAlert size={30} strokeWidth={1.75} color={colors.warning} />
+                  )}
+                </View>
+                <Text accessibilityRole="header" className="text-center font-sans-bold text-[19px] text-ink">
+                  {on ? t("tfaHeroOn") : t("tfaHeroOff")}
+                </Text>
+                <Text className="text-center font-sans text-[14px] leading-[21px] text-muted">
+                  {on ? (appOn ? t("tfaHeroOnApp") : t("tfaHeroOnPhone")) : t("tfaHeroOffBody")}
+                </Text>
+              </GlassSurface>
+
+              {!data.can_manage_two_factor ? (
+                <Text className="px-1 font-sans text-[13.5px] text-muted">{t("tfaManagedElsewhere")}</Text>
+              ) : (
+                <>
+                  <SectionLabel text={t("tfaMethods")} />
+                  <RowGroup>
+                    <ListRow
+                      icon={<Smartphone size={20} strokeWidth={1.75} color={colors.brand} />}
+                      title={t("tfaAppTitle")}
+                      subtitle={phoneOn ? t("tfaAppBlocked") : t("tfaAppSub")}
+                      trailing={<Pill label={appOn ? t("profileStatusOn") : t("twoFactorOff")} tone={appOn ? "success" : "neutral"} />}
+                      chevron={!on}
+                      onPress={!on ? () => setSetupOpen(true) : undefined}
+                    />
+                    {channels.length > 0 ? (
+                      <ListRow
+                        icon={<MessageSquareText size={20} strokeWidth={1.75} color={colors.brand} />}
+                        title={t("secPhoneTitle")}
+                        subtitle={appOn ? t("secPhoneBlocked") : (data.phone_factor?.masked_phone ?? t("secPhoneSub"))}
+                        trailing={
+                          <Pill label={phoneOn ? t("profileStatusOn") : t("twoFactorOff")} tone={phoneOn ? "success" : "neutral"} />
+                        }
+                        chevron={!appOn}
+                        onPress={appOn ? undefined : () => setPhoneMode(phoneOn ? "off" : "on")}
+                      />
+                    ) : null}
+                  </RowGroup>
+
+                  {appOn ? (
+                    <>
+                      <SectionLabel text={t("tfaRecoverySection")} />
+                      <RowGroup>
+                        <ListRow
+                          icon={<KeyRound size={20} strokeWidth={1.75} color={colors.text2} />}
+                          title={t("twoFactorShowCodes")}
+                          subtitle={t("tfaShowCodesSub")}
+                          chevron
+                          onPress={() => setManage("show")}
+                        />
+                        <ListRow
+                          icon={<RefreshCw size={20} strokeWidth={1.75} color={colors.text2} />}
+                          title={t("twoFactorRegenerate")}
+                          subtitle={t("tfaRegenerateSub")}
+                          chevron
+                          onPress={() => void regenerate()}
+                        />
+                      </RowGroup>
+                      <RowGroup>
+                        <ListRow
+                          danger
+                          icon={<ShieldOff size={20} strokeWidth={1.75} color={colors.danger} />}
+                          title={t("twoFactorDisableTitle")}
+                          subtitle={t("tfaDisableSub")}
+                          onPress={() => setManage("disable")}
+                        />
+                      </RowGroup>
+                    </>
+                  ) : null}
+                </>
+              )}
+
+              <AuthenticatorSetupSheet visible={setupOpen} onClose={() => setSetupOpen(false)} />
+              <ManageSheet action={manage} onClose={() => setManage(null)} />
+              <PhoneFactorSheet mode={phoneMode} channels={channels} onClose={() => setPhoneMode(null)} />
+            </>
+          );
+        }}
+      </QueryBoundary>
+    </SettingsPage>
   );
 }

@@ -3,13 +3,14 @@ import "@/l10n/i18n";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { Slot, router, useSegments } from "expo-router";
+import { DarkTheme, DefaultTheme, Slot, ThemeProvider, router, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { VariableContextProvider } from "nativewind";
@@ -49,6 +50,21 @@ function RootNavigator() {
   const onboardingSeen = useOnboardingStore((s) => s.seen);
   const bootstrap = useSessionStore((s) => s.bootstrap);
   const [minSplashDone, setMinSplashDone] = useState(false);
+  // Navigation's own background shows during transitions; keep it on the page colour so dark mode never flashes white.
+  const navTheme = useMemo(() => {
+    const base = scheme === "dark" ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.brand,
+        background: colors.page,
+        card: colors.page,
+        text: colors.ink,
+        border: colors.border,
+      },
+    };
+  }, [colors.border, colors.brand, colors.ink, colors.page, scheme]);
 
   const [fontsLoaded] = useFonts({
     "Vazirmatn-Regular": require("../assets/fonts/Vazirmatn-Regular.ttf"),
@@ -81,8 +97,11 @@ function RootNavigator() {
     fontsLoaded && status !== "booting" && minSplashDone && onboardingSeen !== null;
 
   useEffect(() => {
-    if (!ready) return;
     void SystemUI.setBackgroundColorAsync(colors.page);
+  }, [colors.page]);
+
+  useEffect(() => {
+    if (!ready) return;
 
     const segmentList = segments as string[];
     const firstSegment = segmentList[0];
@@ -126,7 +145,7 @@ function RootNavigator() {
         router.replace("/(app)/(tabs)/home");
       }
     }
-  }, [colors.page, onboardingSeen, pendingChallenge, ready, segments, status, user]);
+  }, [onboardingSeen, pendingChallenge, ready, segments, status, user]);
 
   if (!ready) {
     return <SplashView />;
@@ -134,21 +153,25 @@ function RootNavigator() {
 
   return (
     <VariableContextProvider value={themeVars}>
-      <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
-        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-        <Slot />
-        <ToastHost />
-      </View>
+      <ThemeProvider value={navTheme}>
+        <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
+          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+          <Slot />
+          <ToastHost />
+        </View>
+      </ThemeProvider>
     </VariableContextProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <RootNavigator />
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <RootNavigator />
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

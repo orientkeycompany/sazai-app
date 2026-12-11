@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useThemeColors } from "@/features/settings/theme";
-import { Plus } from "lucide-react-native";
+import { Plus, Trash2 } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, ScrollView, Switch, Text, View } from "react-native";
@@ -13,6 +13,7 @@ import type { PickerOption } from "@/components/ui/OptionPickerModal";
 import { PickerField } from "@/components/ui/PickerField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceList } from "@/components/ui/Skeleton";
+import { editDeleteActions, openRowMenu, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { cn } from "@/core/utils/cn";
 import {
   ConfirmSheet,
@@ -239,9 +240,13 @@ function FormField({ def, value, error, onChange }: FormFieldProps) {
 interface ItemRowProps {
   row: CrudRow;
   onPress?: () => void;
+  actions: RowAction[];
 }
 
-const ItemRow = memo(function ItemRow({ row, onPress }: ItemRowProps) {
+const ItemRow = memo(function ItemRow({ row, onPress, actions }: ItemRowProps) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const remove = actions.find((a) => a.key === "delete");
   const body = (
     <View className="flex-row items-center gap-3 p-4">
       <View className="flex-1 gap-0.5">
@@ -258,15 +263,35 @@ const ItemRow = memo(function ItemRow({ row, onPress }: ItemRowProps) {
     </View>
   );
   return (
-    <GlassSurface variant="card">
-      {onPress ? (
-        <AnimatedPressable onPress={onPress} accessibilityRole="button" accessibilityLabel={row.title}>
-          {body}
-        </AnimatedPressable>
-      ) : (
-        body
-      )}
-    </GlassSurface>
+    <SwipeRow actions={actions}>
+      <GlassSurface variant="card" className="flex-row items-center">
+        <View className="flex-1">
+          {onPress ? (
+            <AnimatedPressable
+              onPress={onPress}
+              onLongPress={actions.length ? () => openRowMenu(row.title, actions, t("cancel")) : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={row.title}
+            >
+              {body}
+            </AnimatedPressable>
+          ) : (
+            body
+          )}
+        </View>
+        {remove ? (
+          <AnimatedPressable
+            onPress={remove.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${remove.label}, ${row.title}`}
+            hitSlop={6}
+            className="me-2 h-11 w-11 items-center justify-center rounded-full"
+          >
+            <Trash2 size={18} strokeWidth={1.8} color={colors.danger} />
+          </AnimatedPressable>
+        ) : null}
+      </GlassSurface>
+    </SwipeRow>
   );
 });
 
@@ -347,9 +372,17 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
   const renderItem = useCallback(
     ({ item }: { item: I }) =>
       data ? (
-        <ItemRow row={props.describe(item, data)} onPress={manage ? () => openForm(item) : undefined} />
+        <ItemRow
+          row={props.describe(item, data)}
+          onPress={manage ? () => openForm(item) : undefined}
+          actions={
+            manage
+              ? editDeleteActions(t, () => openForm(item), props.remove ? () => setDeleting(item) : undefined)
+              : []
+          }
+        />
       ) : null,
-    [data, manage, openForm, props],
+    [data, manage, openForm, props, t],
   );
 
   const addButton = manage ? (

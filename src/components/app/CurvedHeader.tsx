@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Bell, ChevronDown, Search } from "lucide-react-native";
@@ -17,7 +16,7 @@ import Svg, {
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
-import { dashboardApi } from "@/data/api/dashboardApi";
+import { useBadges } from "@/features/notifications/hooks";
 import { useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
@@ -47,18 +46,14 @@ export const CurvedHeader = memo(function CurvedHeader({
   const insets = useSafeAreaInsets();
   const user = useSessionStore((s) => s.user);
   const isRtl = useIsRtl();
-  const unread = useQuery({
-    queryKey: ["dashboard", user?.workspace_id ?? 0],
-    queryFn: dashboardApi.get,
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-    enabled: Boolean(user?.workspace_id),
-  }).data?.unread_notifications;
+  const unread = useBadges()?.unread_notifications ?? 0;
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const name = user?.name ?? "";
   const workspaceName = user?.workspace_name ?? t("homeWorkspace");
 
-  const waveHeight = Math.round(insets.top + 168);
+  // Grows with header content (quick actions) so cards overlap the curve instead of the page.
+  const [contentHeight, setContentHeight] = useState(0);
+  const waveHeight = Math.round(Math.max(insets.top + 168, contentHeight - 30));
   const wave = 22;
   const w = Math.max(width, 320);
 
@@ -97,7 +92,7 @@ export const CurvedHeader = memo(function CurvedHeader({
         </Svg>
       </View>
 
-      <SafeAreaView edges={["top"]}>
+      <SafeAreaView edges={["top"]} onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}>
         <View className="mx-auto w-full max-w-[1080px] px-5 pt-2 pb-10">
           <View className="flex-row items-center gap-2.5">
             <AnimatedPressable
@@ -150,14 +145,20 @@ export const CurvedHeader = memo(function CurvedHeader({
 
               <GlassSurface variant="header-pill" interactive>
                 <AnimatedPressable
-                  onPress={() => router.push("/(app)/settings/notifications")}
+                  onPress={() => router.push("/(app)/notifications")}
                   accessibilityRole="button"
-                  accessibilityLabel={t("notifications")}
+                  accessibilityLabel={
+                    unread > 0 ? `${t("notifications")}, ${t("ntfUnreadCount", { count: unread })}` : t("notifications")
+                  }
                   className="h-[38px] w-[38px] items-center justify-center"
                 >
                   <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
-                  {unread ? (
-                    <View className="absolute end-1 top-1 h-2.5 w-2.5 rounded-full border border-white bg-danger" />
+                  {unread > 0 ? (
+                    <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border border-white bg-danger px-1">
+                      <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[10px] text-white">
+                        {unread > 99 ? "99+" : unread}
+                      </Text>
+                    </View>
                   ) : null}
                 </AnimatedPressable>
               </GlassSurface>

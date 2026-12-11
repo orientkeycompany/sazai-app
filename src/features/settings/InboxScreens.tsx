@@ -7,6 +7,7 @@ import { FlatList, ScrollView, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
+import { editDeleteActions, SwipeRow } from "@/components/ui/SwipeRow";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import type { PickerOption } from "@/components/ui/OptionPickerModal";
@@ -590,6 +591,7 @@ export function MacrosScreen() {
           keyExtractor={(m) => String(m.id)}
           ItemSeparatorComponent={() => <View className="h-2.5" />}
           renderItem={({ item }) => (
+            <SwipeRow actions={data.can_manage ? editDeleteActions(t, () => open(item), () => setDeleting(item)) : []}>
             <GlassSurface variant="card">
               <AnimatedPressable
                 onPress={data.can_manage ? () => open(item) : undefined}
@@ -603,6 +605,7 @@ export function MacrosScreen() {
                 </Text>
               </AnimatedPressable>
             </GlassSurface>
+            </SwipeRow>
           )}
           ListEmptyComponent={<EmptyState title={t("xMacroEmpty")} body={t("xMacroEmptyMsg")} />}
           contentContainerClassName="pb-12"
