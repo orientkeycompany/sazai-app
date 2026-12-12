@@ -76,6 +76,23 @@ describe("contactsApi", () => {
   });
 });
 
+describe("contact import and ticket create", () => {
+  it("uploads the CSV as csv_file and reads the counts", async () => {
+    const fn = mockFetch({ data: { imported: 3, updated: "1", skipped: 2, errors: ["Row 4: Missing valid phone or email.", 7] } });
+    const result = await contactsApi.importCsv({ uri: "file:///c.csv", name: "c.csv", type: "text/csv" });
+    const body = lastRequest(fn).body as FormData;
+    expect(body.get("csv_file")).toBeTruthy();
+    expect(result).toEqual({ imported: 3, updated: 1, skipped: 2, errors: ["Row 4: Missing valid phone or email."] });
+  });
+
+  it("creates a ticket with a trimmed subject and null empty description", async () => {
+    const fn = mockFetch({ data: { id: 12, number: 1012, subject: "Late", status: "new", priority: "high", category: "inquiry" } }, 201);
+    const ticket = await ticketsApi.create({ contact_id: UUID, subject: " Late ", description: " ", priority: "high", category: "inquiry", assigned_user_id: null });
+    expect(lastRequest(fn).body).toEqual({ contact_id: UUID, subject: "Late", description: null, priority: "high", category: "inquiry", assigned_user_id: null });
+    expect(ticket.id).toBe(12);
+  });
+});
+
 describe("postsApi", () => {
   it("parses the posts envelope and the manage flag", async () => {
     mockFetch({

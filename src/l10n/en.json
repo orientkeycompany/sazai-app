@@ -1479,5 +1479,21 @@
   "tktSla_at_risk": "SLA at risk",
   "tktSla_breached": "SLA breached",
   "searchHint": "Search",
-  "searchNoMatches": "Nothing matches your search"
+  "searchNoMatches": "Nothing matches your search",
+  "ctcImport": "Import contacts",
+  "ctcImportBody": "Upload a CSV with a header row. Each row needs a phone or email; existing contacts are updated and new tags are added.",
+  "ctcImportType": "Choose a .csv file",
+  "ctcImportTooBig": "The file is over 10 MB",
+  "ctcImportDone": "Import finished",
+  "ctcImportAdded": "Added",
+  "ctcImportUpdated": "Updated",
+  "ctcImportSkipped": "Skipped",
+  "tktNew": "New ticket",
+  "tktCreate": "Create ticket",
+  "tktCreated": "Ticket created",
+  "tktCustomer": "Customer",
+  "tktChangeCustomer": "Change customer",
+  "tktSubject": "Subject",
+  "tktDescription": "Description",
+  "tktDescriptionHint": "What happened and what the customer needs"
 }

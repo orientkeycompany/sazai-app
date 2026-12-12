@@ -1,4 +1,5 @@
 import { router, type Href } from "expo-router";
+import { Plus } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, RefreshControl, Text, View } from "react-native";
@@ -12,8 +13,9 @@ import { timeAgo } from "@/core/utils/time";
 import { ticketsApi, type TicketPage } from "@/data/api/crmApi";
 import { TICKET_PRIORITIES, TICKET_STATUSES, type Ticket } from "@/data/models/crm";
 import { useWorkspaceInfinite } from "@/data/query/workspaceQuery";
-import { ListFooter, ListSeparator, SearchField, StatRow, useDebounced } from "@/features/crm/ui";
+import { HeaderButton, ListFooter, ListSeparator, SearchField, StatRow, useDebounced } from "@/features/crm/ui";
 import { usePlanLocked } from "@/features/settings/hooks";
+import { TicketFormSheet } from "@/features/tickets/TicketFormSheet";
 import { EmptyState, ErrorState, Pill, SettingsPage, type PillTone } from "@/features/settings/ui";
 
 export function priorityTone(p: string): PillTone {
@@ -63,13 +65,27 @@ export function TicketsScreen() {
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const stats = query.data?.pages[0]?.stats ?? null;
+  const canManage = query.data?.pages[0]?.canManage ?? false;
+  const assignees = query.data?.pages[0]?.assignees ?? [];
+  const [creating, setCreating] = useState(false);
   const onEnd = useCallback(() => {
     if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
   }, [query]);
   const filtered = status !== "all" || priority !== "all" || search.length > 0;
 
   return (
-    <SettingsPage title={t("navTickets")} scroll={false} fallback="/(app)/(tabs)/home">
+    <SettingsPage
+      title={t("navTickets")}
+      scroll={false}
+      fallback="/(app)/(tabs)/home"
+      right={
+        canManage ? (
+          <HeaderButton primary label={t("tktNew")} onPress={() => setCreating(true)}>
+            <Plus size={19} strokeWidth={2} color="#FFFFFF" />
+          </HeaderButton>
+        ) : undefined
+      }
+    >
       <PlanGate>
         <FlatList
           data={query.data ? items : []}
@@ -120,6 +136,7 @@ export function TicketsScreen() {
           ListFooterComponent={<ListFooter loading={query.isFetchingNextPage} />}
         />
       </PlanGate>
+      <TicketFormSheet visible={creating} assignees={assignees} onClose={() => setCreating(false)} />
     </SettingsPage>
   );
 }

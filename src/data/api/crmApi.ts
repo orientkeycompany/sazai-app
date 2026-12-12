@@ -1,5 +1,6 @@
 import { fetchCursorPage, parseOrThrow, type CursorPage } from "@/data/api/cursor";
 import { mobileRequest } from "@/data/api/httpClient";
+import type { UploadFile } from "@/data/api/inboxApi";
 import { OrderSummarySchema, type OrderStatus, type OrderSummary } from "@/data/models/commerce";
 import {
   CampaignDetailSchema,
@@ -69,6 +70,19 @@ export const contactsApi = {
     await mobileRequest({ method: "DELETE", path: `contacts/${encodeURIComponent(id)}`, authenticated: true });
   },
 
+  async importCsv(file: UploadFile): Promise<ContactImportResult> {
+    const form = new FormData();
+    form.append("csv_file", file as unknown as Blob);
+    const data = await mobileRequest({ method: "POST", path: "contacts/import", body: form, authenticated: true, timeoutMs: 90_000 });
+    const n = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
+    return {
+      imported: n(data.imported),
+      updated: n(data.updated),
+      skipped: n(data.skipped),
+      errors: Array.isArray(data.errors) ? data.errors.filter((e): e is string => typeof e === "string") : [],
+    };
+  },
+
   async show(id: string): Promise<ContactDetail> {
     return parseOrThrow(
       ContactDetailSchema,
@@ -83,6 +97,22 @@ export const contactsApi = {
     );
   },
 };
+
+export interface ContactImportResult {
+  imported: number;
+  updated: number;
+  skipped: number;
+  errors: string[];
+}
+
+export interface TicketInput {
+  contact_id: string;
+  subject: string;
+  description: string;
+  priority: string;
+  category: string;
+  assigned_user_id: number | null;
+}
 
 export interface ContactInput {
   full_name: string;
@@ -243,6 +273,7 @@ export const templatesApi = {
 
 export interface TicketPage extends CursorPage<Ticket> {
   canManage: boolean;
+  assignees: { id: number; name: string }[];
   stats: { active: number; escalated: number; sla_breached: number; unassigned: number } | null;
 }
 
@@ -262,7 +293,7 @@ export const ticketsApi = {
         authenticated: true,
       }),
     );
-    return { items: page.tickets, nextCursor: page.next_cursor, extras: {}, canManage: page.can_manage, stats: page.stats };
+    return { items: page.tickets, nextCursor: page.next_cursor, extras: {}, canManage: page.can_manage, stats: page.stats, assignees: page.assignees };
   },
 
   async show(id: number): Promise<TicketDetail> {
@@ -271,6 +302,25 @@ export const ticketsApi = {
 
   async update(id: number, patch: { status?: string; priority?: string; category?: string; assigned_user_id?: number | null }): Promise<Ticket> {
     return parseOrThrow(TicketSchema, await mobileRequest({ method: "PUT", path: `tickets/${id}`, body: patch, authenticated: true }));
+  },
+
+  async create(input: TicketInput): Promise<Ticket> {
+    return parseOrThrow(
+      TicketSchema,
+      await mobileRequest({
+        method: "POST",
+        path: "tickets",
+        body: {
+          contact_id: input.contact_id,
+          subject: input.subject.trim(),
+          description: input.description.trim() || null,
+          priority: input.priority,
+          category: input.category,
+          assigned_user_id: input.assigned_user_id,
+        },
+        authenticated: true,
+      }),
+    );
   },
 
   async addNote(id: number, note: string): Promise<void> {

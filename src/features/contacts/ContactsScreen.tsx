@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react-native";
+import { Plus, Upload } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { contactsApi } from "@/data/api/crmApi";
 import { CONTACT_TABS, type Contact, type ContactTab } from "@/data/models/crm";
 import { useWorkspaceInfinite, useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { HeaderButton, ListFooter, ListSeparator, SearchField, useDebounced } from "@/features/crm/ui";
+import { ContactImportSheet } from "@/features/contacts/ContactImportSheet";
 import { CustomerSheet } from "@/features/customers/CustomerSheet";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, SettingsPage, ToggleRow } from "@/features/settings/ui";
@@ -171,6 +172,8 @@ export function ContactsScreen() {
   const search = useDebounced(searchText);
   const [form, setForm] = useState<{ contact: Contact | null } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const colors = useThemeColors();
 
   const summary = useWorkspaceQuery(["contacts-summary"], contactsApi.summary, { staleTime: 60_000 });
   const query = useWorkspaceInfinite<CursorPage<Contact>>(["contacts", { tab, search }], (cursor) => contactsApi.list(search, cursor, tab), {
@@ -221,9 +224,14 @@ export function ContactsScreen() {
       fallback="/(app)/(tabs)/home"
       right={
         canManage ? (
-          <HeaderButton primary label={t("ctcAdd")} onPress={() => setForm({ contact: null })}>
-            <Plus size={19} strokeWidth={2} color="#FFFFFF" />
-          </HeaderButton>
+          <View className="flex-row gap-2">
+            <HeaderButton label={t("ctcImport")} onPress={() => setImporting(true)}>
+              <Upload size={18} strokeWidth={1.9} color={colors.text2} />
+            </HeaderButton>
+            <HeaderButton primary label={t("ctcAdd")} onPress={() => setForm({ contact: null })}>
+              <Plus size={19} strokeWidth={2} color="#FFFFFF" />
+            </HeaderButton>
+          </View>
         ) : undefined
       }
     >
@@ -262,6 +270,7 @@ export function ContactsScreen() {
         <SkeletonList rows={8} avatar />
       )}
       <ContactFormSheet visible={form !== null} contact={form?.contact ?? null} onClose={() => setForm(null)} />
+      <ContactImportSheet visible={importing} onClose={() => setImporting(false)} />
       <CustomerSheet contactId={viewing} onClose={() => setViewing(null)} />
     </SettingsPage>
   );
