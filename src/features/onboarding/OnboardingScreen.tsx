@@ -102,6 +102,8 @@ export function OnboardingScreen() {
   const listRef = useRef<FlatList<Page>>(null);
   const scrollX = useSharedValue(0);
   const [index, setIndex] = useState(0);
+  // Horizontal pages only stretch sideways, so each page gets the measured list height to center its content.
+  const [pageHeight, setPageHeight] = useState(0);
 
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
@@ -124,7 +126,7 @@ export function OnboardingScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-page">
-      <View className="h-11 flex-row items-center justify-between px-5 pt-2">
+      <View className="min-h-[56px] flex-row items-center justify-between px-5 py-1.5">
         <LanguageButton />
         {last ? null : (
           <AnimatedPressable
@@ -141,6 +143,8 @@ export function OnboardingScreen() {
       <Animated.FlatList
         ref={listRef}
         data={PAGES}
+        style={{ flex: 1 }}
+        onLayout={(e) => setPageHeight(Math.round(e.nativeEvent.layout.height))}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -151,7 +155,7 @@ export function OnboardingScreen() {
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item, index: i }) => (
-          <View style={{ width }} className="flex-1 items-center justify-center gap-10 px-8">
+          <View style={{ width, height: pageHeight || undefined }} className="items-center justify-center gap-10 px-8">
             <Illustration page={item} index={i} scrollX={scrollX} width={width} />
             {index === i ? (
               <Animated.View

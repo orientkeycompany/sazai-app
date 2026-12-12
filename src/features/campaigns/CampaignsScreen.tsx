@@ -176,9 +176,7 @@ function TemplateSheet({ visible, onClose }: { visible: boolean; onClose: () => 
       subtitle={t("tplAddBody")}
       onClose={onClose}
       footer={
-        <View className="px-5 pt-2">
-          <SazButton label={t("save")} loading={create.isPending} disabled={!name.trim() || !body.trim() || !language.trim()} onPress={() => create.mutate()} />
-        </View>
+        <SazButton label={t("save")} loading={create.isPending} disabled={!name.trim() || !body.trim() || !language.trim()} onPress={() => create.mutate()} />
       }
     >
       <ScrollView contentContainerClassName="gap-3 pb-6" keyboardShouldPersistTaps="handled">

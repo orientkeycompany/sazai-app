@@ -147,7 +147,7 @@ function FormField({ def, value, error, onChange }: FormFieldProps) {
             value={value === true}
             onValueChange={(next) => onChange(def.key, next)}
             accessibilityLabel={def.label}
-            trackColor={{ false: "#E5E5EA", true: colors.brand }}
+            trackColor={{ false: colors.border, true: colors.brand }}
             thumbColor="#FFFFFF"
           />
         </View>

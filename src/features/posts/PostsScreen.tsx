@@ -102,9 +102,7 @@ function PostSheet({ post, canManage, onClose }: { post: SocialPost | null; canM
       onClose={onClose}
       footer={
         canManage ? (
-          <View className="px-5 pt-2">
-            <SazButton label={t("save")} loading={save.isPending} disabled={invalid} onPress={() => save.mutate()} />
-          </View>
+          <SazButton label={t("save")} loading={save.isPending} disabled={invalid} onPress={() => save.mutate()} />
         ) : undefined
       }
     >
@@ -151,14 +149,12 @@ function AccountRulesSheet({ visible, onClose }: { visible: boolean; onClose: ()
       onClose={account ? () => setAccount(null) : close}
       footer={
         account && rules && canManage ? (
-          <View className="px-5 pt-2">
-            <SazButton
+          <SazButton
               label={t("save")}
               loading={save.isPending}
               disabled={rules.dm_mode === "fixed" && !rules.dm_message.trim()}
               onPress={() => save.mutate()}
             />
-          </View>
         ) : undefined
       }
     >

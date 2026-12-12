@@ -54,7 +54,10 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
 
         <View
           className={cn(
-            "h-12 flex-row items-center rounded-field border bg-surface px-3.5 gap-2.5",
+            // Multiline grows with its text instead of overflowing a fixed 48px box.
+            rest.multiline
+              ? "min-h-[104px] flex-row items-start rounded-field border bg-surface px-3.5 py-1.5 gap-2.5"
+              : "h-12 flex-row items-center rounded-field border bg-surface px-3.5 gap-2.5",
             error
               ? "border-danger"
               : focused
@@ -74,7 +77,10 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
               setFocused(false);
               onBlur?.(e);
             }}
-            style={ltr ? { writingDirection: "ltr", textAlign: "left" } : undefined}
+            style={[
+              ltr ? { writingDirection: "ltr", textAlign: "left" } : null,
+              rest.multiline ? { textAlignVertical: "top", minHeight: 88 } : null,
+            ]}
             className={cn(
               "flex-1 font-sans text-[15px] text-ink py-2",
               className,

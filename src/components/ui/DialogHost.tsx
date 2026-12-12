@@ -1,9 +1,10 @@
 import * as Haptics from "expo-haptics";
 import { useEffect } from "react";
-import { Modal, Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { ThemedModal } from "@/components/ui/ThemedModal";
 import { cn } from "@/core/utils/cn";
 import { useDialogStore } from "@/state/dialogStore";
 
@@ -40,7 +41,7 @@ export function DialogHost() {
   const cancel = () => settle(-1);
 
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
+    <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
       <Animated.View entering={FadeIn.duration(160)} className="flex-1 items-center justify-center bg-black/50 px-6">
         <Pressable className="absolute inset-0" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
         <Animated.View
@@ -80,6 +81,6 @@ export function DialogHost() {
           )}
         </Animated.View>
       </Animated.View>
-    </Modal>
+    </ThemedModal>
   );
 }

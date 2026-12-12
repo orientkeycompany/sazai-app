@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react-n
 import { memo, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Switch, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -58,6 +58,7 @@ export function SettingsPage({
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
   const isRtl = findLanguage(i18n.language).rtl;
+  const insets = useSafeAreaInsets();
   const Arrow = isRtl ? ArrowRight : ArrowLeft;
 
   return (
@@ -93,7 +94,7 @@ export function SettingsPage({
       ) : (
         <View className="mx-auto w-full max-w-[640px] flex-1 px-5">{children}</View>
       )}
-      {footer}
+      {footer ? <View style={{ paddingBottom: Math.max(insets.bottom, 12) }}>{footer}</View> : null}
     </SafeAreaView>
   );
 }

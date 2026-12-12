@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -23,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { easeOut } from "@/core/motion/motion";
+import { ThemedModal } from "@/components/ui/ThemedModal";
 import { cn } from "@/core/utils/cn";
 import { useThemeColors } from "@/features/settings/theme";
 import { findLanguage } from "@/l10n/languages";
@@ -99,7 +99,7 @@ export function AppSheet({
   if (!mounted) return null;
 
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -188,6 +188,6 @@ export function AppSheet({
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </ThemedModal>
   );
 }

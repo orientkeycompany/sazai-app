@@ -203,8 +203,9 @@ export function GlassSurface({
 
   return (
     // Layout classes (flex-1, h-11, widths) must sit on the outer view or it collapses.
-    <View style={[radiusStyle, shadowStyle, style]} className={cn(containerClassName, className)}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, radiusStyle, borderStyle, { overflow: "hidden" }]}>
+    // zIndex keeps the background behind the content: web paints absolute layers above in-flow children.
+    <View style={[radiusStyle, shadowStyle, { zIndex: 0 }, style]} className={cn(containerClassName, className)}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, radiusStyle, borderStyle, { overflow: "hidden", zIndex: -1 }]}>
         {renderBackground()}
       </View>
       {children}

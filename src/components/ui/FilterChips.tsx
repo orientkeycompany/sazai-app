@@ -22,8 +22,9 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
       horizontal
       showsHorizontalScrollIndicator={false}
       // ScrollView flexes by default: chips stretch tall in a column, collapse in a row.
-      style={{ flexGrow: 0, flexShrink: 0 }}
-      contentContainerClassName="items-center gap-2 py-1"
+      // Bleeds past the 20px page padding so chips scroll to the screen edge instead of being cut.
+      style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }}
+      contentContainerClassName="items-center gap-2 px-5 py-1"
       keyboardShouldPersistTaps="handled"
     >
       {chips.map((chip) => {

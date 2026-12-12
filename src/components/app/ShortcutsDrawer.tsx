@@ -2,12 +2,13 @@ import { router, type Href } from "expo-router";
 import { Lock, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { ThemedModal } from "@/components/ui/ThemedModal";
 import { SHORTCUTS } from "@/features/home/shortcuts";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
@@ -47,7 +48,7 @@ export function ShortcutsDrawer({ visible, onClose }: { visible: boolean; onClos
   };
 
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <Animated.View style={backdrop} className="absolute inset-0 bg-black/45">
         <Pressable className="flex-1" onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} />
       </Animated.View>
@@ -89,6 +90,6 @@ export function ShortcutsDrawer({ visible, onClose }: { visible: boolean; onClos
           ))}
         </ScrollView>
       </Animated.View>
-    </Modal>
+    </ThemedModal>
   );
 }

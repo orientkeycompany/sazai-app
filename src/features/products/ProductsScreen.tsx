@@ -132,7 +132,7 @@ const Stats = memo(function Stats({ summary }: { summary: ProductSummary | undef
       {cells.map((cell) => (
         <GlassSurface key={cell.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
           <Text className="font-sans-bold text-[17px] text-ink">{cell.value}</Text>
-          <Text numberOfLines={1} className="font-sans text-[12px] text-muted">
+          <Text numberOfLines={2} className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>
         </GlassSurface>

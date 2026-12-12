@@ -87,9 +87,7 @@ function ContactFormSheet({ contact, visible, onClose }: { contact: Contact | nu
       title={t(contact ? "ctcEdit" : "ctcAdd")}
       onClose={onClose}
       footer={
-        <View className="px-5 pt-2">
-          <SazButton label={t("save")} loading={save.isPending} onPress={handleSubmit((v) => save.mutate(v))} />
-        </View>
+        <SazButton label={t("save")} loading={save.isPending} onPress={handleSubmit((v) => save.mutate(v))} />
       }
     >
       <ScrollView contentContainerClassName="gap-3 pb-6" keyboardShouldPersistTaps="handled">

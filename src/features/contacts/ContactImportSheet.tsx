@@ -1,7 +1,7 @@
 import * as DocumentPicker from "expo-document-picker";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View } from "react-native";
 
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -45,7 +45,7 @@ export function ContactImportSheet({ visible, onClose }: { visible: boolean; onC
       <ScrollView contentContainerClassName="gap-3.5 pb-6">
         <Text className="font-sans text-[14px] leading-[21px] text-text2">{t("ctcImportBody")}</Text>
         <GlassSurface variant="card" className="p-3.5">
-          <Text selectable style={{ fontFamily: "monospace" }} className="text-[12.5px] leading-[19px] text-ink">
+          <Text selectable style={{ fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }) }} className="text-[12.5px] leading-[19px] text-ink">
             {"full_name,phone,email,tags\nAra Kamal,+9647501234567,ara@mail.com,\"vip,eid\""}
           </Text>
         </GlassSurface>

@@ -78,9 +78,7 @@ export function TicketFormSheet({
       title={t("tktNew")}
       onClose={create.isPending ? () => undefined : onClose}
       footer={
-        <View className="px-5 pt-2">
-          <SazButton label={t("tktCreate")} loading={create.isPending} disabled={!ready} onPress={() => create.mutate()} />
-        </View>
+        <SazButton label={t("tktCreate")} loading={create.isPending} disabled={!ready} onPress={() => create.mutate()} />
       }
     >
       <ScrollView contentContainerClassName="gap-3.5 pb-6" keyboardShouldPersistTaps="handled">

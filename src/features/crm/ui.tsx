@@ -69,7 +69,7 @@ export const StatRow = memo(function StatRow({ cells }: { cells: { label: string
           <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[17px] text-ink">
             {cell.value}
           </Text>
-          <Text numberOfLines={1} className="font-sans text-[12px] text-muted">
+          <Text numberOfLines={2} className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>
         </GlassSurface>

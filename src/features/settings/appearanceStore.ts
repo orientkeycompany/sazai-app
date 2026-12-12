@@ -25,8 +25,9 @@ interface AppearanceState {
   setAccent: (accent: Accent) => void;
 }
 
+/** Syncs native views (keyboards, alerts) with the choice; web has no setColorScheme and reads the store. */
 function applyScheme(mode: ThemeMode): void {
-  Appearance.setColorScheme(mode === "system" ? "unspecified" : mode);
+  if (typeof Appearance.setColorScheme === "function") Appearance.setColorScheme(mode === "system" ? "unspecified" : mode);
 }
 
 function persist(state: Pick<AppearanceState, "mode" | "accent">): void {
