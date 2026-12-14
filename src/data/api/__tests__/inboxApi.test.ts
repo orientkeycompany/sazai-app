@@ -103,6 +103,14 @@ describe("inboxApi", () => {
     expect(sent.id).toBe("100");
   });
 
+  it("sends a product id with its caption and reads the linked product back", async () => {
+    const fetchMock = mockFetch({ data: { ...MESSAGE, type: "image", media_url: "https://x/shoe.jpg", product_id: 7 } }, 201);
+    const sent = await inboxApi.send("42", { body: "Shoe\n49.50 USD", productId: 7 });
+    expect(JSON.parse(String(lastRequest(fetchMock).init.body))).toMatchObject({ body: "Shoe\n49.50 USD", product_id: 7 });
+    expect(sent.product_id).toBe(7);
+    expect(sent.type).toBe("image");
+  });
+
   it("uploads attachments as multipart without a JSON content type", async () => {
     const fetchMock = mockFetch({ data: { ...MESSAGE, type: "image", media_url: "https://x/m.jpg" } }, 201);
     await inboxApi.send("42", { media: { uri: "file:///p.jpg", name: "p.jpg", type: "image/jpeg" }, resolve: true });

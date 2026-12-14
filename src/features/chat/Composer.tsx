@@ -10,13 +10,13 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { SazButton } from "@/components/ui/SazButton";
 import { cn } from "@/core/utils/cn";
 import type { SendInput, UploadFile } from "@/data/api/inboxApi";
-import { AttachSheet, DraftSheet, GifSheet, SavedRepliesSheet, type AttachChoice } from "@/features/chat/ChatSheets";
+import { AttachSheet, DraftSheet, GifSheet, ProductSheet, SavedRepliesSheet, type AttachChoice } from "@/features/chat/ChatSheets";
 import { useOwnTyping } from "@/features/chat/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { confirmNative } from "@/core/ui/confirm";
 import { showToast } from "@/state/toastStore";
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 16 * 1024 * 1024;
 
 interface Props {
   conversationId: string;
@@ -175,6 +175,14 @@ export function Composer({ conversationId, aiHandling, closed, sending, takingOv
       </View>
 
       <AttachSheet visible={sheet === "menu"} onPick={onPick} onClose={() => setSheet(null)} />
+      <ProductSheet
+        visible={sheet === "product"}
+        onPick={(product, caption) => {
+          setSheet(null);
+          void onSend({ body: caption, productId: product.id });
+        }}
+        onClose={() => setSheet(null)}
+      />
       <GifSheet
         visible={sheet === "gif"}
         onPick={(gif) => {

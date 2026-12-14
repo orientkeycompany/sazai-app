@@ -53,6 +53,7 @@ export const MessageSchema = z.looseObject({
   type: z.string().nullish().transform((v) => v ?? "text"),
   content: text,
   media_url: z.string().nullish().transform((v) => v ?? null),
+  product_id: z.number().nullish(),
   delivery_status: z.string().nullish().transform((v) => v ?? null),
   is_internal_note: flag,
   created_at: z.string().nullish().transform((v) => v ?? null),

@@ -4,6 +4,7 @@ import {
   FileText,
   ImageIcon,
   MessageSquareQuote,
+  Package,
   RotateCcw,
   Search,
   Sparkles,
@@ -25,7 +26,9 @@ import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { cn } from "@/core/utils/cn";
 import { inboxApi } from "@/data/api/inboxApi";
+import { productsApi } from "@/data/api/productsApi";
 import { settingsApi } from "@/data/api/settingsApi";
+import type { Product } from "@/data/models/commerce";
 import type { Conversation, Gif } from "@/data/models/inbox";
 import { useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { Chip } from "@/features/settings/CrudScreen";
@@ -54,7 +57,7 @@ function Tile({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onPre
   );
 }
 
-export type AttachChoice = "photo" | "file" | "gif" | "replies" | "draft";
+export type AttachChoice = "photo" | "file" | "product" | "gif" | "replies" | "draft";
 
 export function AttachSheet({ visible, onPick, onClose }: { visible: boolean; onPick: (c: AttachChoice) => void; onClose: () => void }) {
   const { t } = useTranslation();
@@ -64,9 +67,90 @@ export function AttachSheet({ visible, onPick, onClose }: { visible: boolean; on
       <View className="flex-row flex-wrap gap-2.5 pb-4">
         <Tile Icon={ImageIcon} label={t("chatAttachPhoto")} onPress={pick("photo")} />
         <Tile Icon={FileText} label={t("chatAttachFile")} onPress={pick("file")} />
+        <Tile Icon={Package} label={t("chatAttachProduct")} onPress={pick("product")} />
         <Tile Icon={Sparkles} label="GIF" onPress={pick("gif")} />
         <Tile Icon={MessageSquareQuote} label={t("chatSavedReplies")} onPress={pick("replies")} />
         <Tile Icon={Bot} label={t("chatAiDraft")} onPress={pick("draft")} />
+      </View>
+    </AppSheet>
+  );
+}
+
+/** Product picker: the photo goes out with `caption` (name, price, stock) under it. */
+export function ProductSheet({
+  visible,
+  onPick,
+  onClose,
+}: {
+  visible: boolean;
+  onPick: (product: Product, caption: string) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setQ(text.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [text]);
+  const summary = useWorkspaceQuery(["products-summary"], productsApi.summary, { enabled: visible });
+  const query = useWorkspaceQuery(["chat-products", q], () => productsApi.list({ search: q }), { enabled: visible });
+  const items = (query.data?.items ?? []).filter((p) => p.is_active);
+  const currency = summary.data?.currency ?? "";
+
+  const caption = (p: Product) => {
+    const inStock = p.stock_quantity === null || p.stock_quantity > 0;
+    return [p.name, `${p.price.toFixed(2)} ${currency}`.trim(), inStock ? t("prdInStock") : t("prdOutOfStock")].join("\n");
+  };
+
+  return (
+    <AppSheet visible={visible} title={t("chatProductTitle")} onClose={onClose}>
+      <View className="flex-1 gap-3 px-5 pt-3.5">
+        <View className="h-11 flex-row items-center gap-2 rounded-field border border-border bg-field px-3.5">
+          <Search size={17} strokeWidth={1.9} color={colors.faint} />
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder={t("chatProductSearch")}
+            placeholderTextColor={colors.placeholder}
+            accessibilityLabel={t("chatProductSearch")}
+            className="flex-1 font-sans text-[15px] text-ink"
+          />
+        </View>
+        {query.isPending ? (
+          <SkeletonList rows={4} avatar />
+        ) : (
+          <FlatList
+            data={items}
+            keyExtractor={(p) => String(p.id)}
+            keyboardShouldPersistTaps="handled"
+            contentContainerClassName="gap-2 pb-6"
+            renderItem={({ item }) => (
+              <AnimatedPressable
+                onPress={() => onPick(item, caption(item))}
+                accessibilityRole="button"
+                accessibilityLabel={item.name}
+                className="min-h-[56px] flex-row items-center gap-3 rounded-field border border-border bg-surface p-2.5"
+              >
+                <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-[10px] bg-field">
+                  {item.image_url ? (
+                    <Image source={{ uri: item.image_url }} className="h-full w-full" resizeMode="cover" />
+                  ) : (
+                    <Package size={20} strokeWidth={1.7} color={colors.faint} />
+                  )}
+                </View>
+                <View className="flex-1">
+                  <Text numberOfLines={1} className="font-sans-semibold text-[14.5px] text-ink">
+                    {item.name}
+                  </Text>
+                  <Text className="font-num text-[13px] text-muted">{`${item.price.toFixed(2)} ${currency}`.trim()}</Text>
+                </View>
+              </AnimatedPressable>
+            )}
+            ListEmptyComponent={<Text className="py-8 text-center font-sans text-[14px] text-muted">{t("chatProductNone")}</Text>}
+          />
+        )}
       </View>
     </AppSheet>
   );

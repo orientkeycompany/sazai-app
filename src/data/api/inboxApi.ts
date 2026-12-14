@@ -37,6 +37,8 @@ export interface SendInput {
   isInternalNote?: boolean;
   resolve?: boolean;
   media?: UploadFile;
+  /** Sends the product's photo with `body` as the caption. */
+  productId?: number;
 }
 
 const UPLOAD_TIMEOUT_MS = 90_000;
@@ -91,6 +93,7 @@ export const inboxApi = {
     } else {
       body = {
         body: input.body?.trim() ?? "",
+        product_id: input.productId,
         is_internal_note: Boolean(input.isInternalNote),
         resolve: Boolean(input.resolve),
       };
