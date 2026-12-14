@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { cn } from "@/core/utils/cn";
@@ -38,20 +38,24 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
             accessibilityState={{ selected: active }}
             accessibilityLabel={chip.count != null ? `${chip.label}, ${chip.count}` : chip.label}
             className={cn(
-              "min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5",
+              "h-9 flex-row items-center gap-2 rounded-full border px-3.5",
               active ? "border-brand bg-brand" : "border-border bg-surface",
             )}
           >
-            <Text className={cn("font-sans-medium text-[13px]", active ? "text-white" : "text-text2")}>
+            <Text className={cn("font-sans-medium text-[13px] leading-5", active ? "text-white" : "text-text2")}>
               {chip.label}
             </Text>
             {chip.count != null ? (
-              <Text
-                style={{ fontVariant: ["tabular-nums"], textAlign: "center", includeFontPadding: false }}
-                className={cn("font-num text-[12px] leading-[16px]", active ? "text-white/80" : "text-muted")}
+              <View
+                className={cn("h-5 min-w-5 items-center justify-center rounded-full px-1.5", active ? "bg-white/20" : "bg-field")}
               >
-                {chip.count}
-              </Text>
+                <Text
+                  style={{ fontVariant: ["tabular-nums"], textAlign: "center", textAlignVertical: "center", includeFontPadding: false }}
+                  className={cn("font-sans-medium text-[12px] leading-[16px]", active ? "text-white" : "text-muted")}
+                >
+                  {chip.count}
+                </Text>
+              </View>
             ) : null}
           </AnimatedPressable>
         );

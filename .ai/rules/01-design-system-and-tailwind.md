@@ -51,6 +51,13 @@ Source of truth for design tokens: `global.css` (`@theme`). Never hard-code a he
 - Use `lucide-react-native` exclusively (`size={19}`–`20`, `strokeWidth={1.75}`).
 - Never wrap icons in decorative colored gradient tiles. Color icons only for semantic meaning or brand active state.
 
+## Filters & Icon Buttons
+
+- **Filter chips:** always `FilterChips`: `h-9`, `px-3.5`, `gap-2`; counts render in a centered `h-5 min-w-5 rounded-full px-1.5` pill (`font-sans-medium`, `tabular-nums`, `leading-[16px]`); label uses `leading-5`. Never hand-roll chip rows.
+- **Filter sheet trigger:** always `FilterButton` (`SlidersHorizontal`, `16px`, `strokeWidth 1.75`, `h-11 w-11` to match the search field). No other filter icon (`Filter`, `ListFilter`).
+- **Icon-only buttons:** equal `h-N w-N` + `items-center justify-center`, no asymmetric padding; keep touch targets at `36px`+ (`40px` for header buttons).
+- **Icon + text rows:** `flex-row items-center` (never `items-baseline`) with explicit square icon tiles.
+
 ## Anti-Slop (Strictly Banned)
 
 - **Visual:** Purple/indigo/rainbow mesh gradients, glowing backgrounds, neon shadows, decorative blobs, sparkle emojis/icons for AI, emoji in UI labels, cards nested inside cards.

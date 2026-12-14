@@ -1,4 +1,5 @@
-import { Package, Plus, Search, SlidersHorizontal, Upload, X } from "lucide-react-native";
+import { FilterButton } from "@/components/ui/FilterButton";
+import { Package, Plus, Search, Upload, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
@@ -253,15 +254,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
               </AnimatedPressable>
             ) : null}
           </GlassSurface>
-          <AnimatedPressable
-            onPress={() => setFiltersOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t("prdFilters")}
-            accessibilityState={{ selected: filtering }}
-            className={cn("h-11 w-11 items-center justify-center rounded-full border", filtering ? "border-brand bg-brand-soft" : "border-border bg-surface")}
-          >
-            <SlidersHorizontal size={17} strokeWidth={1.9} color={filtering ? colors.brand : colors.text2} />
-          </AnimatedPressable>
+          <FilterButton onPress={() => setFiltersOpen(true)} label={t("prdFilters")} active={filtering} />
         </View>
 
         {query.data ? (

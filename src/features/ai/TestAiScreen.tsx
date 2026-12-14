@@ -154,7 +154,7 @@ export function TestAiScreen() {
         accessibilityState={{ selected: overridden }}
         className={cn("h-10 w-10 items-center justify-center rounded-[12px] border", overridden ? "border-brand bg-brand-soft" : "border-border bg-surface")}
       >
-        <SlidersHorizontal size={17} strokeWidth={1.9} color={overridden ? colors.brand : colors.text2} />
+        <SlidersHorizontal size={16} strokeWidth={1.75}color={overridden ? colors.brand : colors.text2} />
       </AnimatedPressable>
     </View>
   );

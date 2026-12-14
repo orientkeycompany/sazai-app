@@ -1,5 +1,5 @@
 import { router, type Href } from "expo-router";
-import { Bot, Filter, Plus, Search, StickyNote, UserRound, X } from "lucide-react-native";
+import { Bot, Plus, Search, StickyNote, UserRound, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { FilterButton } from "@/components/ui/FilterButton";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { OptionPickerModal, type PickerOption } from "@/components/ui/OptionPickerModal";
@@ -216,17 +217,11 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
                 </AnimatedPressable>
               ) : null}
             </GlassSurface>
-            <AnimatedPressable
+            <FilterButton
               onPress={() => setChannelPicker(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("inbChannelFilter")}, ${channelOptions.find((o) => o.value === channel)?.label ?? ""}`}
-              className={cn(
-                "h-11 w-11 items-center justify-center rounded-full border",
-                channel !== "all" ? "border-brand bg-brand-soft" : "border-border bg-surface",
-              )}
-            >
-              <Filter size={17} strokeWidth={1.9} color={channel !== "all" ? colors.brand : colors.text2} />
-            </AnimatedPressable>
+              label={`${t("inbChannelFilter")}, ${channelOptions.find((o) => o.value === channel)?.label ?? ""}`}
+              active={channel !== "all"}
+            />
           </View>
 
           <View className="pb-1">
