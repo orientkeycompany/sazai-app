@@ -313,6 +313,7 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
   const deleteMutation = useSettingsMutation({
     mutationFn: (id: number) => (props.remove ? props.remove(id) : Promise.resolve()),
     invalidate: [props.name],
+    success: t("deleted"),
     onSuccess: () => {
       setDeleting(null);
       closeForm();
@@ -447,6 +448,9 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
         visible={editing !== null}
         title={editing?.item ? props.copy.edit : props.copy.add}
         onClose={saveMutation.isPending ? () => undefined : closeForm}
+        onDelete={editing?.item && props.remove ? () => setDeleting(editing.item) : undefined}
+        deleteLoading={deleteMutation.isPending}
+        deleteDisabled={saveMutation.isPending}
         footer={
           <SazButton label={t("save")} loading={saveMutation.isPending} onPress={submit} />
         }
@@ -470,13 +474,6 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
               onPress={() => actionMutation.mutate(action)}
             />
           ))}
-          {editing?.item && props.remove ? (
-            <SazButton
-              variant="outline"
-              label={t("delete")}
-              onPress={() => setDeleting(editing.item)}
-            />
-          ) : null}
         </ScrollView>
       </AppSheet>
 

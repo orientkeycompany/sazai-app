@@ -104,6 +104,8 @@ export function ProductFormSheet({ visible, product, categories, onClose, onDele
       visible={visible}
       title={product ? t("prdEdit") : t("homeAddProduct")}
       onClose={save.isPending ? () => undefined : onClose}
+      onDelete={product ? () => onDelete(product) : undefined}
+      deleteDisabled={save.isPending}
       footer={<SazButton label={t("save")} loading={save.isPending} onPress={handleSubmit((v) => save.mutate(v))} />}
     >
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3.5 pb-4">
@@ -200,7 +202,6 @@ export function ProductFormSheet({ visible, product, categories, onClose, onDele
           name="isActive"
           render={({ field }) => <ToggleRow title={t("prdVisible")} subtitle={t("prdVisibleSub")} value={field.value} onChange={field.onChange} />}
         />
-        {product ? <SazButton variant="outline" label={t("delete")} disabled={save.isPending} onPress={() => onDelete(product)} /> : null}
       </ScrollView>
     </AppSheet>
   );

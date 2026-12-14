@@ -8,6 +8,7 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ThemedModal } from "@/components/ui/ThemedModal";
 import { cn } from "@/core/utils/cn";
 import { useDialogStore } from "@/state/dialogStore";
+import { useModalLayerStore } from "@/state/modalLayerStore";
 
 function DialogButton({ label, tone, onPress }: { label: string; tone: "primary" | "danger" | "cancel"; onPress: () => void }) {
   return (
@@ -27,8 +28,8 @@ function DialogButton({ label, tone, onPress }: { label: string; tone: "primary"
   );
 }
 
-/** Renders the front queued dialog as its own Modal so it shows above sheets on iOS and Android. */
-export function DialogHost() {
+/** Front queued dialog, drawn inside whichever Modal is on top (a second iOS Modal over a sheet can fail to present). */
+export function DialogOverlay() {
   const dialog = useDialogStore((s) => s.queue[0]);
   const settle = useDialogStore((s) => s.settle);
   const destructive = dialog?.actions.some((a) => a.tone === "danger") ?? false;
@@ -42,8 +43,7 @@ export function DialogHost() {
   const cancel = () => settle(-1);
 
   return (
-    <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
-      <View className="flex-1 items-center justify-center px-6">
+      <View className="absolute inset-0 items-center justify-center px-6">
         {/* Scrim fades as a sibling: fading a parent of native glass would stop it rendering. */}
         <Animated.View entering={FadeIn.duration(160)} className="absolute inset-0 bg-black/50">
           <Pressable className="flex-1" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
@@ -82,6 +82,17 @@ export function DialogHost() {
         </GlassSurface>
         </Animated.View>
       </View>
+  );
+}
+
+/** Root host: owns a Modal only when no other Modal is open; otherwise the top Modal hosts the dialog. */
+export function DialogHost() {
+  const hasDialog = useDialogStore((s) => s.queue.length > 0);
+  const covered = useModalLayerStore((s) => s.stack.length > 0);
+  if (!hasDialog || covered) return null;
+  return (
+    <ThemedModal visible transparent animationType="none" statusBarTranslucent overlays={false} onRequestClose={() => useDialogStore.getState().settle(-1)}>
+      <DialogOverlay />
     </ThemedModal>
   );
 }

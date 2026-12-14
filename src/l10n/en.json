@@ -235,6 +235,7 @@
   "inbLockedBody": "Pick a plan to manage these settings.",
   "save": "Save",
   "delete": "Delete",
+  "deleted": "Deleted",
   "setExport": "Export data",
   "expIncludedTitle": "What is in the file",
   "expIncludedProfile": "Profile, email, language and regional preferences",

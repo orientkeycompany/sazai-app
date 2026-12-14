@@ -534,6 +534,7 @@ export function MacrosScreen() {
   const deleteMutation = useSettingsMutation({
     mutationFn: (id: number) => settingsApi.deleteMacro(id),
     invalidate: ["macros"],
+    success: t("deleted"),
     onSuccess: () => {
       setDeleting(null);
       close();
@@ -616,6 +617,9 @@ export function MacrosScreen() {
         visible={editing !== null}
         title={editing?.item ? t("inbEditMacro") : t("xMacroNew")}
         onClose={saveMutation.isPending ? () => undefined : close}
+        onDelete={editing?.item ? () => setDeleting(editing.item) : undefined}
+        deleteLoading={deleteMutation.isPending}
+        deleteDisabled={saveMutation.isPending}
         footer={<SazButton label={t("save")} loading={saveMutation.isPending} onPress={submit} />}
       >
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3.5 pb-4">
@@ -638,9 +642,6 @@ export function MacrosScreen() {
             label={t("inbAddStep")}
             onPress={() => setActions((list) => [...list, { type: "send_reply", payload: {} }])}
           />
-          {editing?.item ? (
-            <SazButton variant="outline" label={t("delete")} onPress={() => setDeleting(editing.item)} />
-          ) : null}
         </ScrollView>
       </AppSheet>
 

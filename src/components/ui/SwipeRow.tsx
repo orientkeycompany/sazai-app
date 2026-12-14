@@ -10,7 +10,7 @@ import ReanimatedSwipeable, {
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { useThemeColors } from "@/features/settings/theme";
-import { showDialog } from "@/state/dialogStore";
+import { useActionSheetStore } from "@/state/actionSheetStore";
 import { findLanguage } from "@/l10n/languages";
 
 export interface RowAction {
@@ -33,14 +33,10 @@ export function editDeleteActions(
   return actions;
 }
 
-/** Action menu dialog: the long-press fallback for swipe actions. */
-export function openRowMenu(title: string, actions: RowAction[], cancelLabel: string): void {
+/** Opens the app action sheet: the long-press / more-button fallback for swipe actions. */
+export function openRowMenu(title: string, actions: RowAction[], _cancelLabel?: string): void {
   if (actions.length === 0) return;
-  void showDialog({
-    title,
-    cancelLabel,
-    actions: actions.map((a) => ({ label: a.label, tone: a.tone === "danger" ? "danger" : "default", onPress: a.onPress })),
-  });
+  useActionSheetStore.getState().show(title, actions);
 }
 
 /** Visible fallback for swipe actions: one action shows its own icon, several open the menu. */

@@ -19,6 +19,7 @@ import { SplashView } from "@/components/ui/SplashView";
 import { useScheme, useThemeColors, useThemeVars } from "@/features/settings/theme";
 import { hydrateAppearance } from "@/features/settings/appearanceStore";
 import { useOnboardingStore } from "@/state/onboardingStore";
+import { AppActionSheet } from "@/components/ui/AppActionSheet";
 import { DialogHost } from "@/components/ui/DialogHost";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { findLanguage } from "@/l10n/languages";
@@ -173,6 +174,7 @@ function RootNavigator() {
         <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
           <StatusBar style={onHomeTab || scheme === "dark" ? "light" : "dark"} animated />
           <Slot />
+          <AppActionSheet />
           <ToastHost />
           <DialogHost />
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: veilColor, zIndex: 100 }, veilStyle]} />

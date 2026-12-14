@@ -127,6 +127,9 @@ export function StoreEditorSheet({ platform, store, visible, onClose, onDelete }
       title={title}
       subtitle={store?.domain ?? undefined}
       onClose={busy ? () => undefined : onClose}
+      onDelete={store ? () => onDelete(store) : undefined}
+      deleteLabel={t("stoDisconnect")}
+      deleteDisabled={busy}
       footer={
         <SazButton
           label={store ? t("save") : isOAuth(kind) ? t("stoConnectManual") : t("stoConnect")}
@@ -202,7 +205,6 @@ export function StoreEditorSheet({ platform, store, visible, onClose, onDelete }
               disabled={busy || store.is_syncing}
               onPress={() => sync.mutate(store.id)}
             />
-            <SazButton variant="ghost" label={t("stoDisconnect")} disabled={busy} onPress={() => onDelete(store)} />
           </View>
         ) : null}
       </ScrollView>

@@ -78,6 +78,7 @@ export function IntegrationsScreen() {
   const deleteHook = useSettingsMutation({
     mutationFn: (id: number) => settingsApi.deleteWebhook(id),
     invalidate: ["integrations"],
+    success: t("deleted"),
     onSuccess: () => {
       setDeleting(null);
       setSheet(null);
@@ -234,6 +235,9 @@ export function IntegrationsScreen() {
         visible={sheet === "hook"}
         title={editing ? t("xEdit") : t("xApiNewHook")}
         onClose={saveHook.isPending ? () => undefined : () => setSheet(null)}
+        onDelete={editing ? () => setDeleting(editing) : undefined}
+        deleteLoading={deleteHook.isPending}
+        deleteDisabled={saveHook.isPending}
         footer={<SazButton label={t("save")} loading={saveHook.isPending} onPress={submitHook} />}
       >
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3.5 pb-4">
@@ -259,10 +263,7 @@ export function IntegrationsScreen() {
           </View>
           <ToggleRow title={t("intActive")} value={hook.active} onChange={(v) => setHook((h) => ({ ...h, active: v }))} />
           {editing ? (
-            <>
-              <SazButton variant="outline" label={t("xHookTest")} loading={testHook.isPending} onPress={() => testHook.mutate(editing.id)} />
-              <SazButton variant="outline" label={t("delete")} onPress={() => setDeleting(editing)} />
-            </>
+            <SazButton variant="outline" label={t("xHookTest")} loading={testHook.isPending} onPress={() => testHook.mutate(editing.id)} />
           ) : null}
         </ScrollView>
       </AppSheet>

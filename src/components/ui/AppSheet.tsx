@@ -1,8 +1,9 @@
 import * as Haptics from "expo-haptics";
-import { X } from "lucide-react-native";
+import { Trash2, X } from "lucide-react-native";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -39,7 +40,14 @@ interface AppSheetProps {
   children: ReactNode;
   /** Adds horizontal padding around the body. */
   padded?: boolean;
+  /** Edit sheets: shows a circular trash button beside the close button. */
+  onDelete?: () => void;
+  deleteLabel?: string;
+  deleteLoading?: boolean;
+  deleteDisabled?: boolean;
 }
+
+const HEADER_BUTTON = { width: 36, height: 36, borderRadius: 18, borderCurve: "circular" } as const;
 
 const OPEN_MS = 320;
 const CLOSE_MS = 220;
@@ -55,6 +63,10 @@ export function AppSheet({
   footer,
   children,
   padded = false,
+  onDelete,
+  deleteLabel,
+  deleteLoading = false,
+  deleteDisabled = false,
 }: AppSheetProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -163,16 +175,39 @@ export function AppSheet({
                     ) : null}
                   </View>
 
-                  <Pressable
-                    onPress={dismiss}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("close")}
-                    hitSlop={7}
-                    className="h-[30px] w-[30px] items-center justify-center rounded-full bg-field"
-                    style={({ pressed }) => [pressed ? { opacity: 0.75 } : undefined]}
-                  >
-                    <X size={16} strokeWidth={1.75} color={colors.text2} />
-                  </Pressable>
+                  <View className="flex-row items-center gap-2">
+                    {onDelete ? (
+                      <Pressable
+                        onPress={onDelete}
+                        disabled={deleteDisabled || deleteLoading}
+                        accessibilityRole="button"
+                        accessibilityLabel={deleteLabel ?? t("delete")}
+                        accessibilityState={{ disabled: deleteDisabled || deleteLoading, busy: deleteLoading }}
+                        hitSlop={6}
+                        className="items-center justify-center bg-danger-bg"
+                        style={({ pressed }) => [
+                          HEADER_BUTTON,
+                          { opacity: deleteDisabled ? 0.4 : pressed ? 0.7 : 1 },
+                        ]}
+                      >
+                        {deleteLoading ? (
+                          <ActivityIndicator size="small" color={colors.danger} />
+                        ) : (
+                          <Trash2 size={17} strokeWidth={1.75} color={colors.danger} />
+                        )}
+                      </Pressable>
+                    ) : null}
+                    <Pressable
+                      onPress={dismiss}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("close")}
+                      hitSlop={6}
+                      className="items-center justify-center bg-field"
+                      style={({ pressed }) => [HEADER_BUTTON, pressed ? { opacity: 0.75 } : undefined]}
+                    >
+                      <X size={17} strokeWidth={1.75} color={colors.text2} />
+                    </Pressable>
+                  </View>
                 </View>
               </View>
             </GestureDetector>

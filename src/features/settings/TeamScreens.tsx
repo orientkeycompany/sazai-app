@@ -92,7 +92,16 @@ function MemberSheet({
 
   return (
     <>
-      <AppSheet padded visible={member !== null} title={member?.name ?? ""} subtitle={member?.email} onClose={onClose}>
+      <AppSheet
+        padded
+        visible={member !== null}
+        title={member?.name ?? ""}
+        subtitle={member?.email}
+        onClose={onClose}
+        onDelete={canEdit ? () => setConfirmRemove(true) : undefined}
+        deleteLabel={t("ctRemove")}
+        deleteLoading={remove.isPending}
+      >
         <ScrollView contentContainerClassName="gap-4 pb-4">
           {canEdit ? (
             <>
@@ -143,7 +152,6 @@ function MemberSheet({
                   </>
                 )}
               </View>
-              <SazButton variant="outline" label={t("ctRemove")} onPress={() => setConfirmRemove(true)} />
             </>
           ) : (
             <Text className="font-sans text-[14px] text-muted">
