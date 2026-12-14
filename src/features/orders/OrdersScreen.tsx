@@ -3,7 +3,7 @@ import { Bot, Search, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -22,7 +22,8 @@ import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
-import { useDockScroll } from "@/core/ui/dockScroll";
+import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
+import { useFilterDim } from "@/core/ui/filterLoading";
 
 type Filter = "all" | OrderStatus;
 
@@ -100,6 +101,7 @@ const Kpis = memo(function Kpis({ summary }: { summary: OrderSummary | null }) {
 
 export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus }) {
   const onDockScroll = useDockScroll();
+  const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const locked = usePlanLocked();
@@ -122,6 +124,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
     { staleTime: 60_000, enabled: !locked, keepPrevious: true },
   );
   const summary = query.data?.pages[0]?.summary ?? null;
+  const filterDim = useFilterDim(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const chips = useMemo<FilterChip<Filter>[]>(() => {
@@ -149,7 +152,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
         </Text>
 
         <PlanGate>
-          <GlassSurface variant="pill" className="mb-3 h-11 flex-row items-center gap-2 px-3.5">
+          <GlassSurface variant="card" radius={22} className="mb-3 h-11 flex-row items-center gap-2 px-3.5">
             <Search size={17} strokeWidth={1.9} color={colors.faint} />
             <TextInput
               value={searchText}
@@ -184,8 +187,10 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
               onEndReachedThreshold={0.4}
               onScroll={onDockScroll}
               scrollEventThrottle={16}
+              style={filterDim}
+              pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"
-              contentContainerClassName="grow pb-28"
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
               refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
               ListEmptyComponent={
                 filtered ? <EmptyState title={t("ordNoMatches")} /> : <EmptyState title={t("ordersEmptyTitle")} body={t("ordersEmptySubtitle")} />

@@ -30,7 +30,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LanguageButton } from "@/components/ui/LanguagePicker";
 import { StaggeredItem } from "@/components/ui/StaggeredItem";
@@ -48,7 +48,7 @@ import { useThemeColors } from "@/features/settings/theme";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useSessionStore } from "@/state/sessionStore";
 import Animated from "react-native-reanimated";
-import { useDockScroll } from "@/core/ui/dockScroll";
+import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 
 const go = (href: string) => () => router.push(href as Href);
 
@@ -63,6 +63,7 @@ function icon(Icon: LucideIcon, danger = false) {
 
 export function SettingsScreen() {
   const onDockScroll = useDockScroll();
+  const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const themeMode = useAppearanceStore((s) => s.mode);
@@ -84,8 +85,8 @@ export function SettingsScreen() {
       <Animated.ScrollView
         onScroll={onDockScroll}
         scrollEventThrottle={16}
-        className="flex-1"
-        contentContainerClassName="mx-auto w-full max-w-[640px] gap-3 px-5 pt-4 pb-28"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
       >
         <Text accessibilityRole="header" className="font-sans-bold text-[24px] text-ink">
           {t("tabSettings")}

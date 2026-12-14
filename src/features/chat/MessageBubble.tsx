@@ -3,6 +3,7 @@ import * as Sharing from "expo-sharing";
 import { AlertCircle, Bot, Check, CheckCheck, FileText, Music, PlayCircle } from "lucide-react-native";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SkeletonBox } from "@/components/ui/Skeleton";
 import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -53,9 +54,7 @@ const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: 
       className="h-[200px] w-[230px] rounded-[14px] bg-field"
     />
   ) : (
-    <View className="h-[200px] w-[230px] items-center justify-center rounded-[14px] bg-field">
-      <ActivityIndicator color={colors.brand} />
-    </View>
+    <SkeletonBox className="h-[200px] w-[230px] rounded-[14px]" />
   );
 });
 

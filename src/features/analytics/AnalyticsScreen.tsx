@@ -4,7 +4,7 @@ import { Download } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -22,7 +22,7 @@ import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { ErrorState, SectionLabel } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
-import { useDockScroll } from "@/core/ui/dockScroll";
+import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 
 const pct = (v: number) => `${Math.round(v * 10) / 10}%`;
 
@@ -205,6 +205,7 @@ function Skeleton() {
 
 export function AnalyticsScreen() {
   const onDockScroll = useDockScroll();
+  const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const locked = usePlanLocked();
@@ -237,8 +238,8 @@ export function AnalyticsScreen() {
       <Animated.ScrollView
         onScroll={onDockScroll}
         scrollEventThrottle={16}
-        className="flex-1"
-        contentContainerClassName="mx-auto w-full max-w-[640px] gap-4 px-5 pb-32"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 16, paddingHorizontal: 20, paddingTop: 0, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
       >
         <PlanGate>

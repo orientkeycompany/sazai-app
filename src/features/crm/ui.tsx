@@ -30,7 +30,7 @@ export const SearchField = memo(function SearchField({
   const { t } = useTranslation();
   const colors = useThemeColors();
   return (
-    <GlassSurface variant="pill" className="h-11 flex-row items-center gap-2 px-3.5">
+    <GlassSurface variant="card" radius={22} className="h-11 flex-row items-center gap-2 px-3.5">
       <Search size={17} strokeWidth={1.9} color={colors.faint} />
       <TextInput
         value={value}

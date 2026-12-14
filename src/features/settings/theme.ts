@@ -6,7 +6,8 @@ import { useAppearanceStore, type Accent } from "@/features/settings/appearanceS
 export type Scheme = "light" | "dark";
 
 const LIGHT = {
-  page: "#FFFFFF",
+  page: "#FAFAFC",
+  canvas: "#FAFAFC",
   surface: "#FFFFFF",
   "surface-soft": "#FAF9FD",
   ink: "#13111C",
@@ -14,7 +15,7 @@ const LIGHT = {
   muted: "#6B6880",
   faint: "#8A87A0",
   placeholder: "#B4B2C3",
-  border: "#E5E5EA",
+  border: "#E2E0EC",
   divider: "#EEEBF5",
   field: "#F2F0F9",
   success: "#15803D",
@@ -29,6 +30,7 @@ const LIGHT = {
 
 const DARK: typeof LIGHT = {
   page: "#0F0F13",
+  canvas: "#0F0F13",
   surface: "#1C1C21",
   "surface-soft": "#17171C",
   ink: "#F4F3FA",

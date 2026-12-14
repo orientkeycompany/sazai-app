@@ -3,7 +3,7 @@ import { Bot, Filter, Plus, Search, StickyNote, UserRound, X } from "lucide-reac
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -22,7 +22,8 @@ import { useThemeColors } from "@/features/settings/theme";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { EmptyState, ErrorState } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
-import { useDockScroll } from "@/core/ui/dockScroll";
+import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
+import { useFilterDim } from "@/core/ui/filterLoading";
 
 const FOLDER_LABEL: Record<InboxFolder, string> = {
   all: "inbFolderAll",
@@ -115,6 +116,7 @@ function Separator() {
 
 export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) {
   const onDockScroll = useDockScroll();
+  const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const preview = usePreview();
@@ -141,6 +143,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
     { staleTime: 60_000, keepPrevious: true },
   );
   const counts = query.data?.pages[0]?.counts ?? null;
+  const filterDim = useFilterDim(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const chips = useMemo<FilterChip<InboxFolder>[]>(
@@ -190,7 +193,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
 
         <PlanGate>
           <View className="flex-row items-center gap-2 pb-2">
-            <GlassSurface variant="pill" className="h-11 flex-1 flex-row items-center gap-2 px-3.5">
+            <GlassSurface variant="card" radius={22} className="h-11 flex-1 flex-row items-center gap-2 px-3.5">
               <Search size={17} strokeWidth={1.9} color={colors.faint} />
               <TextInput
                 value={searchText}
@@ -240,8 +243,10 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
               onEndReachedThreshold={0.4}
               onScroll={onDockScroll}
               scrollEventThrottle={16}
+              style={filterDim}
+              pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"
-              contentContainerClassName="grow pb-28"
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
               refreshControl={
                 <RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />
               }

@@ -201,7 +201,7 @@ export function TestAiScreen() {
               ) : undefined
             }
           />
-          <GlassSurface variant="pill" className="mb-3 flex-row items-end gap-2 px-3.5 py-1.5">
+          <GlassSurface variant="card" radius={22} className="mb-3 flex-row items-end gap-2 px-3.5 py-1.5">
             <TextInput
               value={draft}
               onChangeText={setDraft}

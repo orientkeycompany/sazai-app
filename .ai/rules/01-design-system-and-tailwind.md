@@ -5,9 +5,10 @@ Source of truth for design tokens: `global.css` (`@theme`). Never hard-code a he
 ## Color Tokens (`global.css`)
 
 - **Brand:** `brand` (`#6A54D8`), `brand-dark` (`#4B36B8`), `brand-soft` (`#F1EEFD`)
-- **Canvas & Surfaces:** `canvas` (`#F2F2F7`, dark `#0F0F13`), `surface` (`#FFFFFF`, dark `#1C1C21`), `surface-soft` (`#FAF9FD`), `field` (`#F2F0F9`, dark `#202026`)
+- **Page background:** screens use `bg-page` (same value as `canvas`: `#FAFAFC` light, `#0F0F13` dark); keep `page`, `canvas` and `navTheme.background` identical in `global.css` and `theme.ts`.
+- **Canvas & Surfaces:** `canvas` (`#FAFAFC`, dark `#0F0F13`), `surface` (`#FFFFFF`, dark `#1C1C21`), `surface-soft` (`#FAF9FD`), `field` (`#F2F0F9`, dark `#202026`)
 - **Text:** `ink` (`#13111C`, dark `#F8FAFC`), `text2` (`#4A4760`), `muted` (`#6B6880`), `faint` (`#8A87A0`, decorative only), `placeholder` (`#B4B2C3`)
-- **Borders:** `border` (`#E5E5EA`, dark `#37363E`), `divider` (`#EEEBF5`)
+- **Borders:** `border` (`#E2E0EC`, dark `#37363E`), `divider` (`#EEEBF5`)
 - **Semantic:** `success` (`#15803D` on `success-bg` `#E8F7EE`), `warning` (`#B45309` on `warning-bg` `#FFF4E0`), `danger` (`#B91C1C` on `danger-bg` `#FEF1F1`), `info` (`#075985` on `info-bg` `#E0F2FE`)
 
 ## NativeWind v5 + Tailwind CSS v4 Rules
@@ -75,10 +76,18 @@ Source of truth for design tokens: `global.css` (`@theme`). Never hard-code a he
 ## Glass Chrome vs Content Surfaces
 
 - **Glass only on floating chrome:** dock (`FloatingTabBar`), header pills, workspace switcher capsule, `AppSheet`, `DialogHost`, `ToastHost`. Cards, rows and stat blocks stay opaque `bg-surface` + `1px border-border`; never blur content or nest cards.
-- **No shadow or `elevation` under glass.** Separate it with the `1px` specular top rim and tonal contrast against `bg-canvas`. Never wrap glass in an extra background `View`.
+- **Glass separation:** light `rgba(255,255,255,0.88)` fill + `1px rgba(19,17,28,0.10)` hairline; dark `rgba(24,24,31,0.80)` + `1px rgba(255,255,255,0.14)` rim. Never use Android `elevation` under glass; the dock may add a soft iOS-only shadow on a non-clipped wrapper view, never inside `GlassSurface`.
 - **Fallback:** reduced transparency (iOS) and `android-translucent` render the specular frost fallback (solid fill + soft top highlight + the same rim), with no blur layer.
 - **Blur budget:** at most 1–2 live blur/glass layers on screen; never nest them; never inside list rows.
 - **Dock:** `FloatingTabBar` is one pill, `58px` tall (`50px` in short landscape), `max-w-[440px]`, `20px` icons, `11px` single-line labels, a sliding brand-tint lens measured from layout (RTL-safe). It hides on scroll down via `useDockScroll()` (`src/core/ui/dockScroll.ts`).
 - **Header:** `CurvedHeader` is two-tier: avatar + greeting over full name + `40x40` header pills, then a full-width workspace switcher (`h-11`, radius `14`).
 - **Overlays:** pickers, filters, forms and legal docs use `AppSheet` (`28px` top radius, `36x4.5` grabber, `30x30` close with `hitSlop`, light haptic on open/dismiss). `DialogHost` is only for short destructive or critical confirmations.
 - **Empty states:** always `AppEmptyState` (via `EmptyState`/`ErrorState` in `settings/ui.tsx`); never a bare text block.
+- **Dock active state:** the active tab gets a stadium lens (fill `rgba(106,84,216,0.14)` + `1px rgba(106,84,216,0.20)` border; dark `0.26` / `rgba(139,124,246,0.32)`) rendered above the glass backdrop and below the icons/labels, plus a bold brand label and heavier icon stroke. Measure tab slots inside the 5-tab pill only, clip the lens in an `overflow: hidden` layer with the pill radius, animate with `withTiming` 180ms `Easing.out(Easing.cubic)`; lens is `height - 8` tall, `tabWidth - 8` wide.
+- **Circular glass controls:** set `radius = size / 2` on `GlassSurface` and `collapsable={false}`; give the pressable `zIndex: 2` above the glass backdrop.
+- **StatusBar:** rendered once in `app/_layout.tsx` (light on the Home tab and in dark mode, `animated`); never add a `<StatusBar>` in a screen or component.
+- **Tabs:** `Tabs` uses `lazy: false` (lazy first-visit mounting flashes Home) + `freezeOnBlur`, and the dock only calls `navigation.navigate(route.name)`.
+- **On-brand glass:** `tone="on-brand"` / `variant="header-pill"` MUST bypass `GlassView`/`BlurView` (native glass washes out over brand colors and squircles small circles) and render plain translucent white: `rgba(255,255,255,0.16)` fill (`0.26` pressed), `1px rgba(255,255,255,0.28)` border, `#FFFFFF` icons at `strokeWidth={1.85}`, no shadow. Header icon buttons use `HeaderCircle` in `CurvedHeader`.
+- **Layer isolation:** `GlassSurface` is `collapsable={false}` with its backdrop at `zIndex: -1` behind children; floating controls put the pressable at `zIndex: 2`.
+- **Circles on iOS:** every circular control uses `borderRadius = size / 2` with `borderCurve: "circular"` (never `rounded-full` or a squircle); `GlassSurface` applies `borderCurve: "circular"` to all variants.
+- **Inputs, chips and cards** are solid `bg-surface` (`variant="card"` for search fields) with a `1px` `border-border` (`#E2E0EC`) so they stand out on the `#FAFAFC` canvas.

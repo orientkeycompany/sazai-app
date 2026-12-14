@@ -2,7 +2,8 @@ import { router, type Href } from "expo-router";
 import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
@@ -110,7 +111,7 @@ export function TicketFormSheet({
           <View className="gap-1">
             <SearchField value={text} onChange={setText} placeholder={t("inbFindContact")} />
             {contacts.isPending ? (
-              <ActivityIndicator className="py-4" color={colors.brand} />
+              <SkeletonList rows={3} avatar={false} />
             ) : (contacts.data?.items.length ?? 0) === 0 ? (
               <Text className="py-4 text-center font-sans text-[14px] text-muted">{t("inbNoContacts")}</Text>
             ) : (

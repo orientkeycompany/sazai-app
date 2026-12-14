@@ -155,7 +155,7 @@ export function Composer({ conversationId, aiHandling, closed, sending, takingOv
           placeholderTextColor={colors.placeholder}
           multiline
           accessibilityLabel={note ? t("chatNoteHint") : t("chatReplyHint")}
-          className="max-h-[132px] min-h-[44px] flex-1 rounded-[22px] border border-border bg-page px-4 py-2.5 font-sans text-[15px] text-ink"
+          className="max-h-[132px] min-h-[44px] flex-1 rounded-[22px] border border-border bg-surface px-4 py-2.5 font-sans text-[15px] text-ink"
         />
         <AnimatedPressable
           onPress={() => send()}

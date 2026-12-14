@@ -40,6 +40,8 @@ import {
   ErrorState,
   SettingsPage,
 } from "@/features/settings/ui";
+import Animated from "react-native-reanimated";
+import { useFilterDim } from "@/core/ui/filterLoading";
 
 const ICONS: Record<string, LucideIcon> = {
   orders: ShoppingBag,
@@ -134,6 +136,7 @@ export function NotificationsScreen() {
 
   const category = filter === ALL || filter === UNREAD ? null : filter;
   const query = useNotifications({ unreadOnly: filter === UNREAD, category });
+  const filterDim = useFilterDim(query.isPlaceholderData);
   const first = query.data?.pages[0];
   const [search, setSearch] = useState("");
   const items = useMemo(() => (query.data?.pages.flatMap((p) => p.items) ?? []).filter((n) => matchesSearch(search, n.title, n.type)), [query.data, search]);
@@ -246,7 +249,9 @@ export function NotificationsScreen() {
         <FilterChips chips={chips} value={filter} onChange={setFilter} />
       </View>
       {query.data ? (
-        <FlatList
+        <Animated.FlatList
+          style={filterDim}
+          pointerEvents={query.isPlaceholderData ? "none" : "auto"}
           data={items}
           keyExtractor={(n) => n.id}
           renderItem={renderItem}

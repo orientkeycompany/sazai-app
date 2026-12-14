@@ -45,6 +45,8 @@ function RootNavigator() {
   const themeVars = useThemeVars();
   const colors = useThemeColors();
   const segments = useSegments();
+  // Home has the brand header, so its status bar text stays light; every other screen follows the scheme.
+  const onHomeTab = segments.includes("(tabs)" as never) && segments[segments.length - 1] === "home";
   const status = useSessionStore((s) => s.status);
   const user = useSessionStore((s) => s.user);
   const pendingChallenge = useSessionStore((s) => s.pendingChallenge);
@@ -156,7 +158,7 @@ function RootNavigator() {
     <VariableContextProvider value={themeVars}>
       <ThemeProvider value={navTheme}>
         <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+          <StatusBar style={onHomeTab || scheme === "dark" ? "light" : "dark"} animated />
           <Slot />
           <ToastHost />
           <DialogHost />

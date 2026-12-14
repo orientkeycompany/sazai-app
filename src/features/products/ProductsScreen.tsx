@@ -23,6 +23,8 @@ import { Chip } from "@/features/settings/CrudScreen";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, SettingsPage, type PillTone } from "@/features/settings/ui";
+import Animated from "react-native-reanimated";
+import { useFilterDim } from "@/core/ui/filterLoading";
 
 const STOCK_LABEL: Record<StockFilter, string> = {
   all: "inbFolderAll",
@@ -164,6 +166,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
     (cursor) => productsApi.list({ search, category, stock }, cursor),
     { staleTime: 60_000, enabled: !locked, keepPrevious: true },
   );
+  const filterDim = useFilterDim(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const manage = summary.data?.can_manage ?? false;
   const currency = summary.data?.currency ?? "";
@@ -232,7 +235,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
       <PlanGate>
         <Stats summary={summary.data} />
         <View className="flex-row items-center gap-2 pb-3">
-          <GlassSurface variant="pill" className="h-11 flex-1 flex-row items-center gap-2 px-3.5">
+          <GlassSurface variant="card" radius={22} className="h-11 flex-1 flex-row items-center gap-2 px-3.5">
             <Search size={17} strokeWidth={1.9} color={colors.faint} />
             <TextInput
               value={searchText}
@@ -262,14 +265,16 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
         </View>
 
         {query.data ? (
-          <FlatList
+          <Animated.FlatList
             data={items}
             keyExtractor={(p) => String(p.id)}
             renderItem={renderItem}
             ItemSeparatorComponent={Separator}
             onEndReached={onEnd}
             onEndReachedThreshold={0.4}
-            keyboardDismissMode="on-drag"
+            style={filterDim}
+              pointerEvents={query.isPlaceholderData ? "none" : "auto"}
+              keyboardDismissMode="on-drag"
             contentContainerClassName="pb-12"
             refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
             ListEmptyComponent={

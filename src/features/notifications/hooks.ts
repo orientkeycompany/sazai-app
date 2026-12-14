@@ -23,7 +23,7 @@ export function useNotifications(filters: NotificationFilters) {
   return useWorkspaceInfinite(
     ["notifications", { unread: Boolean(filters.unreadOnly), category: filters.category ?? null }],
     (cursor) => notificationsApi.list(filters, cursor),
-    { staleTime: 60_000 },
+    { staleTime: 60_000, keepPrevious: true },
   );
 }
 

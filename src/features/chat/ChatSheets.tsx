@@ -17,6 +17,7 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Image, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
@@ -100,7 +101,7 @@ export function GifSheet({ visible, onPick, onClose }: { visible: boolean; onPic
         {data && !data.available ? (
           <Text className="py-8 text-center font-sans text-[14px] text-muted">{t("chatGifUnavailable")}</Text>
         ) : query.isPending ? (
-          <ActivityIndicator className="py-8" color={colors.brand} />
+          <SkeletonList rows={3} avatar={false} />
         ) : (
           <FlatList
             data={data?.results ?? []}
@@ -318,7 +319,7 @@ export function ChatActionsSheet(props: ActionsProps) {
           ) : team.isError ? (
             <Text className="py-6 text-center font-sans text-[14px] text-muted">{t("chatTeamUnavailable")}</Text>
           ) : (
-            <ActivityIndicator className="py-6" color={colors.brand} />
+            <SkeletonList rows={3} />
           )
         ) : macros.data ? (
           macros.data.macros.length === 0 ? (
@@ -331,7 +332,7 @@ export function ChatActionsSheet(props: ActionsProps) {
             </RowGroup>
           )
         ) : (
-          <ActivityIndicator className="py-6" color={colors.brand} />
+          <SkeletonList rows={3} avatar={false} />
         )}
         {view !== "main" ? (
           <SazButton variant="ghost" label={t("back")} onPress={() => setView("main")} className={cn("mt-1")} />

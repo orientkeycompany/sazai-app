@@ -13,6 +13,8 @@ interface GlassSurfaceProps {
   children: ReactNode;
   variant?: GlassVariant;
   interactive?: boolean;
+  /** `on-brand` is the white-on-translucent look for glass sitting on brand-colored surfaces. */
+  tone?: "default" | "on-brand";
   /** Overrides the variant's corner radius. */
   radius?: number;
   tint?: string;
@@ -22,10 +24,10 @@ interface GlassSurfaceProps {
 }
 
 const RADIUS: Record<GlassVariant, ViewStyle> = {
-  card: { borderRadius: 22 },
-  pill: { borderRadius: 28 },
-  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  "header-pill": { borderRadius: 20 },
+  card: { borderRadius: 22, borderCurve: "circular" },
+  pill: { borderRadius: 28, borderCurve: "circular" },
+  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: "circular" },
+  "header-pill": { borderRadius: 20, borderCurve: "circular" },
 };
 
 interface Palette {
@@ -36,23 +38,23 @@ interface Palette {
 }
 
 // Header pills sit on the brand gradient, so they stay white-on-translucent in both schemes.
-function paletteFor(variant: GlassVariant, dark: boolean): Palette {
-  if (variant === "header-pill") {
+function paletteFor(variant: GlassVariant, dark: boolean, onBrand: boolean): Palette {
+  if (variant === "header-pill" || onBrand) {
     return {
       fill: "rgba(255, 255, 255, 0.16)",
-      rim: "rgba(255, 255, 255, 0.55)",
-      edge: "rgba(255, 255, 255, 0.22)",
-      highlight: "rgba(255, 255, 255, 0.1)",
+      rim: "rgba(255, 255, 255, 0.28)",
+      edge: "rgba(255, 255, 255, 0.28)",
+      highlight: "transparent",
     };
   }
   if (variant === "card") {
     return dark
       ? { fill: "rgb(28, 28, 33)", rim: "rgb(55, 54, 62)", edge: "rgb(55, 54, 62)", highlight: "transparent" }
-      : { fill: "rgb(255, 255, 255)", rim: "rgb(229, 229, 234)", edge: "rgb(229, 229, 234)", highlight: "transparent" };
+      : { fill: "rgb(255, 255, 255)", rim: "rgb(226, 224, 236)", edge: "rgb(226, 224, 236)", highlight: "transparent" };
   }
   return dark
-    ? { fill: "rgba(28, 28, 33, 0.78)", rim: "rgba(255, 255, 255, 0.22)", edge: "rgba(255, 255, 255, 0.08)", highlight: "rgba(255, 255, 255, 0.05)" }
-    : { fill: "rgba(255, 255, 255, 0.72)", rim: "rgba(255, 255, 255, 0.95)", edge: "rgba(205, 202, 222, 0.7)", highlight: "rgba(255, 255, 255, 0.45)" };
+    ? { fill: "rgba(24, 24, 31, 0.80)", rim: "rgba(255, 255, 255, 0.14)", edge: "rgba(255, 255, 255, 0.14)", highlight: "rgba(255, 255, 255, 0.04)" }
+    : { fill: "rgba(255, 255, 255, 0.88)", rim: "rgba(19, 17, 28, 0.10)", edge: "rgba(19, 17, 28, 0.10)", highlight: "rgba(255, 255, 255, 0.5)" };
 }
 
 /** True when the OS asks for reduced transparency (iOS). */
@@ -95,6 +97,7 @@ export function GlassSurface({
   variant = "card",
   interactive = false,
   radius: radiusOverride,
+  tone = "default",
   tint,
   containerClassName,
   className,
@@ -103,21 +106,22 @@ export function GlassSurface({
   const tier = getGlassTier();
   const dark = useScheme() === "dark";
   const reducedTransparency = useReduceTransparency();
-  const palette = paletteFor(variant, dark);
-  const radius = radiusOverride != null ? { borderRadius: radiusOverride } : RADIUS[variant];
+  const palette = paletteFor(variant, dark, tone === "on-brand");
+  const radius = radiusOverride != null ? { borderRadius: radiusOverride, borderCurve: "circular" as const } : RADIUS[variant];
   const border: ViewStyle =
     variant === "sheet"
       ? { borderTopWidth: 1, borderTopColor: palette.rim }
       : { borderWidth: 1, borderColor: palette.edge, borderTopColor: palette.rim };
 
   const renderBackground = () => {
-    if (variant === "card" || reducedTransparency) return <FrostFallback palette={palette} tint={tint} />;
+    // On-brand glass skips GlassView/BlurView: native glass washes out over brand colors and squircles small circles.
+    if (variant === "card" || variant === "header-pill" || tone === "on-brand" || reducedTransparency) return <FrostFallback palette={palette} tint={tint} />;
 
     if (tier === "ios-liquid-glass") {
       return (
         <GlassView
           pointerEvents="none"
-          glassEffectStyle={dark || variant === "header-pill" ? "regular" : "clear"}
+          glassEffectStyle={dark ? "regular" : "clear"}
           isInteractive={interactive}
           tintColor={tint ?? palette.fill}
           style={StyleSheet.absoluteFill}
@@ -130,8 +134,8 @@ export function GlassSurface({
         <>
           <BlurView
             pointerEvents="none"
-            intensity={variant === "header-pill" ? 28 : tier === "ios-blur" ? 60 : 40}
-            tint={variant === "header-pill" ? "dark" : dark ? "dark" : tier === "ios-blur" ? "systemUltraThinMaterialLight" : "light"}
+            intensity={tier === "ios-blur" ? 60 : 40}
+            tint={dark ? "dark" : tier === "ios-blur" ? "systemUltraThinMaterialLight" : "light"}
             experimentalBlurMethod={tier === "android-blur" ? "dimezisBlurView" : undefined}
             style={StyleSheet.absoluteFill}
           />
@@ -157,7 +161,7 @@ export function GlassSurface({
 
   return (
     // Layout classes (flex-1, h-11, widths) sit on the outer view or it collapses; zIndex keeps the background behind children on web.
-    <View style={[radius, { zIndex: 0 }, style]} className={cn(containerClassName, className)}>
+    <View collapsable={false} style={[radius, { zIndex: 0 }, style]} className={cn(containerClassName, className)}>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, radius, border, { overflow: "hidden", zIndex: -1 }]}>
         {renderBackground()}
       </View>

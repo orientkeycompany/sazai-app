@@ -11,6 +11,7 @@ export default function AppTabsLayout() {
   return (
     <Tabs
       backBehavior="history"
+      detachInactiveScreens={false}
       tabBar={(props) => (
         <FloatingTabBar
           state={props.state}
@@ -20,6 +21,9 @@ export default function AppTabsLayout() {
       )}
       screenOptions={{
         headerShown: false,
+        // Eager mount: a lazy first visit shows the Home layer while the new tab mounts.
+        lazy: false,
+        freezeOnBlur: true,
         sceneStyle: { backgroundColor: colors.page },
       }}
     >

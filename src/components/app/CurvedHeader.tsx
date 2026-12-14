@@ -1,9 +1,8 @@
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { Bell, ChevronDown, LayoutGrid, Search, Store } from "lucide-react-native";
 import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
   Circle,
@@ -36,6 +35,32 @@ function getGreetingKey(): "goodMorning" | "goodAfternoon" | "goodEvening" {
   return "goodEvening";
 }
 
+const CIRCLE = 40;
+
+/** On-brand circular icon button: plain translucent white, no native glass, true circle. */
+function HeaderCircle({ onPress, label, children }: { onPress: () => void; label: string; children: ReactNode }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: CIRCLE,
+        height: CIRCLE,
+        borderRadius: CIRCLE / 2,
+        borderCurve: "circular",
+        borderWidth: 1,
+        borderColor: "rgba(255, 255, 255, 0.28)",
+        backgroundColor: pressed ? "rgba(255, 255, 255, 0.26)" : "rgba(255, 255, 255, 0.16)",
+        alignItems: "center",
+        justifyContent: "center",
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 interface CurvedHeaderProps {
   children?: ReactNode;
 }
@@ -62,7 +87,6 @@ export const CurvedHeader = memo(function CurvedHeader({
 
   return (
     <View className="relative">
-      <StatusBar style="light" />
       <View pointerEvents="none" style={{ height }} className="absolute inset-x-0 top-0 overflow-hidden">
         <Svg width={w} height={height}>
           <Defs>
@@ -107,30 +131,17 @@ export const CurvedHeader = memo(function CurvedHeader({
             </View>
 
             <View className="flex-row items-center gap-2">
-              <GlassSurface variant="header-pill" interactive>
-                <AnimatedPressable
-                  onPress={() => router.push("/(app)/(tabs)/inbox")}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("tabInbox")}
-                  className="h-10 w-10 items-center justify-center"
-                >
-                  <Search size={18} strokeWidth={1.85} color="#FFFFFF" />
-                </AnimatedPressable>
-              </GlassSurface>
+              <HeaderCircle onPress={() => router.push("/(app)/(tabs)/inbox")} label={t("tabInbox")}>
+                <Search size={18} strokeWidth={1.85} color="#FFFFFF" />
+              </HeaderCircle>
 
               <View>
-                <GlassSurface variant="header-pill" interactive>
-                  <AnimatedPressable
-                    onPress={() => router.push("/(app)/notifications")}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      unread > 0 ? `${t("notifications")}, ${t("ntfUnreadCount", { count: unread })}` : t("notifications")
-                    }
-                    className="h-10 w-10 items-center justify-center"
-                  >
-                    <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
-                  </AnimatedPressable>
-                </GlassSurface>
+                <HeaderCircle
+                  onPress={() => router.push("/(app)/notifications")}
+                  label={unread > 0 ? `${t("notifications")}, ${t("ntfUnreadCount", { count: unread })}` : t("notifications")}
+                >
+                  <Bell size={18} strokeWidth={1.85} color="#FFFFFF" />
+                </HeaderCircle>
                 {unread > 0 ? (
                   <View
                     pointerEvents="none"
@@ -143,16 +154,9 @@ export const CurvedHeader = memo(function CurvedHeader({
                 ) : null}
               </View>
 
-              <GlassSurface variant="header-pill" interactive>
-                <AnimatedPressable
-                  onPress={() => setDrawerOpen(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("navShortcuts")}
-                  className="h-10 w-10 items-center justify-center"
-                >
-                  <LayoutGrid size={18} strokeWidth={1.85} color="#FFFFFF" />
-                </AnimatedPressable>
-              </GlassSurface>
+              <HeaderCircle onPress={() => setDrawerOpen(true)} label={t("navShortcuts")}>
+                <LayoutGrid size={18} strokeWidth={1.85} color="#FFFFFF" />
+              </HeaderCircle>
             </View>
           </View>
 
