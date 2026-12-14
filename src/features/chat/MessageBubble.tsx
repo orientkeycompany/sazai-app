@@ -130,7 +130,7 @@ export const MessageBubble = memo(function MessageBubble({ message, time }: { me
       {who ? (
         <View className={cn("flex-row items-center gap-1 px-1", fromContact ? "self-start" : "self-end")}>
           {fromAi ? <Bot size={12} strokeWidth={2} color={colors.brand} /> : null}
-          <Text className="font-sans-medium text-[11.5px] text-muted">{who}</Text>
+          <Text className="font-sans-medium text-[12px] leading-[18px] text-muted">{who}</Text>
         </View>
       ) : null}
       <View
@@ -155,7 +155,7 @@ export const MessageBubble = memo(function MessageBubble({ message, time }: { me
           </Text>
         ) : null}
         <View className="flex-row items-center justify-end gap-1">
-          <Text className={cn("font-sans text-[11px]", mine ? "text-white/75" : "text-faint")}>{time}</Text>
+          <Text className={cn("font-sans text-[12px] leading-[18px]", mine ? "text-white/75" : "text-muted")}>{time}</Text>
           {mine ? <StatusTick status={message.delivery_status} /> : null}
         </View>
       </View>

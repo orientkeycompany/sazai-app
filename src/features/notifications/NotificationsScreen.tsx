@@ -106,7 +106,7 @@ const NotificationRow = memo(function NotificationRow({
                   {item.category.label}
                 </Text>
               ) : null}
-              <Text className="font-sans text-[11.5px] text-faint">{when}</Text>
+              <Text className="font-sans text-[12px] leading-[18px] text-muted">{when}</Text>
               {unread ? <View className="h-2 w-2 rounded-full bg-brand" /> : null}
             </View>
             <Text

@@ -1,5 +1,6 @@
+import * as Haptics from "expo-haptics";
 import { X } from "lucide-react-native";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   KeyboardAvoidingView,
@@ -22,6 +23,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { easeOut } from "@/core/motion/motion";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ThemedModal } from "@/components/ui/ThemedModal";
 import { cn } from "@/core/utils/cn";
 import { useThemeColors } from "@/features/settings/theme";
@@ -66,8 +68,14 @@ export function AppSheet({
   const progress = useSharedValue(0);
   const drag = useSharedValue(0);
 
+  const dismiss = useCallback(() => {
+    if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     if (visible) {
+      if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setMounted(true);
       drag.value = 0;
       progress.value = withTiming(1, { duration: reduced ? 150 : OPEN_MS, easing: easeOut });
@@ -84,7 +92,7 @@ export function AppSheet({
       drag.value = Math.max(0, e.translationY);
     })
     .onEnd((e) => {
-      if (drag.value > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) scheduleOnRN(onClose);
+      if (drag.value > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) scheduleOnRN(dismiss);
       // Always settle back: a parent that refuses to close (busy) must not leave the sheet dragged down.
       drag.value = withSpring(0, { damping: 22, stiffness: 260 });
     });
@@ -107,7 +115,7 @@ export function AppSheet({
         >
           <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
             <Pressable
-              onPress={onClose}
+              onPress={dismiss}
               accessibilityRole="button"
               accessibilityLabel={t("close")}
               style={[
@@ -124,25 +132,24 @@ export function AppSheet({
                 width: "100%",
                 maxWidth: 560,
                 alignSelf: "center",
-                backgroundColor: colors.surface,
                 borderTopLeftRadius: 28,
                 borderTopRightRadius: 28,
                 maxHeight: size === "compact" ? "68%" : "86%",
                 height: size === "tall" ? "84%" : undefined,
-                shadowColor: "#141026",
-                shadowOpacity: 0.16,
-                shadowRadius: 24,
-                shadowOffset: { width: 0, height: -6 },
-                elevation: 16,
                 overflow: "hidden",
               },
               sheetStyle,
             ]}
           >
+            <GlassSurface
+              variant="sheet"
+              tint={`${colors.surface}F5`}
+              containerClassName={size === "tall" ? "flex-1" : "flex-shrink"}
+            >
             <GestureDetector gesture={pan}>
               <View>
                 <View className="items-center pt-2.5 pb-1">
-                  <View className="h-1 w-10 rounded-full bg-border" />
+                  <View className="h-[4.5px] w-9 rounded-full bg-border" />
                 </View>
 
                 <View className="flex-row items-center justify-between gap-3 border-b border-divider px-5 py-3">
@@ -158,14 +165,14 @@ export function AppSheet({
                   </View>
 
                   <Pressable
-                    onPress={onClose}
+                    onPress={dismiss}
                     accessibilityRole="button"
                     accessibilityLabel={t("close")}
-                    hitSlop={8}
-                    className="h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-soft"
+                    hitSlop={7}
+                    className="h-[30px] w-[30px] items-center justify-center rounded-full bg-field"
                     style={({ pressed }) => [pressed ? { opacity: 0.75 } : undefined]}
                   >
-                    <X size={18} strokeWidth={1.85} color={colors.text2} />
+                    <X size={16} strokeWidth={1.75} color={colors.text2} />
                   </Pressable>
                 </View>
               </View>
@@ -185,6 +192,7 @@ export function AppSheet({
             ) : (
               <View style={{ height: Math.max(insets.bottom, 12) }} />
             )}
+            </GlassSurface>
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

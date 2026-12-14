@@ -37,7 +37,7 @@ function Axis({ labels }: { labels: string[] }) {
   return (
     <View className="flex-row justify-between">
       {picks.map((l, i) => (
-        <Text key={`${l}-${i}`} className="font-sans text-[11px] text-faint">
+        <Text key={`${l}-${i}`} className="font-sans text-[12px] leading-[18px] text-muted">
           {l}
         </Text>
       ))}

@@ -71,3 +71,14 @@ Source of truth for design tokens: `global.css` (`@theme`). Never hard-code a he
 - **Floating Liquid Glass Toasts (`src/state/toastStore.ts` + `ToastHost.tsx`):** Use `showToast(message, { tone: "success" | "error" | "info" })` for all success notices, info notices, and non-field API/action errors. Keep field-level validation messages inline beneath their `LabeledField` / `PasswordField` / `AuthCodeInput`.
 - **Inline Button Loading:** Every async button (`SazButton` `loading` prop) MUST show an inline spinner alongside its label while pending and disable duplicate taps.
 - **Canonical Bottom Sheets (`src/components/ui/AppSheet.tsx`):** Always use `<AppSheet>` for modal bottom sheets (picker lists, workspace switcher, legal docs) — includes top grabber handle, dimmed tap-to-close backdrop, adaptive height (`compact` / `tall`), live RTL/LTR direction sync, and safe-area footer padding.
+
+## Glass Chrome vs Content Surfaces
+
+- **Glass only on floating chrome:** dock (`FloatingTabBar`), header pills, workspace switcher capsule, `AppSheet`, `DialogHost`, `ToastHost`. Cards, rows and stat blocks stay opaque `bg-surface` + `1px border-border`; never blur content or nest cards.
+- **No shadow or `elevation` under glass.** Separate it with the `1px` specular top rim and tonal contrast against `bg-canvas`. Never wrap glass in an extra background `View`.
+- **Fallback:** reduced transparency (iOS) and `android-translucent` render the specular frost fallback (solid fill + soft top highlight + the same rim), with no blur layer.
+- **Blur budget:** at most 1–2 live blur/glass layers on screen; never nest them; never inside list rows.
+- **Dock:** `FloatingTabBar` is one pill, `58px` tall (`50px` in short landscape), `max-w-[440px]`, `20px` icons, `11px` single-line labels, a sliding brand-tint lens measured from layout (RTL-safe). It hides on scroll down via `useDockScroll()` (`src/core/ui/dockScroll.ts`).
+- **Header:** `CurvedHeader` is two-tier: avatar + greeting over full name + `40x40` header pills, then a full-width workspace switcher (`h-11`, radius `14`).
+- **Overlays:** pickers, filters, forms and legal docs use `AppSheet` (`28px` top radius, `36x4.5` grabber, `30x30` close with `hitSlop`, light haptic on open/dismiss). `DialogHost` is only for short destructive or critical confirmations.
+- **Empty states:** always `AppEmptyState` (via `EmptyState`/`ErrorState` in `settings/ui.tsx`); never a bare text block.

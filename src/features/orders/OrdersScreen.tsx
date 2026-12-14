@@ -21,6 +21,8 @@ import { ORDER_STATUS } from "@/features/orders/orderStatus";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill } from "@/features/settings/ui";
+import Animated from "react-native-reanimated";
+import { useDockScroll } from "@/core/ui/dockScroll";
 
 type Filter = "all" | OrderStatus;
 
@@ -97,6 +99,7 @@ const Kpis = memo(function Kpis({ summary }: { summary: OrderSummary | null }) {
 });
 
 export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus }) {
+  const onDockScroll = useDockScroll();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const locked = usePlanLocked();
@@ -172,15 +175,17 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
           </View>
 
           {query.data ? (
-            <FlatList
+            <Animated.FlatList
               data={items}
               keyExtractor={(o) => String(o.id)}
               renderItem={renderItem}
               ItemSeparatorComponent={Separator}
               onEndReached={onEnd}
               onEndReachedThreshold={0.4}
+              onScroll={onDockScroll}
+              scrollEventThrottle={16}
               keyboardDismissMode="on-drag"
-              contentContainerClassName="pb-28"
+              contentContainerClassName="grow pb-28"
               refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
               ListEmptyComponent={
                 filtered ? <EmptyState title={t("ordNoMatches")} /> : <EmptyState title={t("ordersEmptyTitle")} body={t("ordersEmptySubtitle")} />

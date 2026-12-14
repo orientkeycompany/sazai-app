@@ -18,7 +18,7 @@ export function RecoveryCodes({ codes }: { codes: string[] }) {
       <View className="flex-row flex-wrap rounded-field bg-field px-3 py-2">
         {codes.map((code, index) => (
           <View key={code} className="w-1/2 flex-row items-center gap-2 py-1.5">
-            <Text className="w-5 font-num text-[11px] text-faint">{index + 1}</Text>
+            <Text className="w-6 font-num text-[12px] text-muted">{index + 1}</Text>
             <Text selectable style={{ writingDirection: "ltr" }} className="font-num-medium text-[13.5px] text-ink">
               {code}
             </Text>

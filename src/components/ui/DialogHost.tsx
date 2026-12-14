@@ -4,7 +4,9 @@ import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ThemedModal } from "@/components/ui/ThemedModal";
+import { useThemeColors } from "@/features/settings/theme";
 import { cn } from "@/core/utils/cn";
 import { useDialogStore } from "@/state/dialogStore";
 
@@ -28,6 +30,7 @@ function DialogButton({ label, tone, onPress }: { label: string; tone: "primary"
 
 /** Renders the front queued dialog as its own Modal so it shows above sheets on iOS and Android. */
 export function DialogHost() {
+  const colors = useThemeColors();
   const dialog = useDialogStore((s) => s.queue[0]);
   const settle = useDialogStore((s) => s.settle);
   const destructive = dialog?.actions.some((a) => a.tone === "danger") ?? false;
@@ -44,12 +47,8 @@ export function DialogHost() {
     <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
       <Animated.View entering={FadeIn.duration(160)} className="flex-1 items-center justify-center bg-black/50 px-6">
         <Pressable className="absolute inset-0" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
-        <Animated.View
-          entering={ZoomIn.duration(200)}
-          accessibilityViewIsModal
-          accessibilityRole="alert"
-          className="w-full max-w-[360px] gap-4 rounded-[24px] border border-border bg-surface p-5"
-        >
+        <Animated.View entering={ZoomIn.duration(180)} accessibilityViewIsModal accessibilityRole="alert" className="w-full max-w-[360px]">
+        <GlassSurface variant="pill" radius={24} tint={`${colors.surface}F5`} className="gap-4 p-5">
           <View className="gap-1.5">
             <Text accessibilityRole="header" className="font-sans-bold text-[17px] text-ink">
               {dialog.title}
@@ -79,6 +78,7 @@ export function DialogHost() {
               ) : null}
             </View>
           )}
+        </GlassSurface>
         </Animated.View>
       </Animated.View>
     </ThemedModal>

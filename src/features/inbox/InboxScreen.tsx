@@ -21,6 +21,8 @@ import { NewChatSheet } from "@/features/inbox/NewChatSheet";
 import { useThemeColors } from "@/features/settings/theme";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { EmptyState, ErrorState } from "@/features/settings/ui";
+import Animated from "react-native-reanimated";
+import { useDockScroll } from "@/core/ui/dockScroll";
 
 const FOLDER_LABEL: Record<InboxFolder, string> = {
   all: "inbFolderAll",
@@ -94,7 +96,7 @@ const InboxRow = memo(function InboxRow({
             {preview}
           </Text>
           {closed ? (
-            <Text className="font-sans-medium text-[11.5px] text-faint">{t("inbClosed")}</Text>
+            <Text className="font-sans-medium text-[12px] leading-[18px] text-muted">{t("inbClosed")}</Text>
           ) : item.is_ai_handled ? (
             <Bot size={15} strokeWidth={1.9} color={colors.brand} accessibilityLabel={t("inbFolderAi")} />
           ) : (
@@ -112,6 +114,7 @@ function Separator() {
 }
 
 export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) {
+  const onDockScroll = useDockScroll();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const preview = usePreview();
@@ -228,15 +231,17 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
           </View>
 
           {query.data ? (
-            <FlatList
+            <Animated.FlatList
               data={items}
               keyExtractor={(c) => c.id}
               renderItem={renderItem}
               ItemSeparatorComponent={Separator}
               onEndReached={onEnd}
               onEndReachedThreshold={0.4}
+              onScroll={onDockScroll}
+              scrollEventThrottle={16}
               keyboardDismissMode="on-drag"
-              contentContainerClassName="pb-28"
+              contentContainerClassName="grow pb-28"
               refreshControl={
                 <RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />
               }

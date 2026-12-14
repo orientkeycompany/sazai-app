@@ -44,7 +44,7 @@ const BubbleRow = memo(function BubbleRow({ item }: { item: Bubble }) {
           {item.content}
         </Text>
       </View>
-      {meta ? <Text className="px-1 font-sans text-[11.5px] text-muted">{meta}</Text> : null}
+      {meta ? <Text className="px-1 font-sans text-[12px] leading-[18px] text-muted">{meta}</Text> : null}
     </View>
   );
 });

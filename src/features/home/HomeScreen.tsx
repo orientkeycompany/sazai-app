@@ -19,7 +19,8 @@ import {
 } from "lucide-react-native";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { RefreshControl, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   FadeInRight,
   useAnimatedStyle,
@@ -31,6 +32,8 @@ import Animated, {
 
 import { CurvedHeader } from "@/components/app/CurvedHeader";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { AppEmptyState } from "@/components/ui/AppEmptyState";
+import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 import { useThemeColors } from "@/features/settings/theme";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
@@ -288,18 +291,11 @@ function QuickActions() {
           onPress={go(href)}
           accessibilityRole="button"
           accessibilityLabel={t(label)}
-          style={{
-            width: basis,
-            shadowColor: "#000000",
-            shadowOpacity: 0.14,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 4,
-          }}
-          className="min-h-[52px] flex-row items-center gap-2.5 rounded-card bg-surface px-3 py-3"
+          style={{ width: basis }}
+          className="min-h-[56px] flex-row items-center gap-2 rounded-card border border-border bg-surface px-3 py-2"
         >
-          <Icon size={19} strokeWidth={1.8} color={colors.brand} />
-          <Text numberOfLines={2} className="flex-1 font-sans-semibold text-[13px] leading-[17px] text-ink">
+          <Icon size={20} strokeWidth={1.75} color={colors.brand} />
+          <Text numberOfLines={2} className="min-w-0 flex-1 font-sans-semibold text-[13px] leading-[20px] text-ink">
             {t(label)}
           </Text>
         </AnimatedPressable>
@@ -525,6 +521,8 @@ function DashboardBody({ data }: { data: Dashboard }) {
 export function HomeScreen() {
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
+  const insets = useSafeAreaInsets();
+  const onScroll = useDockScroll();
   const query = useQuery({
     queryKey: ["dashboard", user?.workspace_id ?? 0],
     queryFn: dashboardApi.get,
@@ -537,9 +535,11 @@ export function HomeScreen() {
 
   return (
     <View className="flex-1 bg-page">
-      <ScrollView
+      <Animated.ScrollView
         className="flex-1"
-        contentContainerClassName="pb-28"
+        contentContainerStyle={{ paddingBottom: dockBottomPadding(insets.bottom) }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
@@ -547,20 +547,21 @@ export function HomeScreen() {
         <CurvedHeader>
           <QuickActions />
         </CurvedHeader>
-        <View className="mx-auto -mt-3 w-full max-w-[1080px] gap-3 px-5">
+        <View className="mx-auto -mt-3 w-full max-w-[1080px] gap-4 px-5">
           {query.data ? (
             <DashboardBody data={query.data} />
           ) : query.isError ? (
-            <View className="items-center gap-3 py-10">
-              <Text className="font-sans-semibold text-[16px] text-ink">{t("errorTitle")}</Text>
-              <Text className="text-center font-sans text-[14px] text-muted">{t("genericError")}</Text>
-              <SazButton variant="outline" label={t("retry")} onPress={() => void query.refetch()} />
-            </View>
+            <AppEmptyState
+              compact
+              title={t("errorTitle")}
+              body={t("genericError")}
+              action={<SazButton variant="outline" label={t("retry")} onPress={() => void query.refetch()} />}
+            />
           ) : (
             <DashboardSkeleton />
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

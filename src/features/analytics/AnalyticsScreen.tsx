@@ -21,6 +21,8 @@ import { channelLabel, channelMeta } from "@/features/inbox/channels";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { ErrorState, SectionLabel } from "@/features/settings/ui";
+import Animated from "react-native-reanimated";
+import { useDockScroll } from "@/core/ui/dockScroll";
 
 const pct = (v: number) => `${Math.round(v * 10) / 10}%`;
 
@@ -202,6 +204,7 @@ function Skeleton() {
 }
 
 export function AnalyticsScreen() {
+  const onDockScroll = useDockScroll();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const locked = usePlanLocked();
@@ -231,7 +234,9 @@ export function AnalyticsScreen() {
           </AnimatedPressable>
         ) : null}
       </View>
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onDockScroll}
+        scrollEventThrottle={16}
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-[640px] gap-4 px-5 pb-32"
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
@@ -253,7 +258,7 @@ export function AnalyticsScreen() {
             <Skeleton />
           )}
         </PlanGate>
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }

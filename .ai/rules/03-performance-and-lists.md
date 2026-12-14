@@ -10,3 +10,6 @@
 - **UI-thread animation:** Use `react-native-reanimated` for animations; never animate layout dimensions (`width`, `height`, `margin`) on the JS thread.
 - **No looping slop:** Never add infinite pulsing/shimmering animations to idle UI or headings.
 - **Screen states:** Every data-driven screen must explicitly handle loading, error (with retry), and empty states.
+- **Dock-aware scrolling:** every scroll container on a tab screen uses `Animated.ScrollView`/`Animated.FlatList` with `onScroll={useDockScroll()}` and `scrollEventThrottle={16}`, and bottom padding of `58 + insets.bottom + 16` (`dockBottomPadding()`) or `pb-28`+.
+- **Looping motion is gated:** the only idle loop is the `AppEmptyState` bob (`translateY` only). It must `cancelAnimation` when the screen loses focus, `AppState !== "active"`, reduce motion is on, or on unmount.
+- **Lists fill the viewport:** list `contentContainerClassName` includes `grow` so `AppEmptyState` can center in the remaining space.

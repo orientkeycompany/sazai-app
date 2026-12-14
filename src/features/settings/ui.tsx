@@ -8,6 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { AppEmptyState } from "@/components/ui/AppEmptyState";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
@@ -253,17 +254,7 @@ export function EmptyState({
   body?: string;
   action?: ReactNode;
 }) {
-  return (
-    <View className="items-center gap-2 px-6 py-12">
-      <Text className="text-center font-sans-semibold text-[16px] text-ink">{title}</Text>
-      {body ? (
-        <Text className="text-center font-sans text-[14px] leading-[21px] text-muted">
-          {body}
-        </Text>
-      ) : null}
-      {action ? <View className="mt-3 self-stretch">{action}</View> : null}
-    </View>
-  );
+  return <AppEmptyState title={title} body={body} action={action} />;
 }
 
 export function ErrorState({ onRetry }: { onRetry: () => void }) {

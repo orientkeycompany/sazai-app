@@ -47,6 +47,8 @@ import {
 import { useThemeColors } from "@/features/settings/theme";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useSessionStore } from "@/state/sessionStore";
+import Animated from "react-native-reanimated";
+import { useDockScroll } from "@/core/ui/dockScroll";
 
 const go = (href: string) => () => router.push(href as Href);
 
@@ -60,6 +62,7 @@ function icon(Icon: LucideIcon, danger = false) {
 }
 
 export function SettingsScreen() {
+  const onDockScroll = useDockScroll();
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
   const themeMode = useAppearanceStore((s) => s.mode);
@@ -78,7 +81,9 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onDockScroll}
+        scrollEventThrottle={16}
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-[640px] gap-3 px-5 pt-4 pb-28"
       >
@@ -225,7 +230,7 @@ export function SettingsScreen() {
             {t("appVersion", { version })}
           </Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       <WorkspaceSwitcherSheet visible={switcherOpen} onClose={() => setSwitcherOpen(false)} />
       <ConfirmSheet

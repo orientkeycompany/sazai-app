@@ -21,6 +21,8 @@ import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, ToggleRow, type PillTone } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
+import Animated from "react-native-reanimated";
+import { useDockScroll } from "@/core/ui/dockScroll";
 
 type Filter = PostAutomation | "all";
 const AUTOMATION_LABEL: Record<PostAutomation, string> = { account: "pstModeAccount", custom: "pstModeCustom", off: "pstModeOff" };
@@ -225,6 +227,7 @@ const PostRow = memo(function PostRow({ item, onOpen }: { item: SocialPost; onOp
 });
 
 export function PostsScreen() {
+  const onDockScroll = useDockScroll();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const locked = usePlanLocked();
@@ -283,16 +286,18 @@ export function PostsScreen() {
             <FilterChips chips={chips} value={filter} onChange={setFilter} />
           </View>
           {query.data ? (
-            <FlatList
+            <Animated.FlatList
               data={items}
               keyExtractor={(p) => p.id}
               renderItem={renderItem}
               ItemSeparatorComponent={ListSeparator}
               onEndReached={onEnd}
               onEndReachedThreshold={0.4}
+              onScroll={onDockScroll}
+              scrollEventThrottle={16}
               keyboardDismissMode="on-drag"
               style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }}
-              contentContainerClassName="pb-32"
+              contentContainerClassName="grow pb-32"
               refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} />}
               ListEmptyComponent={
                 filter !== "all" || search ? (
