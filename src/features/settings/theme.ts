@@ -6,8 +6,8 @@ import { useAppearanceStore, type Accent } from "@/features/settings/appearanceS
 export type Scheme = "light" | "dark";
 
 const LIGHT = {
-  page: "#FAFAFC",
-  canvas: "#FAFAFC",
+  page: "#FDFDFE",
+  canvas: "#FDFDFE",
   surface: "#FFFFFF",
   "surface-soft": "#FAF9FD",
   ink: "#13111C",

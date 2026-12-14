@@ -217,7 +217,7 @@ export function TestAiScreen() {
               disabled={!draft.trim() || run.isPending}
               accessibilityRole="button"
               accessibilityLabel={t("taiSend")}
-              className={cn("mb-0.5 h-9 w-9 items-center justify-center rounded-full", draft.trim() && !run.isPending ? "bg-brand" : "bg-field")}
+              className={cn("mb-0.5 h-11 w-11 items-center justify-center rounded-full", draft.trim() && !run.isPending ? "bg-brand" : "bg-field")}
             >
               <SendHorizontal size={17} strokeWidth={2} color={draft.trim() && !run.isPending ? "#FFFFFF" : colors.faint} />
             </AnimatedPressable>

@@ -34,6 +34,7 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
             key={chip.key}
             onPress={() => onChange(chip.key)}
             accessibilityRole="tab"
+            hitSlop={{ top: 4, bottom: 4 }}
             accessibilityState={{ selected: active }}
             accessibilityLabel={chip.count != null ? `${chip.label}, ${chip.count}` : chip.label}
             className={cn(
@@ -46,8 +47,8 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
             </Text>
             {chip.count != null ? (
               <Text
-                style={{ fontVariant: ["tabular-nums"] }}
-                className={cn("font-num text-[12px]", active ? "text-white/80" : "text-muted")}
+                style={{ fontVariant: ["tabular-nums"], textAlign: "center", includeFontPadding: false }}
+                className={cn("font-num text-[12px] leading-[16px]", active ? "text-white/80" : "text-muted")}
               >
                 {chip.count}
               </Text>

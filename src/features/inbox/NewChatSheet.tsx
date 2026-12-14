@@ -15,6 +15,7 @@ import type { Contact } from "@/data/models/crm";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { ContactAvatar } from "@/features/inbox/channels";
 import { useThemeColors } from "@/features/settings/theme";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
 /** Start (or reopen) a chat with an existing contact, with an optional first message. */
 export function NewChatSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -103,7 +104,9 @@ export function NewChatSheet({ visible, onClose }: { visible: boolean; onClose: 
             );
           }}
           ListEmptyComponent={
-            contacts.isPending ? undefined : (
+            contacts.isPending ? (
+              <SkeletonList rows={4} />
+            ) : (
               <Text className="py-6 text-center font-sans text-[14px] text-muted">{t("inbNoContacts")}</Text>
             )
           }

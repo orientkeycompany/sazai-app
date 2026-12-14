@@ -100,7 +100,7 @@ export function AppSheet({
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   const sheetStyle = useAnimatedStyle(() =>
     reduced
-      ? { opacity: progress.value, transform: [{ translateY: drag.value }] }
+      ? { opacity: Math.max(0.01, progress.value), transform: [{ translateY: drag.value }] }
       : { transform: [{ translateY: (1 - progress.value) * screenHeight + drag.value }] },
   );
 
@@ -143,7 +143,6 @@ export function AppSheet({
           >
             <GlassSurface
               variant="sheet"
-              tint={`${colors.surface}F5`}
               containerClassName={size === "tall" ? "flex-1" : "flex-shrink"}
             >
             <GestureDetector gesture={pan}>

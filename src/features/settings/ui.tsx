@@ -65,7 +65,7 @@ export function SettingsPage({
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-page">
       <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
-        <GlassSurface variant="pill" interactive>
+        <GlassSurface variant="card" radius={20}>
           <AnimatedPressable
             onPress={() => goBackToSettings(fallback)}
             accessibilityRole="button"
@@ -235,8 +235,9 @@ export const Pill = memo(function Pill({
 }) {
   return (
     <Text
+      style={{ textAlignVertical: "center", includeFontPadding: false }}
       className={cn(
-        "overflow-hidden rounded-full px-2.5 py-1 font-sans-medium text-[12.5px]",
+        "overflow-hidden rounded-full px-2.5 py-1 text-center font-sans-medium text-[12.5px] leading-[18px]",
         PILL_STYLES[tone],
       )}
     >

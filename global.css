@@ -11,11 +11,11 @@
 }
 
 @theme {
-  --color-page: #FAFAFC;
+  --color-page: #FDFDFE;
   --color-brand: #6A54D8;
   --color-brand-dark: #4B36B8;
   --color-brand-soft: #F1EEFD;
-  --color-canvas: #FAFAFC;
+  --color-canvas: #FDFDFE;
   --color-canvas-dark: #0F0F13;
   --color-surface: #FFFFFF;
   --color-surface-dark: #1C1C21;

@@ -7,10 +7,11 @@ import { DarkTheme, DefaultTheme, Slot, ThemeProvider, router, useSegments } fro
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { VariableContextProvider } from "nativewind";
@@ -96,6 +97,18 @@ function RootNavigator() {
     }
   }, [isRtl]);
 
+  // Light/dark switch: cover the instant repaint with the old page color and fade it out.
+  const lastPage = useRef(colors.page);
+  const veilColor = lastPage.current;
+  const veil = useSharedValue(0);
+  useEffect(() => {
+    if (lastPage.current === colors.page) return;
+    lastPage.current = colors.page;
+    veil.value = 1;
+    veil.value = withTiming(0, { duration: 180 });
+  }, [colors.page, veil]);
+  const veilStyle = useAnimatedStyle(() => ({ opacity: veil.value }));
+
   const ready =
     fontsLoaded && status !== "booting" && minSplashDone && onboardingSeen !== null;
 
@@ -162,6 +175,7 @@ function RootNavigator() {
           <Slot />
           <ToastHost />
           <DialogHost />
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: veilColor, zIndex: 100 }, veilStyle]} />
         </View>
       </ThemeProvider>
     </VariableContextProvider>

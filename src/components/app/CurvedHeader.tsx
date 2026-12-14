@@ -145,9 +145,10 @@ export const CurvedHeader = memo(function CurvedHeader({
                 {unread > 0 ? (
                   <View
                     pointerEvents="none"
-                    className="absolute -end-1 -top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] border-white bg-danger px-1"
+                    style={{ backgroundColor: "#B91C1C" }}
+                    className="absolute -end-1 -top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] border-white px-1"
                   >
-                    <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[10px] leading-[12px] text-white">
+                    <Text style={{ fontVariant: ["tabular-nums"], textAlign: "center", textAlignVertical: "center", includeFontPadding: false }} className="font-num-semibold text-[10px] leading-[15px] text-white">
                       {unread > 99 ? "99+" : unread}
                     </Text>
                   </View>
@@ -160,7 +161,7 @@ export const CurvedHeader = memo(function CurvedHeader({
             </View>
           </View>
 
-          <GlassSurface variant="pill" radius={14} interactive className="mt-3">
+          <GlassSurface variant="card" radius={14} className="mt-3">
             <AnimatedPressable
               onPress={() => setSwitcherOpen(true)}
               accessibilityRole="button"

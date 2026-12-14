@@ -322,7 +322,7 @@ export function WorkspaceEditScreen() {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-page">
       <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
-        <GlassSurface variant="pill" interactive>
+        <GlassSurface variant="card" radius={20}>
           <AnimatedPressable
             onPress={handleBack}
             accessibilityRole="button"

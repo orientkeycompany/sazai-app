@@ -52,9 +52,14 @@ function paletteFor(variant: GlassVariant, dark: boolean, onBrand: boolean): Pal
       ? { fill: "rgb(28, 28, 33)", rim: "rgb(55, 54, 62)", edge: "rgb(55, 54, 62)", highlight: "transparent" }
       : { fill: "rgb(255, 255, 255)", rim: "rgb(226, 224, 236)", edge: "rgb(226, 224, 236)", highlight: "transparent" };
   }
+  if (variant === "sheet") {
+    return dark
+      ? { fill: "rgba(28, 28, 33, 0.98)", rim: "rgba(255, 255, 255, 0.14)", edge: "rgba(255, 255, 255, 0.14)", highlight: "transparent" }
+      : { fill: "rgba(255, 255, 255, 0.99)", rim: "rgba(19, 17, 28, 0.10)", edge: "rgba(19, 17, 28, 0.10)", highlight: "transparent" };
+  }
   return dark
-    ? { fill: "rgba(24, 24, 31, 0.80)", rim: "rgba(255, 255, 255, 0.14)", edge: "rgba(255, 255, 255, 0.14)", highlight: "rgba(255, 255, 255, 0.04)" }
-    : { fill: "rgba(255, 255, 255, 0.88)", rim: "rgba(19, 17, 28, 0.10)", edge: "rgba(19, 17, 28, 0.10)", highlight: "rgba(255, 255, 255, 0.5)" };
+    ? { fill: "rgba(24, 24, 31, 0.92)", rim: "rgba(255, 255, 255, 0.14)", edge: "rgba(255, 255, 255, 0.14)", highlight: "rgba(255, 255, 255, 0.04)" }
+    : { fill: "rgba(255, 255, 255, 0.95)", rim: "rgba(19, 17, 28, 0.14)", edge: "rgba(19, 17, 28, 0.14)", highlight: "rgba(255, 255, 255, 0.5)" };
 }
 
 /** True when the OS asks for reduced transparency (iOS). */
@@ -108,36 +113,41 @@ export function GlassSurface({
   const reducedTransparency = useReduceTransparency();
   const palette = paletteFor(variant, dark, tone === "on-brand");
   const radius = radiusOverride != null ? { borderRadius: radiusOverride, borderCurve: "circular" as const } : RADIUS[variant];
+  // Native glass/blur layers can ignore a parent's overflow clip, so they carry the same radius inline.
+  const fill = [StyleSheet.absoluteFill, radius, { overflow: "hidden" as const }];
   const border: ViewStyle =
-    variant === "sheet"
+    variant === "sheet" && radiusOverride == null
       ? { borderTopWidth: 1, borderTopColor: palette.rim }
       : { borderWidth: 1, borderColor: palette.edge, borderTopColor: palette.rim };
 
   const renderBackground = () => {
     // On-brand glass skips GlassView/BlurView: native glass washes out over brand colors and squircles small circles.
-    if (variant === "card" || variant === "header-pill" || tone === "on-brand" || reducedTransparency) return <FrostFallback palette={palette} tint={tint} />;
+    // Sheets and dialogs hold text and lists, so they stay near-solid instead of live glass.
+    if (variant === "card" || variant === "sheet" || variant === "header-pill" || tone === "on-brand" || reducedTransparency) return <FrostFallback palette={palette} tint={tint} />;
 
     if (tier === "ios-liquid-glass") {
       return (
         <GlassView
           pointerEvents="none"
-          glassEffectStyle={dark ? "regular" : "clear"}
+          // Regular style keeps text legible; colorScheme follows the in-app theme, not the device; only a faint tint so the glass is not washed out.
+          glassEffectStyle="regular"
+          colorScheme={dark ? "dark" : "light"}
           isInteractive={interactive}
-          tintColor={tint ?? palette.fill}
-          style={StyleSheet.absoluteFill}
+          tintColor={dark ? "rgba(24, 24, 31, 0.4)" : "rgba(255, 255, 255, 0.45)"}
+          style={fill}
         />
       );
     }
 
-    if (tier === "ios-blur" || tier === "android-blur") {
+    // Android blur ignores rounded clipping and bleeds a rectangle, so Android uses a frosted fill instead.
+    if (tier === "ios-blur") {
       return (
         <>
           <BlurView
             pointerEvents="none"
-            intensity={tier === "ios-blur" ? 60 : 40}
-            tint={dark ? "dark" : tier === "ios-blur" ? "systemUltraThinMaterialLight" : "light"}
-            experimentalBlurMethod={tier === "android-blur" ? "dimezisBlurView" : undefined}
-            style={StyleSheet.absoluteFill}
+            intensity={60}
+            tint={dark ? "dark" : "systemUltraThinMaterialLight"}
+            style={fill}
           />
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? palette.fill }]} />
         </>

@@ -129,7 +129,7 @@ export function ShareBar({ parts }: { parts: { label: string; value: number; col
   return (
     <View className="gap-2">
       <View className="h-3 flex-row overflow-hidden rounded-full bg-field">
-        {total > 0 ? parts.map((p) => <View key={p.label} style={{ flex: p.value, backgroundColor: p.color }} />) : null}
+        {total > 0 ? parts.map(({ label, value: flex, color }) => <View key={label} style={{ flex, backgroundColor: color }} />) : null}
       </View>
       <Legend items={parts.map((p) => ({ label: `${p.label} ${total ? Math.round((p.value / total) * 100) : 0}%`, color: p.color }))} />
     </View>

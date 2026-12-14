@@ -1,7 +1,7 @@
 import { makeMutable, useAnimatedScrollHandler } from "react-native-reanimated";
 
 export const DOCK_HEIGHT = 58;
-export const dockBottomPadding = (bottomInset: number) => DOCK_HEIGHT + bottomInset + 16;
+export const dockBottomPadding = (bottomInset: number) => DOCK_HEIGHT + Math.max(bottomInset, 10) + 24;
 
 // 1 = dock hidden. Shared across tab screens so the dock reacts on the UI thread.
 export const dockHidden = makeMutable(0);

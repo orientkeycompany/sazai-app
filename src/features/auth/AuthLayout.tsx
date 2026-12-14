@@ -136,7 +136,7 @@ export function AuthLayout({
           <View className="min-h-[52px] flex-row items-center justify-between gap-2.5 px-5 pt-1.5">
             <View className="flex-1 flex-row items-center gap-2.5">
               {canGoBack ? (
-                <GlassSurface variant="pill" interactive>
+                <GlassSurface variant="card" radius={20}>
                   <AnimatedPressable
                     onPress={handleBack}
                     accessibilityRole="button"

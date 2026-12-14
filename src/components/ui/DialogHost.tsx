@@ -6,7 +6,6 @@ import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ThemedModal } from "@/components/ui/ThemedModal";
-import { useThemeColors } from "@/features/settings/theme";
 import { cn } from "@/core/utils/cn";
 import { useDialogStore } from "@/state/dialogStore";
 
@@ -30,7 +29,6 @@ function DialogButton({ label, tone, onPress }: { label: string; tone: "primary"
 
 /** Renders the front queued dialog as its own Modal so it shows above sheets on iOS and Android. */
 export function DialogHost() {
-  const colors = useThemeColors();
   const dialog = useDialogStore((s) => s.queue[0]);
   const settle = useDialogStore((s) => s.settle);
   const destructive = dialog?.actions.some((a) => a.tone === "danger") ?? false;
@@ -45,10 +43,13 @@ export function DialogHost() {
 
   return (
     <ThemedModal visible transparent animationType="none" statusBarTranslucent onRequestClose={cancel}>
-      <Animated.View entering={FadeIn.duration(160)} className="flex-1 items-center justify-center bg-black/50 px-6">
-        <Pressable className="absolute inset-0" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
+      <View className="flex-1 items-center justify-center px-6">
+        {/* Scrim fades as a sibling: fading a parent of native glass would stop it rendering. */}
+        <Animated.View entering={FadeIn.duration(160)} className="absolute inset-0 bg-black/50">
+          <Pressable className="flex-1" onPress={cancel} accessibilityRole="button" accessibilityLabel={dialog.cancelLabel} />
+        </Animated.View>
         <Animated.View entering={ZoomIn.duration(180)} accessibilityViewIsModal accessibilityRole="alert" className="w-full max-w-[360px]">
-        <GlassSurface variant="pill" radius={24} tint={`${colors.surface}F5`} className="gap-4 p-5">
+        <GlassSurface variant="sheet" radius={24} className="gap-4 p-5">
           <View className="gap-1.5">
             <Text accessibilityRole="header" className="font-sans-bold text-[17px] text-ink">
               {dialog.title}
@@ -80,7 +81,7 @@ export function DialogHost() {
           )}
         </GlassSurface>
         </Animated.View>
-      </Animated.View>
+      </View>
     </ThemedModal>
   );
 }
