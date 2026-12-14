@@ -333,6 +333,20 @@ export const settingsApi = {
       await send("POST", "settings/billing/checkout-credit-pack", { pack }),
     );
   },
+  /** Verifies an App Store signed transaction (JWS) and applies the purchase. */
+  async appleVerify(signedTransaction: string) {
+    return parse(
+      BillingSchema,
+      await send("POST", "settings/billing/apple/verify", { signed_transaction: signedTransaction }),
+    );
+  },
+  /** Re-links App Store subscriptions found on the device to this workspace. */
+  async appleRestore(signedTransactions: string[]) {
+    return parse(
+      BillingSchema,
+      await send("POST", "settings/billing/apple/restore", { signed_transactions: signedTransactions }),
+    );
+  },
   async changePlan(plan: string, interval?: string) {
     return parse(
       BillingSchema,

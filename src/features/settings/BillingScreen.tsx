@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
@@ -12,6 +12,8 @@ import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation
 import { settingsApi } from "@/data/api/settingsApi";
 import type { BillingData } from "@/data/models/settings";
 import { Chip } from "@/features/settings/CrudScreen";
+import { billingBlock, planProductId } from "@/features/settings/storeBilling";
+import { useStoreBilling } from "@/features/settings/useStoreBilling";
 import { settingsKey, useSettingsMutation, useSettingsQuery } from "@/features/settings/hooks";
 import {
   ConfirmSheet,
@@ -27,6 +29,8 @@ import { showToast } from "@/state/toastStore";
 
 type Plan = BillingData["plans"][number];
 type Usage = NonNullable<NonNullable<BillingData["usage"]>["ai_replies"]>;
+
+const APP_STORE_SUBSCRIPTIONS = "https://apps.apple.com/account/subscriptions";
 
 const CANCEL_REASONS: Record<string, string> = {
   too_expensive: "billReasonExpensive",
@@ -78,6 +82,8 @@ function BillingBody({ data }: { data: BillingData }) {
 
   const setBilling = (next: BillingData) =>
     queryClient.setQueryData(settingsKey(workspaceId, "billing"), next);
+  const store = useStoreBilling(data, setBilling);
+  const block = billingBlock(data.billing_provider, store.available);
   const refresh = () => queryClient.invalidateQueries({ queryKey: settingsKey(workspaceId, "billing") });
 
   const open = async (url: string) => {
@@ -132,7 +138,7 @@ function BillingBody({ data }: { data: BillingData }) {
     onSuccess: (url) => void open(url),
   });
 
-  const busy = choose.isPending || buyPack.isPending || cancel.isPending || resume.isPending;
+  const busy = choose.isPending || buyPack.isPending || cancel.isPending || resume.isPending || store.busy;
   useBlockBackNavigation(busy);
 
   const canManage = data.can_manage_billing;
@@ -147,6 +153,11 @@ function BillingBody({ data }: { data: BillingData }) {
           : { label: t("billNoSub"), tone: "neutral" as const };
   const currentName = data.plans.find((p) => p.key === data.current_plan)?.name ?? data.current_plan;
   const price = (p: Plan) => (interval === "year" && p.yearly_price != null ? p.yearly_price : p.monthly_price);
+  const priceLabel = (p: Plan) =>
+    store.priceOf(planProductId(p, interval)) ?? `${data.currency} ${price(p)}`;
+  const canBuy = (p: Plan) => !store.available || !!planProductId(p, interval);
+  const pack = data.credit_packs[0];
+  const packBuyable = !!pack && (!store.available || !!pack.apple_product_id);
 
   return (
     <>
@@ -179,6 +190,7 @@ function BillingBody({ data }: { data: BillingData }) {
       ) : (
         <Text className="font-sans text-[13.5px] text-muted">{t("plansSub")}</Text>
       )}
+      {block ? <Text className="font-sans text-[13.5px] text-muted">{t(block === "apple" ? "billManagedApple" : "billManagedWeb")}</Text> : null}
       {data.plans.map((plan) => {
         const current = plan.key === data.current_plan && data.subscribed;
         return (
@@ -188,7 +200,7 @@ function BillingBody({ data }: { data: BillingData }) {
               {current ? <Pill label={t("planCurrent")} tone="success" /> : plan.is_featured ? <Pill label={t("planRecommended")} tone="info" /> : null}
             </View>
             <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[20px] text-ink">
-              {data.currency} {price(plan)}
+              {priceLabel(plan)}
               <Text className="font-sans text-[13px] text-muted">{interval === "year" ? t("billPerYear") : t("perMonth")}</Text>
             </Text>
             <Text className="font-sans text-[13px] leading-[20px] text-muted">
@@ -199,14 +211,14 @@ function BillingBody({ data }: { data: BillingData }) {
                 t("planSeats", { count: plan.max_seats }),
               ].join(" · ")}
             </Text>
-            {canManage && !current ? (
+            {canManage && !current && !block && canBuy(plan) ? (
               <SazButton label={t("planChoose", { name: plan.name })} compact onPress={() => setPlanChoice(plan)} />
             ) : null}
           </GlassSurface>
         );
       })}
 
-      {canManage && data.credit_packs.length > 0 ? (
+      {canManage && !block && packBuyable ? (
         <>
           <SectionLabel text={t("buyReplies")} />
           <GlassSurface variant="card" className="gap-2 p-4">
@@ -228,7 +240,13 @@ function BillingBody({ data }: { data: BillingData }) {
         {canManage && data.has_billing_account ? (
           <SazButton variant="outline" label={t("billManagePayment")} loading={portal.isPending} onPress={() => portal.mutate()} />
         ) : null}
-        {canManage && data.subscribed ? (
+        {store.available ? (
+          <SazButton variant="outline" label={t("storeRestore")} loading={store.busy} onPress={store.restore} />
+        ) : null}
+        {canManage && data.billing_provider === "apple" ? (
+          <SazButton variant="outline" label={t("storeManage")} onPress={() => void Linking.openURL(APP_STORE_SUBSCRIPTIONS)} />
+        ) : null}
+        {canManage && data.subscribed && data.billing_provider !== "apple" ? (
           data.on_grace_period ? (
             <SazButton label={t("billResumeSub")} loading={resume.isPending} onPress={() => resume.mutate()} />
           ) : (
@@ -257,10 +275,15 @@ function BillingBody({ data }: { data: BillingData }) {
       <ConfirmSheet
         visible={planChoice !== null}
         title={planChoice ? t("planChoose", { name: planChoice.name }) : ""}
-        body={planChoice ? t("planConfirm", { price: `${data.currency} ${price(planChoice)}` }) : undefined}
+        body={planChoice ? t("planConfirm", { price: priceLabel(planChoice) }) : undefined}
         confirmLabel={planChoice ? t("planChoose", { name: planChoice.name }) : ""}
-        loading={choose.isPending}
-        onConfirm={() => planChoice && choose.mutate(planChoice)}
+        loading={choose.isPending || store.busy}
+        onConfirm={() => {
+          if (!planChoice) return;
+          if (!store.available) return choose.mutate(planChoice);
+          setPlanChoice(null);
+          store.buyPlan(planChoice, interval);
+        }}
         onClose={() => setPlanChoice(null)}
       />
       <ConfirmSheet
@@ -268,8 +291,12 @@ function BillingBody({ data }: { data: BillingData }) {
         title={t("buyReplies")}
         body={t("buyRepliesConfirm")}
         confirmLabel={t("buyRepliesAction")}
-        loading={buyPack.isPending}
-        onConfirm={() => buyPack.mutate()}
+        loading={buyPack.isPending || store.busy}
+        onConfirm={() => {
+          if (!store.available) return buyPack.mutate();
+          setPackOpen(false);
+          if (pack) store.buyPack(pack);
+        }}
         onClose={() => setPackOpen(false)}
       />
       <ConfirmSheet

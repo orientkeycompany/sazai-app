@@ -83,6 +83,29 @@ describe("settingsApi", () => {
     expect(lastRequest(fetchMock).url).toMatch(/settings\/canned-responses\/3$/);
   });
 
+  it("posts App Store transactions to the verify and restore endpoints", async () => {
+    const billing = {
+      data: {
+        billing_provider: "apple",
+        subscribed: true,
+        plans: [{ key: "growth", name: "Growth", apple_product_ids: { month: "net.sazai.plan.growth.monthly", year: null } }],
+        credit_packs: [{ key: "default", name: "500", apple_product_id: "net.sazai.credits.500" }],
+      },
+    };
+    const fetchMock = mockFetch(billing);
+    const verified = await settingsApi.appleVerify("jws.signed.token");
+    expect(lastRequest(fetchMock).url).toMatch(/settings\/billing\/apple\/verify$/);
+    expect(lastRequest(fetchMock).init.method).toBe("POST");
+    expect(JSON.parse(String(lastRequest(fetchMock).init.body))).toEqual({ signed_transaction: "jws.signed.token" });
+    expect(verified.billing_provider).toBe("apple");
+    expect(verified.plans[0].apple_product_ids?.month).toBe("net.sazai.plan.growth.monthly");
+    expect(verified.credit_packs[0].apple_product_id).toBe("net.sazai.credits.500");
+
+    await settingsApi.appleRestore(["a", "b"]);
+    expect(lastRequest(fetchMock).url).toMatch(/settings\/billing\/apple\/restore$/);
+    expect(JSON.parse(String(lastRequest(fetchMock).init.body))).toEqual({ signed_transactions: ["a", "b"] });
+  });
+
   it("keeps the envelope for audit logs and forwards filters", async () => {
     const fetchMock = mockFetch({
       data: [{ id: 9, action: "settings.updated", actor: { name: "Zana" } }],

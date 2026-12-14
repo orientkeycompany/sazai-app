@@ -375,10 +375,19 @@ export const BillingSchema = z.looseObject({
       max_contacts: count,
       max_channels: count,
       features: strings,
+      apple_product_ids: z
+        .looseObject({ month: z.string().nullish(), year: z.string().nullish() })
+        .nullish(),
     }),
   ),
   credit_packs: rows(
-    z.looseObject({ key: z.string(), name: text, price: money, credits: count }),
+    z.looseObject({
+      key: z.string(),
+      name: text,
+      price: money,
+      credits: count,
+      apple_product_id: z.string().nullish(),
+    }),
   ),
   currency: z.string().nullish().transform((v) => v ?? "USD"),
   current_plan: z.string().nullish().transform((v) => v ?? "starter"),
