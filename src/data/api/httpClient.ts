@@ -50,6 +50,7 @@ export async function setStoredToken(token: string): Promise<void> {
 
 export async function clearTokenLocally(): Promise<void> {
   memoryToken = null;
+  etagCache.clear();
   await secureStorage.deleteItem(storageKey("token"));
 }
 
@@ -98,6 +99,16 @@ export interface MobileRequestOptions {
   timeoutMs?: number;
 }
 
+/** Slow-changing GET endpoints that support ETag revalidation. */
+const ETAG_PATHS = new Set([
+  "workspaces/options",
+  "profile/options",
+  "profile/avatar/presets",
+  "campaigns/options",
+]);
+
+const etagCache = new Map<string, { etag: string; body: Record<string, unknown> }>();
+
 /** Sends the request and returns the whole JSON envelope (`data`, `meta`, extras). */
 export async function mobileEnvelope(
   options: MobileRequestOptions,
@@ -125,6 +136,14 @@ export async function mobileEnvelope(
     headers.Authorization = `Bearer ${token}`;
   }
 
+  // Key covers token, language and extra headers, so a user, locale or workspace change never reuses a body.
+  const etagKey =
+    method === "GET" && !qs && ETAG_PATHS.has(normalizedPath)
+      ? JSON.stringify([url, headers])
+      : null;
+  const cached = etagKey ? etagCache.get(etagKey) : undefined;
+  if (cached) headers["If-None-Match"] = cached.etag;
+
   const multipart = body instanceof FormData;
   if (body !== undefined && !multipart) {
     headers["Content-Type"] = "application/json; charset=utf-8";
@@ -149,6 +168,11 @@ export async function mobileEnvelope(
 
   if (response.status === 204) {
     return {};
+  }
+
+  if (response.status === 304) {
+    if (!cached) throw new ServerError(304);
+    return cached.body;
   }
 
   if (response.status === 401 && authenticated) {
@@ -235,6 +259,12 @@ export async function mobileEnvelope(
       throw new AuthError("validation", serverMessage);
     }
     throw new ServerError(response.status);
+  }
+
+  const etag = response.headers.get("ETag");
+  if (etagKey) {
+    if (etag) etagCache.set(etagKey, { etag, body: record });
+    else etagCache.delete(etagKey);
   }
 
   return record;
