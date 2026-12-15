@@ -122,7 +122,7 @@ export const SectionLabel = memo(function SectionLabel({
 
 export function RowGroup({ children }: { children: ReactNode }) {
   return (
-    <GlassSurface variant="card" className="divide-y divide-divider">
+    <GlassSurface variant="card" className="divide-y divide-divider overflow-hidden">
       {children}
     </GlassSurface>
   );

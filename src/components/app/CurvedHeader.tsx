@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Bell, ChevronDown, LayoutGrid, Search, Store } from "lucide-react-native";
+import { Bell, ChevronDown, LayoutGrid, Store } from "lucide-react-native";
 import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
@@ -15,18 +15,13 @@ import Svg, {
 import { ShortcutsDrawer } from "@/components/app/ShortcutsDrawer";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { LanguageButton } from "@/components/ui/LanguagePicker";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useBadges } from "@/features/notifications/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "S";
-  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function getGreetingKey(): "goodMorning" | "goodAfternoon" | "goodEvening" {
   const hour = new Date().getHours();
@@ -114,9 +109,13 @@ export const CurvedHeader = memo(function CurvedHeader({
               accessibilityLabel={t("tabSettings")}
               className="h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-white/60 bg-white/15"
             >
-              <Text className="font-sans-bold text-[14px] leading-[20px] text-white">
-                {getInitials(name)}
-              </Text>
+              <UserAvatar
+                name={name}
+                url={user?.avatar_url}
+                size={37}
+                className="bg-transparent"
+                textClassName="text-white"
+              />
             </AnimatedPressable>
 
             <View className="min-w-0 flex-1">
@@ -131,9 +130,7 @@ export const CurvedHeader = memo(function CurvedHeader({
             </View>
 
             <View className="flex-row items-center gap-2">
-              <HeaderCircle onPress={() => router.push("/(app)/(tabs)/inbox")} label={t("tabInbox")}>
-                <Search size={18} strokeWidth={1.85} color="#FFFFFF" />
-              </HeaderCircle>
+              <LanguageButton compact />
 
               <View>
                 <HeaderCircle

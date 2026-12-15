@@ -97,7 +97,8 @@ const LanguageTile = memo(function LanguageTile({
   );
 });
 
-export const LanguageButton = memo(function LanguageButton() {
+/** `compact` is a round icon-only trigger for the home header (white on the brand gradient). */
+export const LanguageButton = memo(function LanguageButton({ compact = false }: { compact?: boolean }) {
   const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -134,24 +135,35 @@ export const LanguageButton = memo(function LanguageButton() {
 
   return (
     <>
-      <GlassSurface variant="pill" interactive>
+      {compact ? (
         <AnimatedPressable
           onPress={() => setOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`${t("chooseLanguage")}, ${current.native}`}
-          hitSlop={6}
-          className="h-10 max-w-[175px] flex-row items-center gap-1.5 px-3"
+          className="h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/15"
         >
-          <Globe size={16} strokeWidth={1.85} color={colors.brand} />
-          <Text
-            numberOfLines={1}
-            className="flex-shrink font-sans-semibold text-[13px] text-ink"
-          >
-            {current.native}
-          </Text>
-          <ChevronDown size={14} strokeWidth={2} color={colors.muted} />
+          <Globe size={18} strokeWidth={1.85} color="#FFFFFF" />
         </AnimatedPressable>
-      </GlassSurface>
+      ) : (
+        <GlassSurface variant="pill" interactive>
+          <AnimatedPressable
+            onPress={() => setOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("chooseLanguage")}, ${current.native}`}
+            hitSlop={6}
+            className="h-10 max-w-[175px] flex-row items-center gap-1.5 px-3"
+          >
+            <Globe size={16} strokeWidth={1.85} color={colors.brand} />
+            <Text
+              numberOfLines={1}
+              className="flex-shrink font-sans-semibold text-[13px] text-ink"
+            >
+              {current.native}
+            </Text>
+            <ChevronDown size={14} strokeWidth={2} color={colors.muted} />
+          </AnimatedPressable>
+        </GlassSurface>
+      )}
 
       <AppSheet
         visible={open}

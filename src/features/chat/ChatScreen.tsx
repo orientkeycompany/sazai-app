@@ -67,9 +67,18 @@ export function ChatScreen({ id }: { id: string }) {
     actions.toggleAi.isPending || actions.setStatus.isPending || actions.assign.isPending || actions.runMacro.isPending;
 
   const items = useMemo(() => messages.data?.pages.flatMap((p) => p.items) ?? [], [messages.data]);
+  // Inverted list: the next index is the older message; repeat a sender's name only when the sender changes.
   const renderItem = useCallback(
-    ({ item }: { item: Message }) => <MessageBubble message={item} time={clock(item.created_at)} />,
-    [clock],
+    ({ item, index }: { item: Message; index: number }) => {
+      const older = items[index + 1];
+      const same =
+        !!older &&
+        older.sender_type === item.sender_type &&
+        older.sender_name === item.sender_name &&
+        older.is_internal_note === item.is_internal_note;
+      return <MessageBubble message={item} time={clock(item.created_at)} showName={!same} />;
+    },
+    [clock, items],
   );
   const onEnd = useCallback(() => {
     if (messages.hasNextPage && !messages.isFetchingNextPage) void messages.fetchNextPage();

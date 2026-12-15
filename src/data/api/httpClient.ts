@@ -105,6 +105,8 @@ const ETAG_PATHS = new Set([
   "profile/options",
   "profile/avatar/presets",
   "campaigns/options",
+  "legal/terms",
+  "legal/privacy",
 ]);
 
 const etagCache = new Map<string, { etag: string; body: Record<string, unknown> }>();

@@ -441,6 +441,8 @@
   "photoRemoved": "وێنەی پرۆفایل لابرا.",
   "mobileChooseAvatar": "وێنەی پرۆفایل هەڵبژێرە",
   "photoRemove": "لابردن",
+  "photoUpload": "بارکردنی وێنە",
+  "msgViewImage": "بینینی وێنە",
   "hour12": "12 کاتژمێری ({{example}})",
   "hour24": "24 کاتژمێری ({{example}})",
   "regionFormats": "ناوچە و شێوازەکان",

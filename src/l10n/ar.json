@@ -441,6 +441,8 @@
   "photoRemoved": "تمت إزالة صورة الملف الشخصي.",
   "mobileChooseAvatar": "اختر صورة للملف الشخصي",
   "photoRemove": "إزالة",
+  "photoUpload": "رفع صورة",
+  "msgViewImage": "عرض الصورة",
   "hour12": "12 ساعة ({{example}})",
   "hour24": "24 ساعة ({{example}})",
   "regionFormats": "المنطقة والتنسيقات",

@@ -1,16 +1,17 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { AlertCircle, Bot, Check, CheckCheck, FileText, Music, PlayCircle } from "lucide-react-native";
+import { AlertCircle, Bot, Check, CheckCheck, FileText, Music, PlayCircle, StickyNote, X } from "lucide-react-native";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SkeletonBox } from "@/components/ui/Skeleton";
-import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Modal, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { cn } from "@/core/utils/cn";
 import { inboxApi } from "@/data/api/inboxApi";
 import type { Message } from "@/data/models/inbox";
-import { useThemeColors } from "@/features/settings/theme";
+import { useScheme, useThemeColors } from "@/features/settings/theme";
 import { showToast } from "@/state/toastStore";
 
 /** Opens a message file: API-hosted files download with the session token first, others open directly. */
@@ -30,6 +31,9 @@ async function openMedia(url: string, fallbackName: string): Promise<void> {
 const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: string }) {
   const [source, setSource] = useState<{ uri: string; headers?: Record<string, string> } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     let live = true;
     void inboxApi.mediaSource(url).then((s) => live && setSource(s));
@@ -46,13 +50,31 @@ const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: 
     );
   }
   return source ? (
-    <Image
-      source={source}
-      accessibilityLabel={label}
-      onError={() => setFailed(true)}
-      resizeMode="cover"
-      className="h-[200px] w-[230px] rounded-[14px] bg-field"
-    />
+    <>
+      <AnimatedPressable onPress={() => setOpen(true)} accessibilityRole="imagebutton" accessibilityLabel={`${t("msgViewImage")}, ${label}`}>
+        <Image
+          source={source}
+          accessibilityLabel={label}
+          onError={() => setFailed(true)}
+          resizeMode="cover"
+          className="h-[200px] w-[230px] rounded-[14px] bg-field"
+        />
+      </AnimatedPressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
+        <View className="flex-1 bg-black">
+          <Image source={source} accessibilityLabel={label} resizeMode="contain" style={{ flex: 1 }} />
+          <AnimatedPressable
+            onPress={() => setOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t("close")}
+            style={{ top: insets.top + 8 }}
+            className="absolute end-4 h-11 w-11 items-center justify-center rounded-full bg-white/20"
+          >
+            <X size={22} strokeWidth={2} color="#FFFFFF" />
+          </AnimatedPressable>
+        </View>
+      </Modal>
+    </>
   ) : (
     <SkeletonBox className="h-[200px] w-[230px] rounded-[14px]" />
   );
@@ -97,9 +119,19 @@ function StatusTick({ status }: { status: string | null }) {
 const isGifLink = (m: Message) =>
   m.type === "text" && /^https:\/\/media\d*\.tenor\.com\/[^\s?#]+\.gif(\?\S*)?$/i.test(m.content.trim());
 
-export const MessageBubble = memo(function MessageBubble({ message, time }: { message: Message; time: string }) {
+export const MessageBubble = memo(function MessageBubble({
+  message,
+  time,
+  showName = true,
+}: {
+  message: Message;
+  time: string;
+  /** False when the previous message came from the same sender: the name is not repeated. */
+  showName?: boolean;
+}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const dark = useScheme() === "dark";
   const note = message.is_internal_note;
   const fromContact = message.sender_type === "contact";
   const fromAi = message.sender_type === "ai";
@@ -116,31 +148,31 @@ export const MessageBubble = memo(function MessageBubble({ message, time }: { me
     );
   }
 
-  const who = note
-    ? `${t("inbNote")}${message.sender_name ? ` · ${message.sender_name}` : ""}`
-    : fromAi
-      ? t("inbAi")
-      : !fromContact && message.sender_name
-        ? message.sender_name
-        : null;
+  const who = !showName
+    ? null
+    : note
+      ? `${t("inbNote")}${message.sender_name ? ` · ${message.sender_name}` : ""}`
+      : fromAi
+        ? t("inbAi")
+        : !fromContact && message.sender_name
+          ? message.sender_name
+          : null;
 
   return (
     <View className={cn("max-w-[82%] gap-1 py-1", fromContact ? "self-start" : "self-end")}>
       {who ? (
         <View className={cn("flex-row items-center gap-1 px-1", fromContact ? "self-start" : "self-end")}>
           {fromAi ? <Bot size={12} strokeWidth={2} color={colors.brand} /> : null}
+          {note ? <StickyNote size={12} strokeWidth={2} color={dark ? "#FACC15" : "#A16207"} /> : null}
           <Text className="font-sans-medium text-[12px] leading-[18px] text-muted">{who}</Text>
         </View>
       ) : null}
       <View
         className={cn(
           "gap-1.5 rounded-[18px] px-3.5 py-2.5",
-          note
-            ? "border border-warning/30 bg-warning-bg"
-            : fromContact
-              ? "rounded-es-[6px] bg-field"
-              : "rounded-ee-[6px] bg-brand",
+          note ? "border" : fromContact ? "rounded-es-[6px] bg-field" : "rounded-ee-[6px] bg-brand",
         )}
+        style={note ? { backgroundColor: dark ? "#3A2F0B" : "#FEF3C7", borderColor: dark ? "#8A6D1A" : "#F2D27A" } : undefined}
       >
         {image ? <AuthImage url={message.media_url ?? ""} label={t("msgPhoto")} /> : null}
         {gif ? <AuthImage url={message.content.trim()} label="GIF" /> : null}

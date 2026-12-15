@@ -441,6 +441,8 @@
   "photoRemoved": "Profilfoto entfernt.",
   "mobileChooseAvatar": "Avatar wählen",
   "photoRemove": "Entfernen",
+  "photoUpload": "Foto hochladen",
+  "msgViewImage": "Foto ansehen",
   "hour12": "12-Stunden ({{example}})",
   "hour24": "24-Stunden ({{example}})",
   "regionFormats": "Region & Formate",

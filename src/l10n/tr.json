@@ -441,6 +441,8 @@
   "photoRemoved": "Profil fotoğrafı kaldırıldı.",
   "mobileChooseAvatar": "Avatar seç",
   "photoRemove": "Kaldır",
+  "photoUpload": "Fotoğraf yükle",
+  "msgViewImage": "Fotoğrafı görüntüle",
   "hour12": "12 saat ({{example}})",
   "hour24": "24 saat ({{example}})",
   "regionFormats": "Bölge ve biçimler",

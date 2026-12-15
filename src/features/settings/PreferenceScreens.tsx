@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as ImagePicker from "expo-image-picker";
 import { Check } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -13,6 +14,7 @@ import type { PickerOption } from "@/components/ui/OptionPickerModal";
 import { PickerField } from "@/components/ui/PickerField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceEditForm } from "@/components/ui/Skeleton";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { env } from "@/core/config/env";
 import { cn } from "@/core/utils/cn";
 import { settingsApi } from "@/data/api/settingsApi";
@@ -134,15 +136,45 @@ function AvatarPicker() {
     },
   });
 
+  const upload = useSettingsMutation({
+    mutationFn: (file: { uri: string; name: string; type: string }) => settingsApi.uploadAvatar(file),
+    success: undefined,
+    onSuccess: (next) => {
+      setAuthenticated(next);
+      showToast(t("photoUpdated"), { tone: "success" });
+    },
+  });
+  const busy = pick.isPending || upload.isPending;
+
+  const choosePhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const a = res.canceled ? null : res.assets[0];
+    if (a) upload.mutate({ uri: a.uri, name: a.fileName ?? "avatar.jpg", type: a.mimeType ?? "image/jpeg" });
+  };
+
   return (
     <GlassSurface variant="card" className="gap-3 p-4">
+      <View className="items-center gap-3 pb-1">
+        <UserAvatar name={user?.name ?? ""} url={user?.avatar_url} size={88} />
+        <View className="flex-row gap-2">
+          <SazButton compact label={t("photoUpload")} loading={upload.isPending} disabled={busy} onPress={() => void choosePhoto()} />
+          {user?.avatar_url ? (
+            <SazButton variant="outline" compact label={t("photoRemove")} loading={pick.isPending} disabled={busy} onPress={() => pick.mutate(null)} />
+          ) : null}
+        </View>
+      </View>
       <Text className="font-sans-semibold text-[15px] text-ink">{t("mobileChooseAvatar")}</Text>
       <View className="flex-row flex-wrap gap-3">
         {(presets.data ?? []).map((preset) => (
           <AnimatedPressable
             key={preset.path}
             onPress={() => pick.mutate(preset.path)}
-            disabled={pick.isPending}
+            disabled={busy}
             accessibilityRole="button"
             accessibilityLabel={preset.label}
             className="h-14 w-14 overflow-hidden rounded-full border border-border bg-field"
@@ -155,15 +187,6 @@ function AvatarPicker() {
           </AnimatedPressable>
         ))}
       </View>
-      {user?.avatar_url ? (
-        <SazButton
-          variant="outline"
-          compact
-          label={t("photoRemove")}
-          loading={pick.isPending}
-          onPress={() => pick.mutate(null)}
-        />
-      ) : null}
     </GlassSurface>
   );
 }

@@ -42,7 +42,10 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
               active ? "border-brand bg-brand" : "border-border bg-surface",
             )}
           >
-            <Text className={cn("font-sans-medium text-[13px] leading-5", active ? "text-white" : "text-text2")}>
+            <Text
+              style={{ textAlignVertical: "center", includeFontPadding: false }}
+              className={cn("font-sans-medium text-[13px] leading-5", active ? "text-white" : "text-text2")}
+            >
               {chip.label}
             </Text>
             {chip.count != null ? (
@@ -51,7 +54,7 @@ function FilterChipsBase<K extends string>({ chips, value, onChange }: FilterChi
               >
                 <Text
                   style={{ fontVariant: ["tabular-nums"], textAlign: "center", textAlignVertical: "center", includeFontPadding: false }}
-                  className={cn("font-sans-medium text-[12px] leading-[16px]", active ? "text-white" : "text-muted")}
+                  className={cn("font-num-medium text-[12px] leading-5", active ? "text-white" : "text-muted")}
                 >
                   {chip.count}
                 </Text>

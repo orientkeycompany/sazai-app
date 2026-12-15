@@ -118,6 +118,18 @@ export const settingsApi = {
   async removeAvatar(): Promise<AuthUser> {
     return account(await send("DELETE", "profile/avatar"));
   },
+  async uploadAvatar(file: { uri: string; name: string; type: string }): Promise<AuthUser> {
+    const form = new FormData();
+    form.append("avatar", file as unknown as Blob);
+    const envelope = await mobileEnvelope({ method: "POST", path: "profile/avatar", body: form, authenticated: true, timeoutMs: 60_000 });
+    return account(envelope.data);
+  },
+
+  /* Legal (public) */
+  async legal(type: "terms" | "privacy"): Promise<string> {
+    const envelope = await mobileEnvelope({ method: "GET", path: `legal/${type}` });
+    return parse(z.looseObject({ body: z.string().min(1) }), envelope.data).body;
+  },
 
   /* Notifications */
   async notificationPrefs() {

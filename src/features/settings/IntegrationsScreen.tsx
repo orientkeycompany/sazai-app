@@ -158,7 +158,6 @@ export function IntegrationsScreen() {
                   <ListRow
                     title={k.name}
                     subtitle={k.masked_key}
-                    trailing={d.can_manage ? <Pill label={t("intRevoke")} tone="warning" /> : undefined}
                     onPress={d.can_manage ? () => setRevoking(k) : undefined}
                   />
                   </SwipeRow>

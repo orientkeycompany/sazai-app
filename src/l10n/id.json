@@ -441,6 +441,8 @@
   "photoRemoved": "Foto profil dihapus.",
   "mobileChooseAvatar": "Pilih avatar",
   "photoRemove": "Hapus",
+  "photoUpload": "Unggah foto",
+  "msgViewImage": "Lihat foto",
   "hour12": "12 jam ({{example}})",
   "hour24": "24 jam ({{example}})",
   "regionFormats": "Wilayah & format",

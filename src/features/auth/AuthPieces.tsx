@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Mail } from "lucide-react-native";
 import { useThemeColors } from "@/features/settings/theme";
 import { memo, useState } from "react";
@@ -7,6 +8,7 @@ import { Text, View } from "react-native";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { LegalModal } from "@/components/ui/LegalModal";
 import { cn } from "@/core/utils/cn";
+import { settingsApi } from "@/data/api/settingsApi";
 
 interface AuthTextLinkProps {
   label: string;
@@ -96,8 +98,16 @@ interface TermsNoteProps {
 }
 
 export const TermsNote = memo(function TermsNote({ template }: TermsNoteProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [modalDoc, setModalDoc] = useState<"terms" | "privacy" | null>(null);
+  // Server text when reachable; the bundled copy covers offline and first paint.
+  const legal = useQuery({
+    queryKey: ["legal", modalDoc, i18n.language],
+    queryFn: () => settingsApi.legal(modalDoc ?? "terms"),
+    enabled: modalDoc !== null,
+    staleTime: 600_000,
+    retry: false,
+  });
 
   const parts = template.split(/(\[terms\]|\[privacy\])/g);
 
@@ -137,7 +147,7 @@ export const TermsNote = memo(function TermsNote({ template }: TermsNoteProps) {
           modalDoc === "terms" ? t("legalTermsTitle") : t("legalPrivacyTitle")
         }
         body={
-          modalDoc === "terms" ? t("legalTermsBody") : t("legalPrivacyBody")
+          legal.data ?? (modalDoc === "terms" ? t("legalTermsBody") : t("legalPrivacyBody"))
         }
         closeLabel={t("close")}
         onClose={() => setModalDoc(null)}

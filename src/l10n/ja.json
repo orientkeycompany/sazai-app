@@ -441,6 +441,8 @@
   "photoRemoved": "プロフィール写真を削除しました。",
   "mobileChooseAvatar": "アバターを選択",
   "photoRemove": "削除",
+  "photoUpload": "写真をアップロード",
+  "msgViewImage": "写真を表示",
   "hour12": "12時間制（{{example}}）",
   "hour24": "24時間制（{{example}}）",
   "regionFormats": "地域と形式",
