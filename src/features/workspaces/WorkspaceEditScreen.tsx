@@ -178,7 +178,7 @@ export function WorkspaceEditScreen() {
     });
     setIndustry(team.industry ?? "");
     setCompanySize(team.company_size ?? "");
-    setCountryEn(team.country ?? "");
+    setCountryEn(team.country || "United Arab Emirates");
     setTimezone(team.timezone || "UTC");
     setCurrency(team.currency || "USD");
     setHydratedId(team.id);
