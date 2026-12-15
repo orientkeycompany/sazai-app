@@ -84,13 +84,17 @@ function RootNavigator() {
   });
 
   useEffect(() => {
-    void SplashScreen.hideAsync();
     void bootstrap();
     void useOnboardingStore.getState().hydrate();
     void hydrateAppearance();
     const timer = setTimeout(() => setMinSplashDone(true), 950);
     return () => clearTimeout(timer);
   }, [bootstrap]);
+
+  // Hide the native splash once fonts are in, so the in-app splash text never flashes a fallback font.
+  useEffect(() => {
+    if (fontsLoaded) void SplashScreen.hideAsync();
+  }, [fontsLoaded]);
 
   useEffect(() => {
     if (Platform.OS === "web" && typeof document !== "undefined") {

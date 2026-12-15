@@ -12,15 +12,22 @@
     "ios": {
       "supportsTablet": true,
       "usesAppleSignIn": true,
-      "bundleIdentifier": "net.sazai.app"
+      "bundleIdentifier": "net.sazai.app",
+      "infoPlist": {
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "net.sazai.app",
       "adaptiveIcon": {
         "backgroundColor": "#0D0A1A",
-        "foregroundImage": "./assets/brand/saz-ai-app-icon-square.png"
+        "foregroundImage": "./assets/brand/saz-ai-adaptive-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -42,7 +49,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/brand/saz-ai-splash.png",
+          "image": "./assets/brand/saz-ai-native-splash.png",
+          "imageWidth": 260,
+          "dark": {
+            "image": "./assets/brand/saz-ai-native-splash.png",
+            "backgroundColor": "#0D0A1A"
+          },
           "resizeMode": "contain",
           "backgroundColor": "#0D0A1A"
         }
@@ -67,6 +79,16 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "6808a7b0-d28a-4427-9576-7f5b5090e9a1"
+      }
     }
   }
 }

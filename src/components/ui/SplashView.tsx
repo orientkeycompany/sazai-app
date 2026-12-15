@@ -3,7 +3,7 @@ import { memo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 
-import { SPLASH_IMAGE } from "@/core/assets/brand";
+import { SPLASH_GLOW, SPLASH_MARK } from "@/core/assets/brand";
 import { duration, easeOut } from "@/core/motion/motion";
 import Animated, {
   Easing,
@@ -22,6 +22,7 @@ export const SplashView = memo(function SplashView() {
   const textOpacity = useSharedValue(0);
   const textTranslateY = useSharedValue(10);
   const barTranslateX = useSharedValue(-56);
+  const glow = useSharedValue(0.55);
 
   useEffect(() => {
     logoScale.value = withTiming(1, { duration: duration.slow, easing: easeOut });
@@ -39,11 +40,21 @@ export const SplashView = memo(function SplashView() {
       -1,
       false,
     );
-  }, [barTranslateX, logoOpacity, logoScale, textOpacity, textTranslateY]);
+    glow.value = withRepeat(
+      withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true,
+    );
+  }, [barTranslateX, glow, logoOpacity, logoScale, textOpacity, textTranslateY]);
 
   const logoStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
     transform: [{ scale: logoScale.value }],
+  }));
+
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glow.value,
+    transform: [{ scale: 0.9 + glow.value * 0.2 }],
   }));
 
   const textStyle = useAnimatedStyle(() => ({
@@ -62,18 +73,23 @@ export const SplashView = memo(function SplashView() {
     >
       <StatusBar style="light" />
 
-      <Animated.View style={logoStyle} className="items-center">
+      <Animated.View style={logoStyle} className="items-center justify-center">
+        <Animated.Image
+          source={SPLASH_GLOW}
+          style={[{ position: "absolute", width: 340, height: 340 }, glowStyle]}
+          resizeMode="contain"
+        />
         <Image
-          source={SPLASH_IMAGE}
+          source={SPLASH_MARK}
           fadeDuration={0}
-          style={{ width: 240, height: 240 }}
+          style={{ width: 82, height: 130 }}
           resizeMode="contain"
           accessibilityIgnoresInvertColors
         />
       </Animated.View>
 
-      <Animated.View style={textStyle} className="mt-2 items-center gap-1.5">
-        <Text className="font-sans-bold text-[24px] tracking-tight text-white">
+      <Animated.View style={textStyle} className="mt-12 items-center gap-1.5">
+        <Text className="font-sans-bold text-[26px] tracking-tight text-white">
           {t("appName")}
         </Text>
         <Text className="font-sans text-[13.5px] text-white/60">
@@ -81,7 +97,7 @@ export const SplashView = memo(function SplashView() {
         </Text>
       </Animated.View>
 
-      <View className="mt-8 h-1 w-28 overflow-hidden rounded-full bg-white/15">
+      <View className="mt-10 h-1 w-28 overflow-hidden rounded-full bg-white/15">
         <Animated.View
           style={[{ backgroundColor: "#8B5CF6" }, barStyle]}
           className="h-full w-14 rounded-full"
