@@ -26,6 +26,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceList } from "@/components/ui/Skeleton";
 import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation";
 import { confirmNative } from "@/core/ui/confirm";
+import { rtlFlipStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import type { AuthenticatorAction } from "@/data/api/authApi";
 import { formatApiError } from "@/data/api/httpClient";
@@ -35,7 +36,7 @@ import { PhoneFactorSheet, type PhoneMode } from "@/features/security/PhoneFacto
 import { RecoveryCodes } from "@/features/security/RecoveryCodes";
 import { settingsKey, useSettingsQuery } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
-import { ListRow, Pill, QueryBoundary, RowGroup, SectionLabel, SettingsPage } from "@/features/settings/ui";
+import { ListRow, Pill, QueryBoundary, RowGroup, SectionLabel, SettingsPage, useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
 
@@ -73,6 +74,7 @@ function useInvalidateSecurity() {
 function AuthenticatorSetupSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const mutation = useChangeAuthenticatorMutation();
   const refresh = useInvalidateSecurity();
   const [step, setStep] = useState(0);
@@ -193,7 +195,11 @@ function AuthenticatorSetupSheet({ visible, onClose }: { visible: boolean; onClo
               <SazButton
                 variant="outline"
                 label={t("tfaOpenApp")}
-                icon={<ExternalLink size={16} strokeWidth={1.9} color={colors.brand} />}
+                icon={
+                  <View style={rtlFlipStyle(isRtl)}>
+                    <ExternalLink size={16} strokeWidth={1.9} color={colors.brand} />
+                  </View>
+                }
                 onPress={() => {
                   void Linking.openURL(otpauth).catch(() => showToast(t("tfaNoApp"), { tone: "info" }));
                 }}
@@ -387,6 +393,7 @@ function ManageSheet({ action, onClose }: { action: ManageAction | null; onClose
 export function TwoFactorSetupScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const query = useSettingsQuery("security", settingsApi.securityOverview);
   const [setupOpen, setSetupOpen] = useState(false);
   const [manage, setManage] = useState<ManageAction | null>(null);

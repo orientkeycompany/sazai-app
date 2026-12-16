@@ -11,7 +11,9 @@ import {
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
+import { findLanguage } from "@/l10n/languages";
 
 export interface PickerOption<T = string> {
   value: T;
@@ -87,7 +89,8 @@ export function OptionPickerModal<T = string>({
   onSelect,
   onClose,
 }: OptionPickerModalProps<T>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = findLanguage(i18n.language).rtl;
   const colors = useThemeColors();
   const [query, setQuery] = useState("");
 
@@ -132,6 +135,7 @@ export function OptionPickerModal<T = string>({
               placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
+              style={rtlInputStyle(isRtl)}
               className="flex-1 font-sans text-[14.5px] text-ink"
             />
           </View>

@@ -25,3 +25,19 @@ export function getHorizontalRtlConfig(
     itemDirection: appDirection,
   };
 }
+
+/** TextInput alignment/writingDirection for RTL/LTR; pass forceLtr=true for emails, URLs, passwords, and codes. */
+export function rtlInputStyle(isRtl: boolean, forceLtr = false) {
+  if (forceLtr) {
+    return { writingDirection: "ltr" as const, textAlign: "left" as const };
+  }
+  return {
+    writingDirection: isRtl ? ("rtl" as const) : ("ltr" as const),
+    textAlign: isRtl ? ("right" as const) : ("left" as const),
+  };
+}
+
+/** Horizontally mirrors directional icons (Send, LogOut, ExternalLink, Reply, etc.) in RTL. */
+export function rtlFlipStyle(isRtl: boolean) {
+  return isRtl ? { transform: [{ scaleX: -1 as const }] } : undefined;
+}

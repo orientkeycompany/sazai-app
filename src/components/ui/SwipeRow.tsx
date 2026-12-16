@@ -9,6 +9,7 @@ import ReanimatedSwipeable, {
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
+import { rtlFlipStyle } from "@/core/ui/rtlScroll";
 import { useThemeColors } from "@/features/settings/theme";
 import { useActionSheetStore } from "@/state/actionSheetStore";
 import { findLanguage } from "@/l10n/languages";
@@ -18,6 +19,7 @@ export interface RowAction {
   label: string;
   Icon?: LucideIcon;
   tone?: "brand" | "danger" | "neutral";
+  flipRtl?: boolean;
   onPress: () => void;
 }
 
@@ -41,8 +43,9 @@ export function openRowMenu(title: string, actions: RowAction[], _cancelLabel?: 
 
 /** Visible fallback for swipe actions: one action shows its own icon, several open the menu. */
 export function RowMenuButton({ title, actions }: { title: string; actions: RowAction[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = findLanguage(i18n.language).rtl;
   if (actions.length === 0) return null;
   const single = actions.length === 1 ? actions[0] : null;
   const Icon = single?.Icon ?? EllipsisVertical;
@@ -54,7 +57,9 @@ export function RowMenuButton({ title, actions }: { title: string; actions: RowA
       hitSlop={6}
       className="me-1.5 h-10 w-10 items-center justify-center rounded-full"
     >
-      <Icon size={18} strokeWidth={1.9} color={single?.tone === "danger" ? colors.danger : colors.text2} />
+      <View style={single?.flipRtl ? rtlFlipStyle(isRtl) : undefined}>
+        <Icon size={18} strokeWidth={1.9} color={single?.tone === "danger" ? colors.danger : colors.text2} />
+      </View>
     </AnimatedPressable>
   );
 }
@@ -102,7 +107,11 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
               style={({ pressed }) => ({ backgroundColor: bg, opacity: pressed ? 0.85 : 1 })}
               className={grouped ? "w-[76px] items-center justify-center gap-1" : "w-[76px] items-center justify-center gap-1 rounded-card"}
             >
-              {Icon ? <Icon size={19} strokeWidth={1.9} color="#FFFFFF" /> : null}
+              {Icon ? (
+                <View style={action.flipRtl ? rtlFlipStyle(isRtl) : undefined}>
+                  <Icon size={19} strokeWidth={1.9} color="#FFFFFF" />
+                </View>
+              ) : null}
               <Text numberOfLines={1} className="font-sans-semibold text-[12px] text-white">
                 {action.label}
               </Text>

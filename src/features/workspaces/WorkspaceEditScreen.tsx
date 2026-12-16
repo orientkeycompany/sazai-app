@@ -41,6 +41,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceEditForm } from "@/components/ui/Skeleton";
 import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation";
 import { confirmNative } from "@/core/ui/confirm";
+import { rtlFlipStyle, rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { authApi } from "@/data/api/authApi";
 import { formatApiError } from "@/data/api/httpClient";
@@ -487,6 +488,7 @@ export function WorkspaceEditScreen() {
                       placeholder={t("workspaceDescriptionHint")}
                       placeholderTextColor={colors.placeholder}
                       textAlignVertical="top"
+                      style={rtlInputStyle(isRtl)}
                       className="min-h-[96px] rounded-field border border-border bg-surface p-3.5 font-sans text-[15px] text-ink"
                     />
                   </View>
@@ -521,7 +523,11 @@ export function WorkspaceEditScreen() {
                         () => leaveMutation.mutate(teamId),
                       )
                     }
-                    icon={<LogOut size={17} strokeWidth={1.75} color={colors.danger} />}
+                    icon={
+                      <View style={rtlFlipStyle(isRtl)}>
+                        <LogOut size={17} strokeWidth={1.75} color={colors.danger} />
+                      </View>
+                    }
                   />
                 ) : null}
 

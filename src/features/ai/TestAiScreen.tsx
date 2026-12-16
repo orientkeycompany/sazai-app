@@ -11,6 +11,7 @@ import { LabeledField } from "@/components/ui/LabeledField";
 import { PickerField } from "@/components/ui/PickerField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox } from "@/components/ui/Skeleton";
+import { rtlFlipStyle, rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { aiApi, type ChatTurn, type PlaygroundOverrides } from "@/data/api/aiApi";
 import type { PlaygroundRun } from "@/data/models/ai";
@@ -18,7 +19,7 @@ import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQ
 import { languageOptions, lengthOptions, toneOptions } from "@/features/ai/aiOptions";
 import { useThemeColors } from "@/features/settings/theme";
 import { usePlanLocked } from "@/features/settings/hooks";
-import { EmptyState, ErrorState, SettingsPage } from "@/features/settings/ui";
+import { EmptyState, ErrorState, SettingsPage, useIsRtl } from "@/features/settings/ui";
 
 interface Bubble extends ChatTurn {
   id: number;
@@ -106,6 +107,7 @@ function OverridesSheet({
 export function TestAiScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const locked = usePlanLocked();
   const info = useWorkspaceQuery(["playground"], aiApi.playground, { enabled: !locked });
   const [messages, setMessages] = useState<Bubble[]>([]);
@@ -210,6 +212,7 @@ export function TestAiScreen() {
               multiline
               maxLength={4000}
               accessibilityLabel={t("taiPlaceholder")}
+              style={rtlInputStyle(isRtl)}
               className="max-h-[120px] flex-1 py-2 font-sans text-[15px] text-ink"
             />
             <AnimatedPressable
@@ -219,7 +222,9 @@ export function TestAiScreen() {
               accessibilityLabel={t("taiSend")}
               className={cn("mb-0.5 h-11 w-11 items-center justify-center rounded-full", draft.trim() && !run.isPending ? "bg-brand" : "bg-field")}
             >
-              <SendHorizontal size={17} strokeWidth={2} color={draft.trim() && !run.isPending ? "#FFFFFF" : colors.faint} />
+              <View style={rtlFlipStyle(isRtl)}>
+                <SendHorizontal size={17} strokeWidth={2} color={draft.trim() && !run.isPending ? "#FFFFFF" : colors.faint} />
+              </View>
             </AnimatedPressable>
           </GlassSurface>
         </KeyboardAvoidingView>

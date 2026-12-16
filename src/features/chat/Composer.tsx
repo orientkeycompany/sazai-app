@@ -8,11 +8,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { SazButton } from "@/components/ui/SazButton";
+import { rtlFlipStyle, rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import type { SendInput, UploadFile } from "@/data/api/inboxApi";
 import { AttachSheet, DraftSheet, GifSheet, ProductSheet, SavedRepliesSheet, type AttachChoice } from "@/features/chat/ChatSheets";
 import { useOwnTyping } from "@/features/chat/hooks";
 import { useThemeColors } from "@/features/settings/theme";
+import { useIsRtl } from "@/features/settings/ui";
 import { confirmNative } from "@/core/ui/confirm";
 import { showToast } from "@/state/toastStore";
 
@@ -31,6 +33,7 @@ interface Props {
 export function Composer({ conversationId, aiHandling, closed, sending, takingOver, onSend, onTakeOver }: Props) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState(false);
@@ -155,6 +158,7 @@ export function Composer({ conversationId, aiHandling, closed, sending, takingOv
           placeholderTextColor={colors.placeholder}
           multiline
           accessibilityLabel={note ? t("chatNoteHint") : t("chatReplyHint")}
+          style={rtlInputStyle(isRtl)}
           className="max-h-[132px] min-h-[44px] flex-1 rounded-[22px] border border-border bg-surface px-4 py-2.5 font-sans text-[15px] text-ink"
         />
         <AnimatedPressable
@@ -169,7 +173,9 @@ export function Composer({ conversationId, aiHandling, closed, sending, takingOv
           {sending ? (
             <ActivityIndicator size="small" color={canSend ? "#FFFFFF" : colors.brand} />
           ) : (
-            <SendHorizontal size={19} strokeWidth={2} color={canSend ? "#FFFFFF" : colors.faint} />
+            <View style={rtlFlipStyle(isRtl)}>
+              <SendHorizontal size={19} strokeWidth={2} color={canSend ? "#FFFFFF" : colors.faint} />
+            </View>
           )}
         </AnimatedPressable>
       </View>

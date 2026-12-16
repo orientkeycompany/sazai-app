@@ -43,22 +43,29 @@ import {
   Pill,
   RowGroup,
   SectionLabel,
+  useIsRtl,
 } from "@/features/settings/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import { WorkspaceSwitcherSheet } from "@/features/workspaces/WorkspaceSwitcherSheet";
 import { useSessionStore } from "@/state/sessionStore";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
+import { rtlFlipStyle } from "@/core/ui/rtlScroll";
 
 const go = (href: string) => () => router.push(href as Href);
 
-function ThemedIcon({ Icon, danger }: { Icon: LucideIcon; danger: boolean }) {
+function ThemedIcon({ Icon, danger, flipRtl }: { Icon: LucideIcon; danger: boolean; flipRtl?: boolean }) {
   const colors = useThemeColors();
-  return <Icon size={ICON.size} strokeWidth={ICON.strokeWidth} color={danger ? colors.danger : colors.text2} />;
+  const isRtl = useIsRtl();
+  return (
+    <View style={flipRtl ? rtlFlipStyle(isRtl) : undefined}>
+      <Icon size={ICON.size} strokeWidth={ICON.strokeWidth} color={danger ? colors.danger : colors.text2} />
+    </View>
+  );
 }
 
-function icon(Icon: LucideIcon, danger = false) {
-  return <ThemedIcon Icon={Icon} danger={danger} />;
+function icon(Icon: LucideIcon, danger = false, flipRtl = false) {
+  return <ThemedIcon Icon={Icon} danger={danger} flipRtl={flipRtl} />;
 }
 
 export function SettingsScreen() {
@@ -146,8 +153,8 @@ export function SettingsScreen() {
         <SectionLabel text={t("setInbox")} />
         <StaggeredItem index={3}>
           <RowGroup>
-            <ListRow title={t("xInboxTitle")} icon={icon(LayoutList)} trailing={lockPill} chevron onPress={go("/(app)/settings/team-inboxes")} />
-            <ListRow title={t("savedReplies")} icon={icon(MessageSquareReply)} trailing={lockPill} chevron onPress={go("/(app)/settings/saved-replies")} />
+            <ListRow title={t("xInboxTitle")} icon={icon(LayoutList, false, true)} trailing={lockPill} chevron onPress={go("/(app)/settings/team-inboxes")} />
+            <ListRow title={t("savedReplies")} icon={icon(MessageSquareReply, false, true)} trailing={lockPill} chevron onPress={go("/(app)/settings/saved-replies")} />
             <ListRow title={t("xMacroTitle")} icon={icon(Workflow)} trailing={lockPill} chevron onPress={go("/(app)/settings/macros")} />
             <ListRow title={t("xTktTypesTitle")} icon={icon(Tag)} trailing={lockPill} chevron onPress={go("/(app)/settings/tickets")} />
             <ListRow title={t("xSlaTitle")} icon={icon(Timer)} trailing={lockPill} chevron onPress={go("/(app)/settings/sla")} />
@@ -159,7 +166,7 @@ export function SettingsScreen() {
           <RowGroup>
             <ListRow title={t("setCompanyDetails")} icon={icon(Building2)} chevron onPress={go("/(app)/workspace-edit")} />
             <ListRow title={t("setTeam")} icon={icon(Users)} chevron onPress={go("/(app)/settings/team")} />
-            <ListRow title={t("xDeliveryTitle")} icon={icon(Truck)} chevron onPress={go("/(app)/settings/delivery")} />
+            <ListRow title={t("xDeliveryTitle")} icon={icon(Truck, false, true)} chevron onPress={go("/(app)/settings/delivery")} />
           </RowGroup>
         </StaggeredItem>
 
@@ -215,7 +222,7 @@ export function SettingsScreen() {
         <SectionLabel text={t("setDanger")} danger />
         <StaggeredItem index={10}>
           <RowGroup>
-            <ListRow title={t("logout")} icon={icon(LogOut, true)} danger onPress={() => setSignOutOpen(true)} />
+            <ListRow title={t("logout")} icon={icon(LogOut, true, true)} danger onPress={() => setSignOutOpen(true)} />
             <ListRow
               title={t("setDeleteAccount")}
               subtitle={t("setDeleteAccountSub")}

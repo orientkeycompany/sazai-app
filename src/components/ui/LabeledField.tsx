@@ -1,8 +1,11 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@/features/settings/theme";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
+import { findLanguage } from "@/l10n/languages";
 
 export type TextInputHandle = ComponentRef<typeof TextInput>;
 
@@ -29,6 +32,7 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
       trailingLabel,
       ltr = false,
       className,
+      style,
       onFocus,
       onBlur,
       ...rest
@@ -37,6 +41,7 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
   ) {
     const [focused, setFocused] = useState(false);
     const colors = useThemeColors();
+    const isRtl = findLanguage(useTranslation().i18n.language).rtl;
 
     return (
       <View className="w-full gap-1.5">
@@ -78,8 +83,9 @@ export const LabeledField = forwardRef<TextInputHandle, LabeledFieldProps>(
               onBlur?.(e);
             }}
             style={[
-              ltr ? { writingDirection: "ltr", textAlign: "left" } : null,
+              rtlInputStyle(isRtl, ltr),
               rest.multiline ? { textAlignVertical: "top", minHeight: 88 } : null,
+              style,
             ]}
             className={cn(
               "flex-1 font-sans text-[15px] text-ink py-2",

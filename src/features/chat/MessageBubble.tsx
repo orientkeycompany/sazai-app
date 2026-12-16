@@ -12,6 +12,7 @@ import { cn } from "@/core/utils/cn";
 import { inboxApi } from "@/data/api/inboxApi";
 import type { Message } from "@/data/models/inbox";
 import { useScheme, useThemeColors } from "@/features/settings/theme";
+import { findLanguage } from "@/l10n/languages";
 import { showToast } from "@/state/toastStore";
 
 /** Opens a message file: API-hosted files download with the session token first, others open directly. */
@@ -32,7 +33,8 @@ const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: 
   const [source, setSource] = useState<{ uri: string; headers?: Record<string, string> } | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = findLanguage(i18n.language).rtl;
   const insets = useSafeAreaInsets();
   useEffect(() => {
     let live = true;
@@ -61,7 +63,7 @@ const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: 
         />
       </AnimatedPressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
-        <View className="flex-1 bg-black">
+        <View style={{ direction: isRtl ? "rtl" : "ltr" }} className="flex-1 bg-black">
           <Image source={source} accessibilityLabel={label} resizeMode="contain" style={{ flex: 1 }} />
           <AnimatedPressable
             onPress={() => setOpen(false)}
@@ -81,7 +83,8 @@ const AuthImage = memo(function AuthImage({ url, label }: { url: string; label: 
 });
 
 function FileChip({ message, mine }: { message: Message; mine: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = findLanguage(i18n.language).rtl;
   const colors = useThemeColors();
   const [busy, setBusy] = useState(false);
   const Icon = message.type === "audio" ? Music : message.type === "video" ? PlayCircle : FileText;
@@ -129,7 +132,8 @@ export const MessageBubble = memo(function MessageBubble({
   /** False when the previous message came from the same sender: the name is not repeated. */
   showName?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = findLanguage(i18n.language).rtl;
   const colors = useThemeColors();
   const dark = useScheme() === "dark";
   const note = message.is_internal_note;

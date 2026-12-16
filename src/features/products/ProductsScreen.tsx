@@ -12,6 +12,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { money } from "@/core/utils/money";
 import type { CursorPage } from "@/data/api/cursor";
@@ -23,7 +24,7 @@ import { ProductFormSheet } from "@/features/products/ProductFormSheet";
 import { Chip } from "@/features/settings/CrudScreen";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
-import { EmptyState, ErrorState, Pill, SettingsPage, type PillTone } from "@/features/settings/ui";
+import { EmptyState, ErrorState, Pill, SettingsPage, useIsRtl, type PillTone } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { useFilterDim } from "@/core/ui/filterLoading";
 
@@ -147,6 +148,7 @@ const Stats = memo(function Stats({ summary }: { summary: ProductSummary | undef
 export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const locked = usePlanLocked();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -246,6 +248,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
               returnKeyType="search"
               autoCorrect={false}
               accessibilityLabel={t("prdSearchHint")}
+              style={rtlInputStyle(isRtl)}
               className="flex-1 font-sans text-[15px] text-ink"
             />
             {searchText ? (

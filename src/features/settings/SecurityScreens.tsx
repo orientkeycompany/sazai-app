@@ -172,7 +172,7 @@ export function SessionsScreen() {
                 <SwipeRow
                   key={`${s.kind}-${s.id}`}
                   grouped
-                  actions={s.is_current ? [] : [{ key: "signout", label: t("signOut"), Icon: LogOut, tone: "danger", onPress: () => setTarget(s) }]}
+                  actions={s.is_current ? [] : [{ key: "signout", label: t("signOut"), Icon: LogOut, tone: "danger", flipRtl: true, onPress: () => setTarget(s) }]}
                 >
                 <ListRow
                   title={s.is_current ? `${s.device} · ${t("thisDevice")}` : s.device}

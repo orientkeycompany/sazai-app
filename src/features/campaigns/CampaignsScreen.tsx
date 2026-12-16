@@ -196,7 +196,7 @@ function TemplateSheet({ visible, onClose }: { visible: boolean; onClose: () => 
 
 const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Template; onSubmit: (tpl: Template) => void }) {
   const { t } = useTranslation();
-  const actions = item.can_submit ? [{ key: "submit", label: t("tplSubmit"), Icon: Send, tone: "brand" as const, onPress: () => onSubmit(item) }] : [];
+  const actions = item.can_submit ? [{ key: "submit", label: t("tplSubmit"), Icon: Send, tone: "brand" as const, flipRtl: true, onPress: () => onSubmit(item) }] : [];
   return (
     <GlassSurface variant="card" className="flex-row items-center">
       <View className="flex-1 gap-1 p-3.5">

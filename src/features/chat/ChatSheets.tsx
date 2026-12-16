@@ -24,6 +24,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { inboxApi } from "@/data/api/inboxApi";
 import { productsApi } from "@/data/api/productsApi";
@@ -35,6 +36,7 @@ import { Chip } from "@/features/settings/CrudScreen";
 import { useThemeColors } from "@/features/settings/theme";
 import { ListRow, RowGroup, SectionLabel } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
+import { useIsRtl } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
 import { formatApiError } from "@/data/api/httpClient";
 
@@ -88,6 +90,7 @@ export function ProductSheet({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -115,6 +118,7 @@ export function ProductSheet({
             placeholder={t("chatProductSearch")}
             placeholderTextColor={colors.placeholder}
             accessibilityLabel={t("chatProductSearch")}
+            style={rtlInputStyle(isRtl)}
             className="flex-1 font-sans text-[15px] text-ink"
           />
         </View>
@@ -159,6 +163,7 @@ export function ProductSheet({
 export function GifSheet({ visible, onPick, onClose }: { visible: boolean; onPick: (gif: Gif) => void; onClose: () => void }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -179,6 +184,7 @@ export function GifSheet({ visible, onPick, onClose }: { visible: boolean; onPic
             placeholder={t("chatGifSearch")}
             placeholderTextColor={colors.placeholder}
             accessibilityLabel={t("chatGifSearch")}
+            style={rtlInputStyle(isRtl)}
             className="flex-1 font-sans text-[15px] text-ink"
           />
         </View>

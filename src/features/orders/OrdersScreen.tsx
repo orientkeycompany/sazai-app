@@ -10,6 +10,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { money } from "@/core/utils/money";
 import { timeAgo } from "@/core/utils/time";
 import { ordersApi, type OrderPage } from "@/data/api/crmApi";
@@ -20,7 +21,7 @@ import { channelLabel } from "@/features/inbox/channels";
 import { ORDER_STATUS } from "@/features/orders/orderStatus";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
-import { EmptyState, ErrorState, Pill } from "@/features/settings/ui";
+import { EmptyState, ErrorState, Pill, useIsRtl } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 import { useFilterDim } from "@/core/ui/filterLoading";
@@ -104,6 +105,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
   const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const locked = usePlanLocked();
   const [status, setStatus] = useState<Filter>(initialStatus ?? "all");
   const [searchText, setSearchText] = useState("");
@@ -162,6 +164,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
               returnKeyType="search"
               autoCorrect={false}
               accessibilityLabel={t("ordSearchHint")}
+              style={rtlInputStyle(isRtl)}
               className="flex-1 font-sans text-[15px] text-ink"
             />
             {searchText ? (

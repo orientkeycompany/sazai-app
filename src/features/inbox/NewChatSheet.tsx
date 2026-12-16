@@ -8,6 +8,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { contactsApi } from "@/data/api/crmApi";
 import { inboxApi } from "@/data/api/inboxApi";
@@ -15,12 +16,14 @@ import type { Contact } from "@/data/models/crm";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { ContactAvatar } from "@/features/inbox/channels";
 import { useThemeColors } from "@/features/settings/theme";
+import { useIsRtl } from "@/features/settings/ui";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
 /** Start (or reopen) a chat with an existing contact, with an optional first message. */
 export function NewChatSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Contact | null>(null);
@@ -69,6 +72,7 @@ export function NewChatSheet({ visible, onClose }: { visible: boolean; onClose: 
             placeholderTextColor={colors.placeholder}
             autoCorrect={false}
             accessibilityLabel={t("inbFindContact")}
+            style={rtlInputStyle(isRtl)}
             className="flex-1 font-sans text-[15px] text-ink"
           />
           {contacts.isFetching ? <ActivityIndicator size="small" color={colors.brand} /> : null}

@@ -6,7 +6,9 @@ import { ActivityIndicator, Text, TextInput, View } from "react-native";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SkeletonBox } from "@/components/ui/Skeleton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { useThemeColors } from "@/features/settings/theme";
+import { useIsRtl } from "@/features/settings/ui";
 
 /** Value that settles `ms` after the last change (search boxes). */
 export function useDebounced(value: string, ms = 300): string {
@@ -29,6 +31,7 @@ export const SearchField = memo(function SearchField({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   return (
     <GlassSurface variant="card" radius={22} className="h-11 flex-row items-center gap-2 px-3.5">
       <Search size={17} strokeWidth={1.9} color={colors.faint} />
@@ -40,6 +43,7 @@ export const SearchField = memo(function SearchField({
         returnKeyType="search"
         autoCorrect={false}
         accessibilityLabel={placeholder}
+        style={rtlInputStyle(isRtl)}
         className="flex-1 font-sans text-[15px] text-ink"
       />
       {value ? (

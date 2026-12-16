@@ -11,6 +11,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { timeAgo } from "@/core/utils/time";
 import { postsApi, type PostPage } from "@/data/api/crmApi";
 import { POST_AUTOMATIONS, type CommentAccount, type CommentSettings, type PostAutomation, type SocialPost } from "@/data/models/crm";
@@ -19,7 +20,7 @@ import { HeaderButton, ListFooter, ListSeparator, SearchField, useDebounced } fr
 import { Chip } from "@/features/settings/CrudScreen";
 import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
-import { EmptyState, ErrorState, Pill, ToggleRow, type PillTone } from "@/features/settings/ui";
+import { EmptyState, ErrorState, Pill, ToggleRow, useIsRtl, type PillTone } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
@@ -33,6 +34,7 @@ const AUTOMATION_TONE: Record<PostAutomation, PillTone> = { account: "info", cus
 function CommentRulesFields({ value, onChange }: { value: CommentSettings; onChange: (next: CommentSettings) => void }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const input = "min-h-[46px] rounded-[14px] border border-border bg-field px-3.5 py-2.5 font-sans text-[15px] text-ink";
   return (
     <View className="gap-3">
@@ -43,6 +45,7 @@ function CommentRulesFields({ value, onChange }: { value: CommentSettings; onCha
         placeholder={t("pstKeywordsHint")}
         placeholderTextColor={colors.placeholder}
         autoCapitalize="none"
+        style={rtlInputStyle(isRtl)}
         className={input}
       />
       <Text className="font-sans-medium text-[13.5px] text-text2">{t("pstPublicReplies")}</Text>
@@ -53,7 +56,7 @@ function CommentRulesFields({ value, onChange }: { value: CommentSettings; onCha
         placeholderTextColor={colors.placeholder}
         multiline
         className={`${input} min-h-[92px]`}
-        style={{ textAlignVertical: "top" }}
+        style={[rtlInputStyle(isRtl), { textAlignVertical: "top" }]}
       />
       <Text className="font-sans-medium text-[13.5px] text-text2">{t("pstDmMode")}</Text>
       <View className="flex-row flex-wrap gap-2">
@@ -69,7 +72,7 @@ function CommentRulesFields({ value, onChange }: { value: CommentSettings; onCha
           multiline
           maxLength={1000}
           className={`${input} min-h-[92px]`}
-          style={{ textAlignVertical: "top" }}
+          style={[rtlInputStyle(isRtl), { textAlignVertical: "top" }]}
         />
       ) : null}
     </View>

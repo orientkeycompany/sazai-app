@@ -10,6 +10,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { settingsApi } from "@/data/api/settingsApi";
 import { setAppLocale } from "@/l10n/i18n";
@@ -196,6 +197,7 @@ export const LanguageButton = memo(function LanguageButton({ compact = false }: 
               placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
+              style={rtlInputStyle(current.rtl)}
               className="flex-1 font-sans text-[14.5px] text-ink"
             />
             {query.length > 0 ? (

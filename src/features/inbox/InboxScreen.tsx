@@ -12,6 +12,7 @@ import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { OptionPickerModal, type PickerOption } from "@/components/ui/OptionPickerModal";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { timeAgo } from "@/core/utils/time";
 import { inboxApi, type ConversationPage } from "@/data/api/inboxApi";
@@ -21,7 +22,7 @@ import { channelLabel, ContactAvatar } from "@/features/inbox/channels";
 import { NewChatSheet } from "@/features/inbox/NewChatSheet";
 import { useThemeColors } from "@/features/settings/theme";
 import { usePlanLocked } from "@/features/settings/hooks";
-import { EmptyState, ErrorState } from "@/features/settings/ui";
+import { EmptyState, ErrorState, useIsRtl } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 import { useFilterDim } from "@/core/ui/filterLoading";
@@ -120,6 +121,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   const dockInsets = useSafeAreaInsets();
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const isRtl = useIsRtl();
   const preview = usePreview();
   const locked = usePlanLocked();
   const [folder, setFolder] = useState<InboxFolder>(initialFolder ?? "all");
@@ -204,6 +206,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
                 returnKeyType="search"
                 autoCorrect={false}
                 accessibilityLabel={t("inbSearchHint")}
+                style={rtlInputStyle(isRtl)}
                 className="flex-1 font-sans text-[15px] text-ink"
               />
               {searchText ? (
