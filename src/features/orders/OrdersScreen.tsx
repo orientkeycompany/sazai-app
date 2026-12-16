@@ -2,14 +2,15 @@ import { router, type Href } from "expo-router";
 import { Bot, Search, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
+import { RefreshControl, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { money } from "@/core/utils/money";
 import { timeAgo } from "@/core/utils/time";
@@ -24,7 +25,7 @@ import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, useIsRtl } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
-import { useFilterDim } from "@/core/ui/filterLoading";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 
 type Filter = "all" | OrderStatus;
 
@@ -123,10 +124,12 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
   const query = useWorkspaceInfinite<OrderPage>(
     ["orders", { status, search }],
     (cursor) => ordersApi.list({ status, search }, cursor),
-    { staleTime: 60_000, enabled: !locked, keepPrevious: true },
+    { enabled: !locked, keepPrevious: true },
   );
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const summary = query.data?.pages[0]?.summary ?? null;
   const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const chips = useMemo<FilterChip<Filter>[]>(() => {
@@ -178,9 +181,10 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
 
           <View className="pb-1">
             <FilterChips chips={chips} value={status} onChange={setStatus} />
+            <TopProgressBar visible={query.isPlaceholderData} />
           </View>
 
-          {query.data ? (
+          {query.data && !swapping ? (
             <Animated.FlatList
               data={items}
               keyExtractor={(o) => String(o.id)}
@@ -194,17 +198,11 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
               pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"
               contentContainerStyle={{ flexGrow: 1, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
-              refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
+              refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
               ListEmptyComponent={
                 filtered ? <EmptyState title={t("ordNoMatches")} /> : <EmptyState title={t("ordersEmptyTitle")} body={t("ordersEmptySubtitle")} />
               }
-              ListFooterComponent={
-                query.isFetchingNextPage ? (
-                  <View className="py-4">
-                    <ActivityIndicator color={colors.brand} />
-                  </View>
-                ) : undefined
-              }
+              ListFooterComponent={query.isFetchingNextPage ? <ListFooterSkeleton avatar={false} /> : undefined}
             />
           ) : query.isError ? (
             <ErrorState onRetry={refresh} />

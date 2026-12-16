@@ -11,6 +11,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { timeAgo } from "@/core/utils/time";
 import { postsApi, type PostPage } from "@/data/api/crmApi";
@@ -24,7 +25,7 @@ import { EmptyState, ErrorState, Pill, ToggleRow, useIsRtl, type PillTone } from
 import { showToast } from "@/state/toastStore";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
-import { useFilterDim } from "@/core/ui/filterLoading";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 
 type Filter = PostAutomation | "all";
 const AUTOMATION_LABEL: Record<PostAutomation, string> = { account: "pstModeAccount", custom: "pstModeCustom", off: "pstModeOff" };
@@ -243,11 +244,12 @@ export function PostsScreen() {
   const [rulesOpen, setRulesOpen] = useState(false);
 
   const query = useWorkspaceInfinite<PostPage>(["posts", { filter, search }], (cursor) => postsApi.list({ automation: filter, search }, cursor), {
-    staleTime: 60_000,
     enabled: !locked,
     keepPrevious: true,
   });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const canManage = query.data?.pages[0]?.canManage ?? false;
   const sync = useWorkspaceMutation({
@@ -296,8 +298,9 @@ export function PostsScreen() {
           <View className="gap-3 pb-3">
             <SearchField value={searchText} onChange={setSearchText} placeholder={t("pstSearchHint")} />
             <FilterChips chips={chips} value={filter} onChange={setFilter} />
+            <TopProgressBar visible={query.isPlaceholderData} />
           </View>
-          {query.data ? (
+          {query.data && !swapping ? (
             <Animated.FlatList
               data={items}
               keyExtractor={(p) => p.id}
@@ -311,7 +314,7 @@ export function PostsScreen() {
               style={filterDim}
               pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
-              refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} />}
+              refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
               ListEmptyComponent={
                 filter !== "all" || search ? (
                   <EmptyState title={t("pstNoMatches")} />

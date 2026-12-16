@@ -2,7 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { FileText, Plus } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
@@ -10,7 +10,8 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, SkeletonList } from "@/components/ui/Skeleton";
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { editDeleteActions, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { timeAgo } from "@/core/utils/time";
@@ -147,6 +148,7 @@ export function KnowledgeScreen() {
   const colors = useThemeColors();
   const [adding, setAdding] = useState(false);
   const query = useWorkspaceInfinite<KnowledgePage>(["knowledge"], (cursor) => knowledgeApi.list(cursor), { staleTime: 60_000 });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const first = query.data?.pages[0];
   const [search, setSearch] = useState("");
   const allItems = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
@@ -201,11 +203,11 @@ export function KnowledgeScreen() {
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
           contentContainerClassName="pb-12"
-          refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
           ListEmptyComponent={
             <EmptyState title={t("knEmptyTitle")} body={t("knEmptyBody")} action={manage ? <SazButton label={t("knAddSource")} onPress={open} /> : undefined} />
           }
-          ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator className="py-4" color={colors.brand} /> : undefined}
+          ListFooterComponent={query.isFetchingNextPage ? <ListFooterSkeleton avatar={false} /> : undefined}
         />
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />

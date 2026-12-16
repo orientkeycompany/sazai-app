@@ -5,7 +5,7 @@ import { ActivityIndicator, Text, TextInput, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { SkeletonBox } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { useThemeColors } from "@/features/settings/theme";
 import { useIsRtl } from "@/features/settings/ui";
@@ -87,12 +87,7 @@ export function ListSeparator() {
 }
 
 export function ListFooter({ loading }: { loading: boolean }) {
-  const colors = useThemeColors();
-  return loading ? (
-    <View className="py-4">
-      <ActivityIndicator color={colors.brand} />
-    </View>
-  ) : null;
+  return loading ? <ListFooterSkeleton /> : null;
 }
 
 /** Square icon button used in page headers (sync, add, filters). */

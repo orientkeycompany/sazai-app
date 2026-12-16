@@ -11,6 +11,8 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { RowMenuButton } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
 import type { CursorPage } from "@/data/api/cursor";
@@ -84,11 +86,12 @@ function CampaignList() {
   const search = useDebounced(searchText);
   const summary = useWorkspaceQuery(["campaigns-summary"], campaignsApi.summary, { staleTime: 60_000 });
   const query = useWorkspaceInfinite<CursorPage<Campaign>>(["campaigns", { status, search }], (cursor) => campaignsApi.list({ status, search }, cursor), {
-    staleTime: 30_000,
     keepPrevious: true,
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const s = summary.data;
+  const colors = useThemeColors();
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const onEnd = useCallback(() => {
     if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
   }, [query]);
@@ -96,10 +99,11 @@ function CampaignList() {
     void query.refetch();
     void summary.refetch();
   }, [query, summary]);
+  const { pulling, onRefresh } = usePullRefresh(useCallback(() => Promise.all([query.refetch(), summary.refetch()]), [query, summary]));
 
   return (
     <FlatList
-      data={query.data ? items : []}
+      data={query.data && !swapping ? items : []}
       keyExtractor={(c) => String(c.id)}
       renderItem={({ item }) => <CampaignRow item={item} />}
       ItemSeparatorComponent={ListSeparator}
@@ -107,7 +111,7 @@ function CampaignList() {
       onEndReachedThreshold={0.4}
       keyboardDismissMode="on-drag"
       contentContainerClassName="pb-12"
-      refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
+      refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
       ListHeaderComponent={
         <View className="gap-3 pb-3">
           <StatRow
@@ -127,11 +131,11 @@ function CampaignList() {
             value={status}
             onChange={setStatus}
           />
+          <TopProgressBar visible={query.isPlaceholderData} />
         </View>
       }
-      style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }}
       ListEmptyComponent={
-        query.data ? (
+        query.data && !swapping ? (
           search || status !== "all" ? (
             <EmptyState title={t("cmpNoMatches")} />
           ) : (

@@ -23,7 +23,8 @@ import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-n
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
 import { cn } from "@/core/utils/cn";
@@ -41,7 +42,7 @@ import {
   SettingsPage,
 } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
-import { useFilterDim } from "@/core/ui/filterLoading";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 
 const ICONS: Record<string, LucideIcon> = {
   orders: ShoppingBag,
@@ -137,6 +138,7 @@ export function NotificationsScreen() {
   const category = filter === ALL || filter === UNREAD ? null : filter;
   const query = useNotifications({ unreadOnly: filter === UNREAD, category });
   const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const first = query.data?.pages[0];
   const [search, setSearch] = useState("");
   const items = useMemo(() => (query.data?.pages.flatMap((p) => p.items) ?? []).filter((n) => matchesSearch(search, n.title, n.type)), [query.data, search]);
@@ -213,6 +215,7 @@ export function NotificationsScreen() {
     if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
   }, [query]);
   const refresh = useCallback(() => void query.refetch(), [query]);
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
 
   const hasAny = items.length > 0;
   const actions = (
@@ -247,8 +250,9 @@ export function NotificationsScreen() {
       <View className="gap-3 pb-2">
         <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
         <FilterChips chips={chips} value={filter} onChange={setFilter} />
+        <TopProgressBar visible={query.isPlaceholderData} />
       </View>
-      {query.data ? (
+      {query.data && !swapping ? (
         <Animated.FlatList
           style={filterDim}
           pointerEvents={query.isPlaceholderData ? "none" : "auto"}
@@ -258,20 +262,14 @@ export function NotificationsScreen() {
           contentContainerClassName="gap-2.5 pb-12"
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
-          refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
           ListEmptyComponent={
             <EmptyState
               title={filter === UNREAD ? t("ntfNoUnread") : t("ntfEmptyTitle")}
               body={t("ntfEmptyBody")}
             />
           }
-          ListFooterComponent={
-            query.isFetchingNextPage ? (
-              <View className="py-4">
-                <ActivityIndicator color={colors.brand} />
-              </View>
-            ) : undefined
-          }
+          ListFooterComponent={query.isFetchingNextPage ? <ListFooterSkeleton /> : undefined}
         />
       ) : query.isError ? (
         <ErrorState onRetry={refresh} />

@@ -9,6 +9,9 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
+import { useThemeColors } from "@/features/settings/theme";
 import { timeAgo } from "@/core/utils/time";
 import { ticketsApi, type TicketPage } from "@/data/api/crmApi";
 import { TICKET_PRIORITIES, TICKET_STATUSES, type Ticket } from "@/data/models/crm";
@@ -59,10 +62,12 @@ export function TicketsScreen() {
   const [searchText, setSearchText] = useState("");
   const search = useDebounced(searchText);
   const query = useWorkspaceInfinite<TicketPage>(["tickets", { status, priority, search }], (cursor) => ticketsApi.list({ status, priority, search }, cursor), {
-    staleTime: 30_000,
     enabled: !locked,
     keepPrevious: true,
   });
+  const colors = useThemeColors();
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const stats = query.data?.pages[0]?.stats ?? null;
   const canManage = query.data?.pages[0]?.canManage ?? false;
@@ -88,7 +93,7 @@ export function TicketsScreen() {
     >
       <PlanGate>
         <FlatList
-          data={query.data ? items : []}
+          data={query.data && !swapping ? items : []}
           keyExtractor={(x) => String(x.id)}
           renderItem={({ item }) => <TicketRow item={item} />}
           ItemSeparatorComponent={ListSeparator}
@@ -96,8 +101,7 @@ export function TicketsScreen() {
           onEndReachedThreshold={0.4}
           keyboardDismissMode="on-drag"
           contentContainerClassName="pb-12"
-          style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }}
-          refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
           ListHeaderComponent={
             <View className="gap-3 pb-3">
               <StatRow
@@ -122,10 +126,11 @@ export function TicketsScreen() {
                 value={priority}
                 onChange={setPriority}
               />
+              <TopProgressBar visible={query.isPlaceholderData} />
             </View>
           }
           ListEmptyComponent={
-            query.data ? (
+            query.data && !swapping ? (
               <EmptyState title={t(filtered ? "tktNoMatches" : "tktEmptyTitle")} body={filtered ? undefined : t("tktEmptyBody")} />
             ) : query.isError ? (
               <ErrorState onRetry={() => void query.refetch()} />

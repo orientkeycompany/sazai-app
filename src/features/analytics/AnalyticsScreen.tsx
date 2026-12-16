@@ -11,6 +11,8 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SkeletonBox } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { cn } from "@/core/utils/cn";
 import { money } from "@/core/utils/money";
 import { analyticsApi } from "@/data/api/analyticsApi";
@@ -210,7 +212,10 @@ export function AnalyticsScreen() {
   const colors = useThemeColors();
   const locked = usePlanLocked();
   const [range, setRange] = useState<AnalyticsRange>("7d");
-  const query = useWorkspaceQuery(["analytics", range], () => analyticsApi.metrics(range), { enabled: !locked, staleTime: 2 * 60_000, keepPrevious: true });
+  const query = useWorkspaceQuery(["analytics", range], () => analyticsApi.metrics(range), { enabled: !locked, keepPrevious: true });
+  const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const exportCsv = useWorkspaceMutation({
     mutationFn: () => analyticsApi.exportCsv(range),
     onSuccess: (uri) =>
@@ -240,18 +245,21 @@ export function AnalyticsScreen() {
         scrollEventThrottle={16}
         style={{ flex: 1 }}
         contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 16, paddingHorizontal: 20, paddingTop: 0, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
-        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
       >
         <PlanGate>
-          <FilterChips chips={ANALYTICS_RANGES.map((r) => ({ key: r, label: t(`anRange_${r}`) }))} value={range} onChange={setRange} />
-          {query.data ? (
+          <View className="pb-1">
+            <FilterChips chips={ANALYTICS_RANGES.map((r) => ({ key: r, label: t(`anRange_${r}`) }))} value={range} onChange={setRange} />
+            <TopProgressBar visible={query.isPlaceholderData} />
+          </View>
+          {query.data && !swapping ? (
             <>
               {query.data.dates.start ? (
                 <SectionLabel text={query.data.dates.start === query.data.dates.end ? query.data.dates.start : `${query.data.dates.start} – ${query.data.dates.end}`} />
               ) : null}
-              <View style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }} className="gap-4">
+              <Animated.View style={filterDim} className="gap-4">
                 <Report data={query.data} />
-              </View>
+              </Animated.View>
             </>
           ) : query.isError ? (
             <ErrorState onRetry={() => void query.refetch()} />

@@ -2,7 +2,7 @@ import { router, type Href } from "expo-router";
 import { Bot, Plus, Search, StickyNote, UserRound, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
+import { RefreshControl, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlanGate } from "@/components/app/PlanGate";
@@ -11,7 +11,8 @@ import { FilterButton } from "@/components/ui/FilterButton";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { OptionPickerModal, type PickerOption } from "@/components/ui/OptionPickerModal";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { InboxListSkeleton, ListFooterSkeleton } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { timeAgo } from "@/core/utils/time";
@@ -25,7 +26,7 @@ import { usePlanLocked } from "@/features/settings/hooks";
 import { EmptyState, ErrorState, useIsRtl } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
-import { useFilterDim } from "@/core/ui/filterLoading";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 
 const FOLDER_LABEL: Record<InboxFolder, string> = {
   all: "inbFolderAll",
@@ -143,10 +144,12 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   const query = useWorkspaceInfinite<ConversationPage>(
     ["inbox", { folder, channel, search }],
     (cursor) => inboxApi.conversations({ folder, channel, search }, cursor),
-    { staleTime: 60_000, keepPrevious: true },
+    { keepPrevious: true },
   );
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const counts = query.data?.pages[0]?.counts ?? null;
   const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const chips = useMemo<FilterChip<InboxFolder>[]>(
@@ -229,9 +232,10 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
 
           <View className="pb-1">
             <FilterChips chips={chips} value={folder} onChange={setFolder} />
+            <TopProgressBar visible={query.isPlaceholderData} />
           </View>
 
-          {query.data ? (
+          {query.data && !swapping ? (
             <Animated.FlatList
               data={items}
               keyExtractor={(c) => c.id}
@@ -245,9 +249,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
               pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"
               contentContainerStyle={{ flexGrow: 1, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
-              refreshControl={
-                <RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />
-              }
+              refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
               ListEmptyComponent={
                 filtered ? (
                   <EmptyState title={t("inbNoMatches")} />
@@ -255,19 +257,13 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
                   <EmptyState title={t("inboxEmptyTitle")} body={t("inboxEmptySubtitle")} />
                 )
               }
-              ListFooterComponent={
-                query.isFetchingNextPage ? (
-                  <View className="py-4">
-                    <ActivityIndicator color={colors.brand} />
-                  </View>
-                ) : undefined
-              }
+              ListFooterComponent={query.isFetchingNextPage ? <ListFooterSkeleton /> : undefined}
             />
           ) : query.isError ? (
             <ErrorState onRetry={refresh} />
           ) : (
             <View className="pt-2">
-              <SkeletonList rows={8} />
+              <InboxListSkeleton rows={8} />
             </View>
           )}
         </PlanGate>

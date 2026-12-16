@@ -107,6 +107,43 @@ export const SkeletonWorkspaceList = memo(function SkeletonWorkspaceList({
   );
 });
 
+/** Inbox cold load: circular avatar, two text lines and a timestamp, matching InboxRow. */
+export const InboxListSkeleton = memo(function InboxListSkeleton({ rows = 8 }: { rows?: number }) {
+  return (
+    <View>
+      {Array.from({ length: rows }).map((_, idx) => (
+        <View key={idx} className="flex-row items-center gap-3 px-1 py-3">
+          <SkeletonBox className="h-11 w-11 rounded-full" />
+          <View className="flex-1 gap-2">
+            <View className="flex-row items-center gap-2">
+              <SkeletonBox className="h-4 flex-1 rounded-md" />
+              <SkeletonBox className="h-3 w-10 rounded-md" />
+            </View>
+            <SkeletonBox className="h-3.5 w-4/5 rounded-md" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+});
+
+/** Load-more footer: two compact rows instead of a bare spinner. */
+export const ListFooterSkeleton = memo(function ListFooterSkeleton({ avatar = true }: { avatar?: boolean }) {
+  return (
+    <View className="gap-2.5 pt-3">
+      {[0, 1].map((idx) => (
+        <View key={idx} className="flex-row items-center gap-3 px-1">
+          {avatar ? <SkeletonBox className="h-9 w-9 rounded-full" /> : null}
+          <View className="flex-1 gap-1.5">
+            <SkeletonBox className="h-3.5 w-2/5 rounded-md" />
+            <SkeletonBox className="h-3 w-4/5 rounded-md" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+});
+
 /** Card rows with an optional leading avatar: the default list placeholder. */
 export const SkeletonList = memo(function SkeletonList({
   rows = 6,

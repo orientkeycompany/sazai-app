@@ -2,14 +2,15 @@ import { FilterButton } from "@/components/ui/FilterButton";
 import { Package, Plus, Search, Upload, X } from "lucide-react-native";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
-import { SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
@@ -26,7 +27,7 @@ import { usePlanLocked } from "@/features/settings/hooks";
 import { useThemeColors } from "@/features/settings/theme";
 import { EmptyState, ErrorState, Pill, SettingsPage, useIsRtl, type PillTone } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
-import { useFilterDim } from "@/core/ui/filterLoading";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 
 const STOCK_LABEL: Record<StockFilter, string> = {
   all: "inbFolderAll",
@@ -167,9 +168,10 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
   const query = useWorkspaceInfinite<CursorPage<Product>>(
     ["products", { search, category, stock }],
     (cursor) => productsApi.list({ search, category, stock }, cursor),
-    { staleTime: 60_000, enabled: !locked, keepPrevious: true },
+    { enabled: !locked, keepPrevious: true },
   );
   const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const manage = summary.data?.can_manage ?? false;
   const currency = summary.data?.currency ?? "";
@@ -209,6 +211,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
     void query.refetch();
     void summary.refetch();
   }, [query, summary]);
+  const { pulling, onRefresh } = usePullRefresh(useCallback(() => Promise.all([query.refetch(), summary.refetch()]), [query, summary]));
   const filtering = category !== "" || stock !== "all";
   const filtered = filtering || search.length > 0;
 
@@ -258,9 +261,10 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
             ) : null}
           </GlassSurface>
           <FilterButton onPress={() => setFiltersOpen(true)} label={t("prdFilters")} active={filtering} />
+          <TopProgressBar visible={query.isPlaceholderData} />
         </View>
 
-        {query.data ? (
+        {query.data && !swapping ? (
           <Animated.FlatList
             data={items}
             keyExtractor={(p) => String(p.id)}
@@ -272,7 +276,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
               pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"
             contentContainerClassName="pb-12"
-            refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
+            refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
             ListEmptyComponent={
               filtered ? (
                 <EmptyState title={t("prdNoMatches")} />
@@ -284,13 +288,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
                 />
               )
             }
-            ListFooterComponent={
-              query.isFetchingNextPage ? (
-                <View className="py-4">
-                  <ActivityIndicator color={colors.brand} />
-                </View>
-              ) : undefined
-            }
+            ListFooterComponent={query.isFetchingNextPage ? <ListFooterSkeleton /> : undefined}
           />
         ) : query.isError ? (
           <ErrorState onRetry={refresh} />

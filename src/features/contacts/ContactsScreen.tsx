@@ -13,6 +13,9 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
+import Animated from "react-native-reanimated";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import type { CursorPage } from "@/data/api/cursor";
@@ -176,9 +179,10 @@ export function ContactsScreen() {
 
   const summary = useWorkspaceQuery(["contacts-summary"], contactsApi.summary, { staleTime: 60_000 });
   const query = useWorkspaceInfinite<CursorPage<Contact>>(["contacts", { tab, search }], (cursor) => contactsApi.list(search, cursor, tab), {
-    staleTime: 60_000,
     keepPrevious: true,
   });
+  const filterDim = useFilterDim(query.isPlaceholderData);
+  const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const canManage = summary.data?.can_manage ?? false;
   const canDelete = summary.data?.can_delete ?? false;
@@ -213,6 +217,7 @@ export function ContactsScreen() {
     void query.refetch();
     void summary.refetch();
   }, [query, summary]);
+  const { pulling, onRefresh } = usePullRefresh(useCallback(() => Promise.all([query.refetch(), summary.refetch()]), [query, summary]));
 
   const chips = CONTACT_TABS.map((k) => ({ key: k, label: t(TAB_LABEL[k]), count: summary.data?.[k] }));
 
@@ -237,9 +242,10 @@ export function ContactsScreen() {
       <View className="gap-3 pb-3">
         <SearchField value={searchText} onChange={setSearchText} placeholder={t("ctcSearchHint")} />
         <FilterChips chips={chips} value={tab} onChange={setTab} />
+        <TopProgressBar visible={query.isPlaceholderData} />
       </View>
-      {query.data ? (
-        <FlatList
+      {query.data && !swapping ? (
+        <Animated.FlatList
           data={items}
           keyExtractor={(c) => c.id}
           renderItem={renderItem}
@@ -247,9 +253,10 @@ export function ContactsScreen() {
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
           keyboardDismissMode="on-drag"
-          style={{ opacity: query.isPlaceholderData ? 0.55 : 1 }}
+          style={filterDim}
+          pointerEvents={query.isPlaceholderData ? "none" : "auto"}
           contentContainerClassName="pb-12"
-          refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={refresh} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
           ListEmptyComponent={
             search || tab !== "all" ? (
               <EmptyState title={t("ctcNoMatches")} />
