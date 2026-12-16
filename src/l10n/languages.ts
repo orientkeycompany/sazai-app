@@ -11,8 +11,8 @@ export const APP_LANGUAGES: readonly AppLanguage[] = [
   {
     code: "ckb",
     acceptLanguage: "ckb",
-    native: "کوردی (سۆرانی)",
-    english: "Kurdish (Sorani)",
+    native: "کوردی",
+    english: "Kurdish",
     sample: "بەیانی باش، بەخێربێیت بۆ Saz AI.",
     rtl: true,
   },

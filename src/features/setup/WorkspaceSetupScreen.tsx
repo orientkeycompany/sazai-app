@@ -62,7 +62,7 @@ type PickerKind = "country" | "timezone" | "currency" | null;
 
 const FALLBACK_CURRENCIES = ["USD", "IQD", "EUR", "GBP"] as const;
 const FALLBACK_LANGUAGES = [
-  { code: "ckb", label: "کوردی (سۆرانی)" },
+  { code: "ckb", label: "کوردی" },
   { code: "en", label: "English" },
   { code: "ar", label: "العربية" },
 ] as const;

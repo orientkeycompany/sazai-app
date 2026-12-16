@@ -13,7 +13,7 @@ Use the `localize` skill for any translation work. This file owns the project-sp
 - Keys, key order and every `{{placeholder}}` stay identical to `en.json`. No extra plural keys (`_two`, `_few`, ...) that `en.json` lacks.
 - Keep brands and acronyms as-is: `Saz AI`, `WhatsApp`, `Instagram`, `Messenger`, `Telegram`, `AI`, `API`, `OTP`, `2FA`, `CSV`.
 - Short UI tone: buttons, tabs and badges must fit mobile widths.
-- `ar`: modern standard Arabic. `ckb`: Sorani in Kurdish script (`ی` `ک` `ە` `ڕ` `ڵ` `ۆ` `ێ`), never Arabic `ي` `ك` `ه`.
+- `ar`: modern standard Arabic. `ckb`: Kurdish in Kurdish script (`ی` `ک` `ە` `ڕ` `ڵ` `ۆ` `ێ`), never Arabic `ي` `ك` `ه`.
 - `pt` is Brazilian Portuguese; `zh` is Simplified Chinese.
 - No English left in a non-English file, except brands and technical strings.
 
