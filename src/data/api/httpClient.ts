@@ -308,6 +308,8 @@ export function formatApiError(
         return t("errTwoFactorCodeInvalid");
       case "passwordRejected":
         return t("errPasswordShort");
+      case "cancelled":
+        return t("errSignInCancelled");
       default:
         return t("errServer");
     }

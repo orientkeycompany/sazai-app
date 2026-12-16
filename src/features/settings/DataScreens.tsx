@@ -108,6 +108,7 @@ function ThreadSheet({ item, onClose }: { item: FeedbackItem | null; onClose: ()
   const send = useSettingsMutation({
     mutationFn: () => settingsApi.replyFeedback(item?.id ?? 0, reply.trim()),
     invalidate: ["feedback"],
+    success: t("fbReplySent"),
     onSuccess: () => {
       setReply("");
       void queryClient.invalidateQueries({ queryKey: ["settings"], predicate: (q) => q.queryKey[2] === "feedback" });

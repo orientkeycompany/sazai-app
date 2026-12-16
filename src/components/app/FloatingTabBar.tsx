@@ -169,7 +169,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
                     <Text
                       numberOfLines={1}
                       adjustsFontSizeToFit
-                      minimumFontScale={0.85}
+                      minimumFontScale={0.7}
                       className={cn(
                         "mt-0.5 px-0.5 text-[11px] leading-[16px]",
                         isFocused ? "font-sans-bold text-brand-dark" : "font-sans-medium text-muted",

@@ -2,7 +2,7 @@ import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 import { create } from "zustand";
 
-export type ToastTone = "success" | "error" | "info";
+export type ToastTone = "success" | "error" | "warning" | "info";
 
 export interface ToastItem {
   id: number;
@@ -43,6 +43,8 @@ export const useToastStore = create<ToastState>((set) => ({
     if (Platform.OS !== "web") {
       if (tone === "success") {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else if (tone === "warning") {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       } else if (tone === "error") {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }

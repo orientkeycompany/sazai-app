@@ -124,6 +124,7 @@ function BillingBody({ data }: { data: BillingData }) {
   });
   const cancel = useSettingsMutation({
     mutationFn: () => settingsApi.cancelSubscription(reason, comment.trim() || undefined),
+    success: t("billCancelledNotice"),
     onSuccess: (next) => {
       setBilling(next);
       setCancelOpen(false);
@@ -131,6 +132,7 @@ function BillingBody({ data }: { data: BillingData }) {
   });
   const resume = useSettingsMutation({
     mutationFn: () => settingsApi.resumeSubscription(),
+    success: t("billResumedNotice"),
     onSuccess: setBilling,
   });
   const invoice = useSettingsMutation({

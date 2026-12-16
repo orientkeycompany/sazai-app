@@ -22,7 +22,7 @@ export const FormErrorBanner = memo(function FormErrorBanner({
       <View className="pt-0.5">
         <AlertCircle size={18} strokeWidth={1.75} color={colors.danger} />
       </View>
-      <Text className="flex-1 font-sans text-[13.5px] leading-5 text-danger">
+      <Text className="flex-1 font-sans text-[13.5px] leading-[21px] text-danger">
         {message}
       </Text>
     </View>

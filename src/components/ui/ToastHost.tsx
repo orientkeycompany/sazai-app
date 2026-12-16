@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react-native";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react-native";
 import { useThemeColors } from "@/features/settings/theme";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -42,17 +42,26 @@ export function ToastHost() {
   if (!current) return null;
 
   const isError = current.tone === "error";
+  const isWarning = current.tone === "warning";
   const isSuccess = current.tone === "success";
 
   const icon = isError ? (
     <AlertCircle size={18} strokeWidth={2} color={colors.danger} />
+  ) : isWarning ? (
+    <AlertTriangle size={18} strokeWidth={2} color={colors.warning} />
   ) : isSuccess ? (
     <CheckCircle2 size={18} strokeWidth={2} color={colors.success} />
   ) : (
     <Info size={18} strokeWidth={2} color={colors.brand} />
   );
 
-  const tint = isError ? colors["danger-bg"] : isSuccess ? colors["success-bg"] : colors.surface;
+  const tint = isError
+    ? colors["danger-bg"]
+    : isWarning
+      ? colors["warning-bg"]
+      : isSuccess
+        ? colors["success-bg"]
+        : colors.surface;
 
   return (
     <View
@@ -68,6 +77,7 @@ export function ToastHost() {
     >
       <Animated.View
         style={[{ width: "100%", maxWidth: 480 }, animatedStyle]}
+        accessibilityRole={isError || isWarning ? "alert" : undefined}
         accessibilityLiveRegion="polite"
       >
         <GlassSurface
@@ -76,7 +86,7 @@ export function ToastHost() {
           className="flex-row items-center gap-3 px-4 py-3"
         >
           {icon}
-          <Text className="flex-1 font-sans-medium text-[13.5px] leading-5 text-ink">
+          <Text className="flex-1 font-sans-medium text-[13.5px] leading-[21px] text-ink">
             {current.message}
           </Text>
           <AnimatedPressable

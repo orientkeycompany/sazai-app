@@ -130,9 +130,9 @@ export const SocialButtons = memo(function SocialButtons({
       setBusyProvider(null);
     } else if (googleResponse.type === "error") {
       setBusyProvider(null);
-      onError(new AuthError("validation", googleResponse.error?.message));
+      onError(new AuthError("validation", t("errSocialSignInFailed")));
     }
-  }, [googleResponse, onError, submitProviderToken]);
+  }, [googleResponse, onError, submitProviderToken, t]);
 
   const handleGooglePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;

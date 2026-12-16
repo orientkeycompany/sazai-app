@@ -250,7 +250,13 @@ export function PostsScreen() {
   const sync = useWorkspaceMutation({
     mutationFn: postsApi.sync,
     invalidate: ["posts"],
-    onSuccess: (r) => showToast(t("pstSynced", { count: r.synced }), { tone: r.failed ? "info" : "success" }),
+    onSuccess: (r) =>
+      showToast(
+        r.failed > 0
+          ? t("pstSyncedWithFailures", { count: r.synced, failed: r.failed })
+          : t("pstSynced", { count: r.synced }),
+        { tone: r.failed > 0 ? "warning" : "success" },
+      ),
   });
 
   const renderItem = useCallback(({ item }: { item: SocialPost }) => <PostRow item={item} onOpen={setOpen} />, []);

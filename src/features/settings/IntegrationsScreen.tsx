@@ -61,6 +61,7 @@ export function IntegrationsScreen() {
   const revokeKey = useSettingsMutation({
     mutationFn: (id: number) => settingsApi.revokeApiKey(id),
     invalidate: ["integrations"],
+    success: t("intKeyRevoked"),
     onSuccess: () => setRevoking(null),
   });
   const saveHook = useSettingsMutation({
@@ -91,7 +92,7 @@ export function IntegrationsScreen() {
       showToast(
         result.status === "success"
           ? t("intTestOk", { status: result.http_status ?? 200 })
-          : t("intTestFail", { reason: result.error_message ?? result.status }),
+          : t("intTestFail", { reason: result.error_message?.trim() || t("genericError") }),
         { tone: result.status === "success" ? "success" : "error" },
       ),
   });

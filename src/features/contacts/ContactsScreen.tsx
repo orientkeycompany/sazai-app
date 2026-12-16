@@ -67,6 +67,7 @@ function ContactFormSheet({ contact, visible, onClose }: { contact: Contact | nu
   const optOut = useWorkspaceMutation({
     mutationFn: () => contactsApi.toggleOptOut(contact?.id ?? ""),
     invalidate: ["contacts", "contact"],
+    success: t("custOptOutSaved"),
     onSuccess: onClose,
   });
 

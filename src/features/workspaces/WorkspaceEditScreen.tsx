@@ -218,8 +218,10 @@ export function WorkspaceEditScreen() {
   const leaveMutation = useMutation({
     mutationFn: (id: number) => workspaceApi.leaveWorkspace(id),
     onSuccess: (updated) => {
+      const wsName = user?.workspace_name ?? "";
       queryClient.clear();
       setAuthenticated(updated);
+      showToast(t("ctLeft", { name: wsName }), { tone: "success" });
       router.replace("/(app)/(tabs)/home");
     },
     onError: (err) => {
@@ -230,8 +232,10 @@ export function WorkspaceEditScreen() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => workspaceApi.deleteWorkspace(id),
     onSuccess: (updated) => {
+      const wsName = user?.workspace_name ?? "";
       queryClient.clear();
       setAuthenticated(updated);
+      showToast(t("ctDeleted", { name: wsName }), { tone: "success" });
       router.replace("/(app)/(tabs)/home");
     },
     onError: (err) => {

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Globe, Search, X } from "lucide-react-native";
 import { useIsRtl } from "@/features/settings/ui";
 import { useThemeColors } from "@/features/settings/theme";
@@ -10,12 +11,14 @@ import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { cn } from "@/core/utils/cn";
+import { settingsApi } from "@/data/api/settingsApi";
 import { setAppLocale } from "@/l10n/i18n";
 import {
   APP_LANGUAGES,
   findLanguage,
   type AppLanguage,
 } from "@/l10n/languages";
+import { useSessionStore } from "@/state/sessionStore";
 
 interface LanguageTileProps {
   item: AppLanguage;
@@ -101,6 +104,7 @@ const LanguageTile = memo(function LanguageTile({
 export const LanguageButton = memo(function LanguageButton({ compact = false }: { compact?: boolean }) {
   const colors = useThemeColors();
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -114,11 +118,21 @@ export const LanguageButton = memo(function LanguageButton({ compact = false }: 
     );
   }, [query]);
 
-  const handleSelect = useCallback(async (code: string) => {
-    await setAppLocale(code);
-    setOpen(false);
-    setQuery("");
-  }, []);
+  const handleSelect = useCallback(
+    async (code: string) => {
+      await setAppLocale(code);
+      setOpen(false);
+      setQuery("");
+      void queryClient.invalidateQueries();
+      if (useSessionStore.getState().status === "authenticated") {
+        void settingsApi
+          .updateLanguage(findLanguage(code).acceptLanguage)
+          .then((next) => useSessionStore.getState().setAuthenticated(next))
+          .catch(() => undefined);
+      }
+    },
+    [queryClient],
+  );
 
   const renderItem = useCallback(
     ({ item, index }: { item: AppLanguage; index: number }) => (

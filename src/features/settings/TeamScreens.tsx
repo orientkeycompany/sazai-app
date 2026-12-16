@@ -462,6 +462,7 @@ function DeliveryHeader({ data }: { data: DeliveryData }) {
   const quick = useSettingsMutation({
     mutationFn: (name: string) => settingsApi.saveZone(null, { name, fee: 0 }),
     invalidate: ["delivery"],
+    success: t("saved"),
   });
   const dirty = currency !== data.currency || takesOrders !== data.ai_takes_orders;
 

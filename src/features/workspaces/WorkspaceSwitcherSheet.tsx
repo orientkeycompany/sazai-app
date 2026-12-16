@@ -45,7 +45,7 @@ export function WorkspaceSwitcherSheet({
       setAuthenticated(updated);
       onClose();
       if (updated.workspace_name) {
-        showToast(updated.workspace_name, { tone: "success" });
+        showToast(t("workspaceSwitched", { name: updated.workspace_name }), { tone: "success" });
       }
       router.replace("/(app)/(tabs)/home");
     },

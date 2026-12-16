@@ -49,15 +49,26 @@ describe("l10n translations", () => {
   });
 
   it.each(Object.entries(LOCALES))(
-    "locale %s has no stale keys and valid placeholders",
-    (_code, bundle) => {
-      // English is the source of truth; other locales may lag and fall back to en at runtime.
-      const english = new Set(englishKeys);
-      expect(Object.keys(bundle).filter((k) => !english.has(k))).toEqual([]);
+    "locale %s has full key parity, key order, and valid placeholders",
+    (code, bundle) => {
+      const enOrder = Object.keys(en);
+      expect(Object.keys(bundle)).toEqual(enOrder);
 
-      for (const key of Object.keys(bundle)) {
+      for (const key of enOrder) {
         expect(typeof bundle[key]).toBe("string");
         expect(bundle[key].trim().length).toBeGreaterThan(0);
+
+        const enPlaceholders = (en[key as keyof typeof en].match(/\{\{[^}]+\}\}/g) ?? []).sort();
+        const curPlaceholders = (bundle[key].match(/\{\{[^}]+\}\}/g) ?? []).sort();
+        expect(curPlaceholders).toEqual(enPlaceholders);
+      }
+
+      if (code === "ckb") {
+        for (const [key, value] of Object.entries(bundle)) {
+          expect(value).not.toMatch(/[\u064A\u0643\u0629]/);
+          expect(value).not.toMatch(/ئینبۆکس|ئیببۆکس|کارگەیە/);
+          expect(typeof key).toBe("string");
+        }
       }
 
       expect(bundle.resendCodeCooldown).toContain("{{seconds}}");

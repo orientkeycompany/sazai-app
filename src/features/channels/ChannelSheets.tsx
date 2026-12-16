@@ -33,7 +33,10 @@ import { ErrorState, SectionLabel, ToggleRow } from "@/features/settings/ui";
 import { showToast } from "@/state/toastStore";
 
 const INVALIDATE = ["channels", "channel-webchat", "channel-email"];
-const showResult = (r: TestResult) => showToast(r.message, { tone: r.success ? "success" : "error" });
+const showResult = (r: TestResult, t: (key: string) => string) => {
+  const text = r.message.trim() || t(r.success ? "chTestOk" : "chTestFailed");
+  showToast(text, { tone: r.success ? "success" : "error" });
+};
 
 interface SheetProps {
   visible: boolean;
@@ -59,7 +62,7 @@ export function ManageChannelSheet({ channel, onClose }: { channel: Channel | nu
 
   const test = useWorkspaceMutation({
     mutationFn: () => channelsApi.test(type as "whatsapp" | "instagram" | "messenger", channel?.id ?? ""),
-    onSuccess: showResult,
+    onSuccess: (r) => showResult(r, t),
   });
   const savePrompt = useWorkspaceMutation({
     mutationFn: () => channelsApi.promptOverride(channel?.id ?? "", prompt),
@@ -181,7 +184,11 @@ export function WhatsAppSheet({ visible, onClose, existing }: SheetProps & { exi
     },
     invalidate: INVALIDATE,
     onSuccess: (warning) => {
-      showToast(warning ?? t("chConnected", { name: "WhatsApp" }), { tone: warning ? "info" : "success" });
+      if (warning) {
+        showToast(warning, { tone: "warning" });
+      } else {
+        showToast(existing ? t("chSaved") : t("chConnected", { name: "WhatsApp" }), { tone: "success" });
+      }
       onClose();
     },
   });
@@ -410,7 +417,7 @@ export function EmailSheet({ visible, onClose }: SheetProps) {
 
   const set = (key: keyof EmailInput) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
   const save = useWorkspaceMutation({ mutationFn: () => channelsApi.saveEmail(form), invalidate: INVALIDATE, success: t("chEmailSaved") });
-  const test = useWorkspaceMutation({ mutationFn: channelsApi.testEmail, invalidate: INVALIDATE, onSuccess: showResult });
+  const test = useWorkspaceMutation({ mutationFn: channelsApi.testEmail, invalidate: INVALIDATE, onSuccess: (r) => showResult(r, t) });
   const remove = useWorkspaceMutation({ mutationFn: channelsApi.removeEmail, invalidate: INVALIDATE, success: t("chDisconnected"), onSuccess: onClose });
   const askRemove = async () => {
     const ok = await confirmNative({ title: t("chEmailRemoveTitle"), message: t("chEmailRemoveBody"), confirmLabel: t("chDisconnect"), destructive: true });
