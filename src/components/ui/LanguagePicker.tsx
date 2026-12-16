@@ -63,7 +63,7 @@ const LanguageTile = memo(function LanguageTile({
 
       <View className="flex-1 gap-0.5">
         <Text
-          numberOfLines={1}
+
           style={{ writingDirection: item.rtl ? "rtl" : "ltr", ...align }}
           className="font-sans-semibold text-[15px] text-ink"
         >
@@ -71,7 +71,7 @@ const LanguageTile = memo(function LanguageTile({
         </Text>
         {item.code !== "en" ? (
           <Text
-            numberOfLines={1}
+
             style={{ writingDirection: "ltr", ...align }}
             className="font-num text-[12px] text-muted"
           >
@@ -79,7 +79,7 @@ const LanguageTile = memo(function LanguageTile({
           </Text>
         ) : null}
         <Text
-          numberOfLines={1}
+
           style={{ writingDirection: item.rtl ? "rtl" : "ltr", ...align }}
           className="mt-0.5 font-sans text-[12.5px] text-muted"
         >
@@ -170,7 +170,7 @@ export const LanguageButton = memo(function LanguageButton({ compact = false }: 
           >
             <Globe size={16} strokeWidth={1.85} color={colors.brand} />
             <Text
-              numberOfLines={1}
+
               className="flex-shrink font-sans-semibold text-[13px] text-ink"
             >
               {current.native}

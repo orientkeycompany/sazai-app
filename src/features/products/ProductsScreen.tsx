@@ -9,7 +9,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
-import { ListFooterSkeleton, SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, ProductListSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
@@ -78,10 +78,10 @@ const ProductRow = memo(function ProductRow({
         )}
       </View>
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className={cn("font-sans-semibold text-[15px]", item.is_active ? "text-ink" : "text-muted")}>
+        <Text className={cn("font-sans-semibold text-[15px]", item.is_active ? "text-ink" : "text-muted")}>
           {item.name}
         </Text>
-        <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+        <Text className="font-sans text-[13px] text-muted">
           {[price, item.category, item.sku].filter(Boolean).join(" · ")}
         </Text>
       </View>
@@ -137,7 +137,7 @@ const Stats = memo(function Stats({ summary }: { summary: ProductSummary | undef
       {cells.map((cell) => (
         <GlassSurface key={cell.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
           <Text className="font-sans-bold text-[17px] text-ink">{cell.value}</Text>
-          <Text numberOfLines={2} className="font-sans text-[12px] leading-[16px] text-muted">
+          <Text className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>
         </GlassSurface>
@@ -293,7 +293,7 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
         ) : query.isError ? (
           <ErrorState onRetry={refresh} />
         ) : (
-          <SkeletonList rows={7} />
+          <ProductListSkeleton rows={7} />
         )}
       </PlanGate>
 

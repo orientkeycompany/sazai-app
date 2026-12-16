@@ -155,7 +155,7 @@ export function AuthLayout({
 
               {headerTitle && headerTitle !== title ? (
                 <Text
-                  numberOfLines={1}
+
                   className="flex-1 font-sans-semibold text-[15px] text-text2"
                 >
                   {headerTitle}

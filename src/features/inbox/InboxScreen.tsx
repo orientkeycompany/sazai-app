@@ -86,7 +86,7 @@ const InboxRow = memo(function InboxRow({
       <ContactAvatar name={name} channel={item.channel?.type ?? null} />
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
-          <Text numberOfLines={1} className={cn("flex-1 text-[15.5px] text-ink", unread ? "font-sans-bold" : "font-sans-semibold")}>
+          <Text className={cn("flex-1 text-[15.5px] text-ink", unread ? "font-sans-bold" : "font-sans-semibold")}>
             {name}
           </Text>
           <Text className={cn("font-sans text-[12px]", unread ? "text-brand-dark" : "text-faint")}>{when}</Text>
@@ -94,7 +94,7 @@ const InboxRow = memo(function InboxRow({
         <View className="flex-row items-center gap-2">
           {item.last_message?.is_internal_note ? <StickyNote size={13} strokeWidth={2} color={colors.warning} /> : null}
           <Text
-            numberOfLines={1}
+
             className={cn("flex-1 text-[13.5px]", unread ? "font-sans-medium text-text2" : "font-sans text-muted")}
           >
             {preview}

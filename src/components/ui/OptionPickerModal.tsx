@@ -57,11 +57,11 @@ const OptionRow = memo(function OptionRow({
       )}
     >
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+        <Text className="font-sans-semibold text-[15px] text-ink">
           {label}
         </Text>
         {subtitle ? (
-          <Text numberOfLines={1} className="font-sans text-[12.5px] text-muted">
+          <Text className="font-sans text-[12.5px] text-muted">
             {subtitle}
           </Text>
         ) : null}

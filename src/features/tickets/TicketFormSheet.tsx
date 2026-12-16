@@ -88,11 +88,11 @@ export function TicketFormSheet({
           <View className="flex-row items-center gap-3 rounded-field border border-brand bg-brand-soft px-3 py-2.5">
             <ContactAvatar name={contact.full_name || contact.phone || "?"} size={36} />
             <View className="flex-1">
-              <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+              <Text className="font-sans-semibold text-[15px] text-ink">
                 {contact.full_name || contact.phone || contact.email}
               </Text>
               {contact.phone ? (
-                <Text numberOfLines={1} style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
+                <Text style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
                   {contact.phone}
                 </Text>
               ) : null}
@@ -125,11 +125,11 @@ export function TicketFormSheet({
                 >
                   <ContactAvatar name={c.full_name || c.phone || "?"} size={34} />
                   <View className="flex-1">
-                    <Text numberOfLines={1} className="font-sans-semibold text-[14.5px] text-ink">
+                    <Text className="font-sans-semibold text-[14.5px] text-ink">
                       {c.full_name || c.phone || c.email}
                     </Text>
                     {c.phone ? (
-                      <Text numberOfLines={1} style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
+                      <Text style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
                         {c.phone}
                       </Text>
                     ) : null}

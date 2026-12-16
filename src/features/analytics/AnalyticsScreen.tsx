@@ -38,7 +38,7 @@ function duration(seconds: number | null, t: TFunction): string {
 function Kpi({ label, value, diff }: { label: string; value: string; diff?: number }) {
   return (
     <GlassSurface variant="card" className="min-w-[46%] flex-1 gap-1 px-3.5 py-3">
-      <Text numberOfLines={1} className="font-sans text-[12.5px] text-muted">
+      <Text className="font-sans text-[12.5px] text-muted">
         {label}
       </Text>
       <Text className="font-sans-bold text-[20px] text-ink">{value}</Text>
@@ -67,11 +67,11 @@ function Row({ title, sub, value }: { title: string; sub?: string; value: string
   return (
     <View className="flex-row items-center gap-3">
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className="font-sans-medium text-[14px] text-ink">
+        <Text className="font-sans-medium text-[14px] text-ink">
           {title}
         </Text>
         {sub ? (
-          <Text numberOfLines={1} className="font-sans text-[12.5px] text-muted">
+          <Text className="font-sans text-[12.5px] text-muted">
             {sub}
           </Text>
         ) : null}

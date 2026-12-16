@@ -9,7 +9,7 @@ import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { ListFooterSkeleton, SkeletonBox, SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, OrderListSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { money } from "@/core/utils/money";
@@ -48,12 +48,12 @@ const OrderRow = memo(function OrderRow({ item, onOpen }: { item: Order; onOpen:
     >
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-1.5">
-          <Text numberOfLines={1} className="flex-shrink font-sans-semibold text-[15.5px] text-ink">
+          <Text className="flex-shrink font-sans-semibold text-[15.5px] text-ink">
             {name}
           </Text>
           {item.source === "ai" ? <Bot size={14} strokeWidth={1.9} color={colors.brand} accessibilityLabel={t("ordByAi")} /> : null}
         </View>
-        <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+        <Text className="font-sans text-[13px] text-muted">
           {`#${item.order_number}${meta ? ` · ${meta}` : ""}`}
         </Text>
       </View>
@@ -92,7 +92,7 @@ const Kpis = memo(function Kpis({ summary }: { summary: OrderSummary | null }) {
           <Text numberOfLines={1} adjustsFontSizeToFit className="font-sans-bold text-[17px] text-ink">
             {cell.value}
           </Text>
-          <Text numberOfLines={2} className="font-sans text-[12px] leading-[16px] text-muted">
+          <Text className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>
         </GlassSurface>
@@ -208,7 +208,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
             <ErrorState onRetry={refresh} />
           ) : (
             <View className="pt-2">
-              <SkeletonList rows={7} avatar={false} />
+              <OrderListSkeleton rows={7} />
             </View>
           )}
         </PlanGate>

@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { EllipsisVertical, Pencil, Trash2, type LucideIcon } from "lucide-react-native";
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
@@ -80,17 +80,21 @@ interface SwipeRowProps {
   grouped?: boolean;
 }
 
-/** Row with trailing swipe actions (leading in RTL) and matching accessibility actions. */
+/** Row with swipe actions revealed from either side and matching accessibility actions. */
 export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) {
   const { i18n } = useTranslation();
   const colors = useThemeColors();
   const isRtl = findLanguage(i18n.language).rtl;
   const self = useRef<SwipeableMethods>(null);
+  const dir = isRtl ? "rtl" : "ltr";
 
-  const renderActions = useCallback(
-    (progress: SharedValue<number>, _t: unknown, methods: SwipeableMethods) => (
+  const makeRenderer = useCallback(
+    (side: "left" | "right") => (progress: SharedValue<number>, _t: unknown, methods: SwipeableMethods) => (
       <ActionsLayer progress={progress}>
-      <View className={grouped ? "flex-row items-stretch" : "flex-row items-stretch gap-2 ps-2"}>
+      <View
+        style={[{ direction: dir }, grouped ? null : side === "right" ? { paddingLeft: 8 } : { paddingRight: 8 }]}
+        className={grouped ? "flex-row items-stretch" : "flex-row items-stretch gap-2"}
+      >
         {actions.map((action) => {
           const bg =
             action.tone === "danger" ? colors.danger : action.tone === "brand" ? colors.brand : colors.text2;
@@ -112,7 +116,7 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
                   <Icon size={19} strokeWidth={1.9} color="#FFFFFF" />
                 </View>
               ) : null}
-              <Text numberOfLines={1} className="font-sans-semibold text-[12px] text-white">
+              <Text className="font-sans-semibold text-[12px] text-white">
                 {action.label}
               </Text>
             </Pressable>
@@ -121,8 +125,11 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
       </View>
       </ActionsLayer>
     ),
-    [actions, colors, grouped],
+    [actions, colors, grouped, dir],
   );
+
+  const renderRight = useMemo(() => makeRenderer("right"), [makeRenderer]);
+  const renderLeft = useMemo(() => makeRenderer("left"), [makeRenderer]);
 
   if (actions.length === 0) return <>{children}</>;
 
@@ -133,12 +140,13 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
     >
       <ReanimatedSwipeable
         ref={self}
+        containerStyle={{ direction: "ltr" }}
         friction={1.6}
         overshootFriction={8}
         rightThreshold={40}
         leftThreshold={40}
-        renderRightActions={isRtl ? undefined : renderActions}
-        renderLeftActions={isRtl ? renderActions : undefined}
+        renderRightActions={renderRight}
+        renderLeftActions={renderLeft}
         onSwipeableWillOpen={() => {
           if (openRow && openRow !== self.current) openRow.close();
           openRow = self.current;
@@ -148,7 +156,7 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
           if (openRow === self.current) openRow = null;
         }}
       >
-        {grouped ? <View style={{ backgroundColor: colors.surface }}>{children}</View> : children}
+        <View style={[{ direction: dir }, grouped ? { backgroundColor: colors.surface } : null]}>{children}</View>
       </ReanimatedSwipeable>
     </View>
   );

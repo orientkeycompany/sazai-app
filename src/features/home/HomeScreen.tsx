@@ -117,13 +117,14 @@ const StatCard = memo(function StatCard({
   const body = (
     <GlassSurface variant="card" className="min-h-[132px] flex-1 justify-between gap-2 p-4">
       <View className="flex-row items-center justify-between gap-2">
-        <Text numberOfLines={2} className="flex-1 font-sans-medium text-[13px] text-muted">
+        <Text className="flex-1 font-sans-medium text-[13px] text-muted">
           {label}
         </Text>
         <Icon {...ICON} color={colors.brand} />
       </View>
       <Text
         style={{ fontVariant: ["tabular-nums"] }}
+
         numberOfLines={1}
         adjustsFontSizeToFit
         className="font-num-semibold text-[26px] text-ink"
@@ -139,7 +140,7 @@ const StatCard = memo(function StatCard({
           )
         ) : null}
         <Text
-          numberOfLines={2}
+
           className={cn(
             "flex-1 font-sans text-[12.5px]",
             delta == null || delta === 0 ? "text-muted" : delta > 0 ? "text-success" : "text-danger",
@@ -235,11 +236,11 @@ function Row({
       className="min-h-[56px] flex-row items-center gap-3 p-4"
     >
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={2} className="font-sans-semibold text-[15px] text-ink">
+        <Text className="font-sans-semibold text-[15px] text-ink">
           {title}
         </Text>
         {subtitle ? (
-          <Text numberOfLines={2} className="font-sans text-[13px] text-muted">
+          <Text className="font-sans text-[13px] text-muted">
             {subtitle}
           </Text>
         ) : null}
@@ -300,7 +301,7 @@ function QuickActions() {
           className="min-h-[56px] flex-row items-center gap-2 rounded-card border border-border bg-surface px-3 py-2"
         >
           <Icon size={20} strokeWidth={1.75} color={colors.brand} />
-          <Text numberOfLines={2} className="min-w-0 flex-1 font-sans-semibold text-[13px] leading-[20px] text-ink">
+          <Text className="min-w-0 flex-1 font-sans-semibold text-[13px] leading-[20px] text-ink">
             {t(label)}
           </Text>
         </AnimatedPressable>

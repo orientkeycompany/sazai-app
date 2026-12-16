@@ -77,7 +77,7 @@ export function SettingsPage({
         </GlassSurface>
         <Text
           accessibilityRole="header"
-          numberOfLines={1}
+
           className="flex-1 font-sans-bold text-[20px] text-ink"
         >
           {title}

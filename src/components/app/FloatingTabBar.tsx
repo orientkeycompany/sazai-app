@@ -167,6 +167,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
                       ) : null}
                     </View>
                     <Text
+
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.7}

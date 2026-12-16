@@ -85,11 +85,11 @@ export function NewChatSheet({ visible, onClose }: { visible: boolean; onClose: 
               >
                 <ContactAvatar name={item.full_name || item.phone || "?"} size={38} />
                 <View className="flex-1">
-                  <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+                  <Text className="font-sans-semibold text-[15px] text-ink">
                     {item.full_name || item.phone || item.email}
                   </Text>
                   {item.phone || item.email ? (
-                    <Text numberOfLines={1} style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
+                    <Text style={{ writingDirection: "ltr" }} className="font-sans text-[12.5px] text-muted">
                       {item.phone ?? item.email}
                     </Text>
                   ) : null}

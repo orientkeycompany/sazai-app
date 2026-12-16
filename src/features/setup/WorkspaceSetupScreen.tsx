@@ -108,7 +108,7 @@ function SelectField({
       >
         {icon}
         <Text
-          numberOfLines={1}
+
           className={cn(
             "flex-1 font-sans text-[15px]",
             value ? "text-ink" : "text-placeholder",

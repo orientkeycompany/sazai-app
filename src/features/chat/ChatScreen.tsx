@@ -126,10 +126,10 @@ export function ChatScreen({ id }: { id: string }) {
         >
           {c ? <ContactAvatar name={name} channel={c.channel?.type ?? null} size={38} /> : <SkeletonBox className="h-[38px] w-[38px] rounded-full" />}
           <View className="flex-1">
-            <Text numberOfLines={1} className="font-sans-bold text-[16px] text-ink">
+            <Text className="font-sans-bold text-[16px] text-ink">
               {c ? name : " "}
             </Text>
-            <Text numberOfLines={1} className="font-sans text-[12px] text-muted">
+            <Text className="font-sans text-[12px] text-muted">
               {typing.contact
                 ? t("chatContactTyping")
                 : typing.teammate
@@ -155,7 +155,7 @@ export function ChatScreen({ id }: { id: string }) {
         {banner ? (
           <View className={cn("flex-row items-center justify-center gap-1.5 px-4 py-1.5", banner.tone.split(" ")[0])}>
             <banner.Icon size={14} strokeWidth={2} color={colors.text2} />
-            <Text numberOfLines={1} className={cn("font-sans-medium text-[12.5px]", banner.tone.split(" ")[1])}>
+            <Text className={cn("font-sans-medium text-[12.5px]", banner.tone.split(" ")[1])}>
               {banner.text}
             </Text>
           </View>

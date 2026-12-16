@@ -127,6 +127,142 @@ export const InboxListSkeleton = memo(function InboxListSkeleton({ rows = 8 }: {
   );
 });
 
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/** Orders: flat rows with name and order line on the left, total and status pill on the right. */
+export const OrderListSkeleton = memo(function OrderListSkeleton({ rows = 7 }: { rows?: number }) {
+  return (
+    <View>
+      {range(rows).map((i) => (
+        <View key={i}>
+          {i > 0 ? <View className="h-px bg-divider" /> : null}
+          <View className="flex-row items-center gap-3 px-1 py-3">
+            <View className="flex-1 gap-2">
+              <SkeletonBox className="h-4 w-32 rounded-md" />
+              <SkeletonBox className="h-3.5 w-48 rounded-md" />
+            </View>
+            <View className="items-end gap-2">
+              <SkeletonBox className="h-4 w-16 rounded-md" />
+              <SkeletonBox className="h-5 w-14 rounded-full" />
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+});
+
+/** Card row: leading shape, title and meta lines, optional trailing pill. */
+const MediaCardRows = memo(function MediaCardRows({
+  rows,
+  size,
+  round,
+  pill = true,
+  padding = "p-3",
+}: {
+  rows: number;
+  size: string;
+  round: string;
+  pill?: boolean;
+  padding?: string;
+}) {
+  return (
+    <View className="gap-2.5">
+      {range(rows).map((i) => (
+        <GlassSurface key={i} variant="card">
+          <View className={cn("flex-row items-center gap-3", padding)}>
+            <SkeletonBox className={cn(size, round)} />
+            <View className="flex-1 gap-2">
+              <SkeletonBox className="h-4 w-3/5 rounded-md" />
+              <SkeletonBox className="h-3.5 w-4/5 rounded-md" />
+            </View>
+            {pill ? <SkeletonBox className="h-5 w-14 rounded-full" /> : null}
+          </View>
+        </GlassSurface>
+      ))}
+    </View>
+  );
+});
+
+/** Products: 48px rounded thumbnail, name and price lines, stock pill. */
+export const ProductListSkeleton = memo(function ProductListSkeleton({ rows = 7 }: { rows?: number }) {
+  return <MediaCardRows rows={rows} size="h-12 w-12" round="rounded-xl" />;
+});
+
+/** Posts: 56px thumbnail, caption and meta lines, automation pill. */
+export const PostListSkeleton = memo(function PostListSkeleton({ rows = 6 }: { rows?: number }) {
+  return <MediaCardRows rows={rows} size="h-14 w-14" round="rounded-xl" />;
+});
+
+/** Contacts: 44px avatar circle, name and meta lines. */
+export const ContactListSkeleton = memo(function ContactListSkeleton({ rows = 8 }: { rows?: number }) {
+  return <MediaCardRows rows={rows} size="h-11 w-11" round="rounded-full" pill={false} />;
+});
+
+/** Notifications: 36px icon tile, category and time line, two-line title. */
+export const NotificationListSkeleton = memo(function NotificationListSkeleton({ rows = 7 }: { rows?: number }) {
+  return (
+    <View className="gap-2.5">
+      {range(rows).map((i) => (
+        <GlassSurface key={i} variant="card">
+          <View className="flex-row items-start gap-3 p-3.5">
+            <SkeletonBox className="h-9 w-9 rounded-[10px]" />
+            <View className="flex-1 gap-2">
+              <SkeletonBox className="h-3 w-28 rounded-md" />
+              <SkeletonBox className="h-4 w-full rounded-md" />
+              <SkeletonBox className="h-4 w-2/3 rounded-md" />
+            </View>
+          </View>
+        </GlassSurface>
+      ))}
+    </View>
+  );
+});
+
+/** Campaigns: name and meta with status pill, then a stats line. */
+export const CampaignListSkeleton = memo(function CampaignListSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <View className="gap-2.5">
+      {range(rows).map((i) => (
+        <GlassSurface key={i} variant="card">
+          <View className="gap-2.5 p-3.5">
+            <View className="flex-row items-center gap-3">
+              <View className="flex-1 gap-2">
+                <SkeletonBox className="h-4 w-1/2 rounded-md" />
+                <SkeletonBox className="h-3.5 w-4/5 rounded-md" />
+              </View>
+              <SkeletonBox className="h-5 w-16 rounded-full" />
+            </View>
+            <SkeletonBox className="h-3 w-3/5 rounded-md" />
+          </View>
+        </GlassSurface>
+      ))}
+    </View>
+  );
+});
+
+/** Tickets: subject with priority pill, then meta with status pill. */
+export const TicketListSkeleton = memo(function TicketListSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <View className="gap-2.5">
+      {range(rows).map((i) => (
+        <GlassSurface key={i} variant="card">
+          <View className="gap-2.5 p-3.5">
+            <View className="flex-row items-start gap-2">
+              <SkeletonBox className="h-4 flex-1 rounded-md" />
+              <SkeletonBox className="h-5 w-14 rounded-full" />
+            </View>
+            <View className="flex-row items-center gap-2">
+              <SkeletonBox className="h-3 flex-1 rounded-md" />
+              <SkeletonBox className="h-5 w-16 rounded-full" />
+            </View>
+          </View>
+        </GlassSurface>
+      ))}
+    </View>
+  );
+});
+
 /** Load-more footer: two compact rows instead of a bare spinner. */
 export const ListFooterSkeleton = memo(function ListFooterSkeleton({ avatar = true }: { avatar?: boolean }) {
   return (

@@ -255,7 +255,7 @@ export function ForgotPasswordScreen() {
       {step === 2 ? (
         <View className="gap-5">
           <Text
-            numberOfLines={1}
+
             style={{ writingDirection: "ltr" }}
             className="text-center font-sans-semibold text-[15px] text-ink"
           >

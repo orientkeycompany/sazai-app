@@ -55,7 +55,7 @@ function PickerFieldBase<T extends string | number>({
         )}
       >
         <Text
-          numberOfLines={1}
+
           className={cn(
             "flex-1 font-sans text-[15px]",
             current ? "text-ink" : "text-placeholder",

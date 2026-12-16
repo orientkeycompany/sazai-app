@@ -23,7 +23,7 @@ import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-n
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { ListFooterSkeleton, SkeletonList } from "@/components/ui/Skeleton";
+import { ListFooterSkeleton, NotificationListSkeleton } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
@@ -105,7 +105,7 @@ const NotificationRow = memo(function NotificationRow({
           <View className="flex-1 gap-1">
             <View className="flex-row items-center gap-2">
               {item.category.label ? (
-                <Text numberOfLines={1} className="shrink font-sans-medium text-[12px] text-muted">
+                <Text className="shrink font-sans-medium text-[12px] text-muted">
                   {item.category.label}
                 </Text>
               ) : null}
@@ -113,7 +113,7 @@ const NotificationRow = memo(function NotificationRow({
               {unread ? <View className="h-2 w-2 rounded-full bg-brand" /> : null}
             </View>
             <Text
-              numberOfLines={3}
+
               className={cn("text-[14.5px] leading-[21px] text-ink", unread ? "font-sans-semibold" : "font-sans")}
             >
               {item.title}
@@ -274,7 +274,7 @@ export function NotificationsScreen() {
       ) : query.isError ? (
         <ErrorState onRetry={refresh} />
       ) : (
-        <SkeletonList rows={7} />
+        <NotificationListSkeleton rows={7} />
       )}
       <ConfirmSheet
         visible={confirmClear}

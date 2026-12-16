@@ -60,6 +60,8 @@ export type FieldDef =
 
 export interface CrudRow {
   title: string;
+  /** Latin identifier (e.g. /shortcut) shown LTR on its own line. */
+  code?: string;
   subtitle?: string;
   pill?: { label: string; tone?: PillTone };
 }
@@ -249,11 +251,16 @@ const ItemRow = memo(function ItemRow({ row, onPress, actions }: ItemRowProps) {
   const body = (
     <View className="flex-row items-center gap-3 p-4">
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+        {row.code ? (
+          <Text style={{ writingDirection: "ltr" }} className="self-start font-num text-[12.5px] text-muted">
+            {row.code}
+          </Text>
+        ) : null}
+        <Text className="font-sans-semibold text-[15px] text-ink">
           {row.title}
         </Text>
         {row.subtitle ? (
-          <Text numberOfLines={2} className="font-sans text-[13px] leading-[19px] text-muted">
+          <Text className="font-sans text-[13px] leading-[19px] text-muted">
             {row.subtitle}
           </Text>
         ) : null}
@@ -406,7 +413,7 @@ export function CrudScreen<I extends { id: number }, D>(props: CrudScreenProps<I
   }
 
   const allItems = data ? props.items(data) : [];
-  const items = data && search ? allItems.filter((i) => { const r = props.describe(i, data); return matchesSearch(search, r.title, r.subtitle, r.pill?.label); }) : allItems;
+  const items = data && search ? allItems.filter((i) => { const r = props.describe(i, data); return matchesSearch(search, r.title, r.code, r.subtitle, r.pill?.label); }) : allItems;
   const actions = editing?.item ? (props.rowActions?.(editing.item) ?? []) : [];
 
   return (

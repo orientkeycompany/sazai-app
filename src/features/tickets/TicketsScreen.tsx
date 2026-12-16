@@ -8,7 +8,7 @@ import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { TicketListSkeleton } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { useThemeColors } from "@/features/settings/theme";
@@ -38,13 +38,13 @@ const TicketRow = memo(function TicketRow({ item }: { item: Ticket }) {
     <AnimatedPressable onPress={() => router.push(`/tickets/${item.id}` as Href)} accessibilityRole="button" accessibilityLabel={`${item.subject}, ${t(`tktStatus_${item.status}`)}`}>
       <GlassSurface variant="card" className="gap-2 p-3.5">
         <View className="flex-row items-start gap-2">
-          <Text numberOfLines={2} className="flex-1 font-sans-semibold text-[15px] leading-[21px] text-ink">
+          <Text className="flex-1 font-sans-semibold text-[15px] leading-[21px] text-ink">
             {item.subject}
           </Text>
           <Pill label={t(`tktPriority_${item.priority}`, { defaultValue: item.priority })} tone={priorityTone(item.priority)} />
         </View>
         <View className="flex-row items-center gap-2">
-          <Text numberOfLines={1} className="flex-1 font-sans text-[12.5px] text-muted">
+          <Text className="flex-1 font-sans text-[12.5px] text-muted">
             {meta}
           </Text>
           <Pill label={t(`tktStatus_${item.status}`, { defaultValue: item.status })} tone={ticketStatusTone(item.status)} />
@@ -135,7 +135,7 @@ export function TicketsScreen() {
             ) : query.isError ? (
               <ErrorState onRetry={() => void query.refetch()} />
             ) : (
-              <SkeletonList rows={5} />
+              <TicketListSkeleton rows={5} />
             )
           }
           ListFooterComponent={<ListFooter loading={query.isFetchingNextPage} />}

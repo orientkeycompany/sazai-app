@@ -50,10 +50,10 @@ const DocRow = memo(function DocRow({ item, manage, onDelete }: { item: Knowledg
         <FileText size={18} strokeWidth={1.8} color={colors.brand} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+        <Text className="font-sans-semibold text-[15px] text-ink">
           {item.title}
         </Text>
-        <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+        <Text className="font-sans text-[13px] text-muted">
           {meta}
         </Text>
       </View>

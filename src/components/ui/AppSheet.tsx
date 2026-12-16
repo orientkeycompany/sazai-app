@@ -165,11 +165,11 @@ export function AppSheet({
 
                 <View className="flex-row items-center justify-between gap-3 border-b border-divider px-5 py-3">
                   <View className="flex-1 gap-0.5">
-                    <Text accessibilityRole="header" numberOfLines={1} className="font-sans-semibold text-[17px] text-ink">
+                    <Text accessibilityRole="header" className="font-sans-semibold text-[17px] text-ink">
                       {title}
                     </Text>
                     {subtitle ? (
-                      <Text numberOfLines={1} className="font-sans text-[12.5px] text-muted">
+                      <Text className="font-sans text-[12.5px] text-muted">
                         {subtitle}
                       </Text>
                     ) : null}

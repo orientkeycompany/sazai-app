@@ -68,7 +68,7 @@ export function SazButton({
           />
         ) : null}
         <Text
-          numberOfLines={1}
+
           className={cn(
             "font-sans-semibold text-[15px]",
             variant === "primary" && "text-white",

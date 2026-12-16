@@ -318,7 +318,7 @@ export function WebChatSheet({ visible, onClose }: SheetProps) {
           {snippet ? (
             <GlassSurface variant="card" className="gap-2 p-3.5">
               <Text className="font-sans-medium text-[13.5px] text-text2">{t("chEmbedCode")}</Text>
-              <Text selectable numberOfLines={4} className="font-sans text-[12px] text-muted">
+              <Text selectable className="font-sans text-[12px] text-muted">
                 {snippet}
               </Text>
               <SazButton

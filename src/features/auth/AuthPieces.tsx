@@ -82,8 +82,8 @@ export const AuthEmailCard = memo(function AuthEmailCard({
     <View className="flex-row items-center gap-2.5 rounded-field border border-border bg-surface px-3.5 py-3">
       <Mail size={18} strokeWidth={1.75} color={colors.brand} />
       <Text
-        numberOfLines={1}
-        ellipsizeMode="middle"
+
+
         style={{ writingDirection: "ltr" }}
         className="flex-1 font-sans-medium text-[14.5px] text-ink"
       >

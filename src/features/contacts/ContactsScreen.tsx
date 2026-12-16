@@ -12,7 +12,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { ContactListSkeleton } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import Animated from "react-native-reanimated";
@@ -152,10 +152,10 @@ const ContactRow = memo(function ContactRow({
             <Text className="font-sans-bold text-[14px] text-brand">{initials(name)}</Text>
           </View>
           <View className="flex-1 gap-0.5">
-            <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+            <Text className="font-sans-semibold text-[15px] text-ink">
               {name}
             </Text>
-            <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+            <Text className="font-sans text-[13px] text-muted">
               {meta}
             </Text>
           </View>
@@ -273,7 +273,7 @@ export function ContactsScreen() {
       ) : query.isError ? (
         <ErrorState onRetry={refresh} />
       ) : (
-        <SkeletonList rows={8} avatar />
+        <ContactListSkeleton rows={8} />
       )}
       <ContactFormSheet visible={form !== null} contact={form?.contact ?? null} onClose={() => setForm(null)} />
       <ContactImportSheet visible={importing} onClose={() => setImporting(false)} />

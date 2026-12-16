@@ -126,7 +126,8 @@ export function SavedRepliesScreen() {
       items={(d) => d.responses}
       canManage={(d) => d.can_manage}
       describe={(item) => ({
-        title: `/${item.shortcut}  ${item.title}`,
+        code: `/${item.shortcut}`,
+        title: item.title,
         subtitle: item.content,
         pill: { label: item.category },
       })}
@@ -601,7 +602,7 @@ export function MacrosScreen() {
                 className="gap-1 p-4"
               >
                 <Text className="font-sans-semibold text-[15px] text-ink">{item.name}</Text>
-                <Text numberOfLines={2} className="font-sans text-[13px] leading-[19px] text-muted">
+                <Text className="font-sans text-[13px] leading-[19px] text-muted">
                   {item.actions.map((a) => a.description || a.type).join(" · ")}
                 </Text>
               </AnimatedPressable>

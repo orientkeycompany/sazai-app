@@ -82,7 +82,7 @@ export function ShortcutsDrawer({ visible, onClose }: { visible: boolean; onClos
               <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-soft">
                 <Icon size={18} strokeWidth={1.75} color={colors.brand} />
               </View>
-              <Text numberOfLines={1} className="flex-1 font-sans-medium text-[15px] text-ink">
+              <Text className="flex-1 font-sans-medium text-[15px] text-ink">
                 {t(label)}
               </Text>
               {paid && locked ? <Lock size={14} strokeWidth={2} color={colors.faint} /> : null}

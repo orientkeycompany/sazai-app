@@ -119,11 +119,11 @@ export const CurvedHeader = memo(function CurvedHeader({
             </AnimatedPressable>
 
             <View className="min-w-0 flex-1">
-              <Text numberOfLines={1} className="font-sans text-[12px] leading-[18px] text-white/80">
+              <Text className="font-sans text-[12px] leading-[18px] text-white/80">
                 {t(getGreetingKey())}
               </Text>
               {name ? (
-                <Text numberOfLines={1} className="font-sans-semibold text-[16px] leading-[24px] text-white">
+                <Text className="font-sans-semibold text-[16px] leading-[24px] text-white">
                   {name}
                 </Text>
               ) : null}
@@ -166,7 +166,7 @@ export const CurvedHeader = memo(function CurvedHeader({
               className="h-11 flex-row items-center gap-2 px-3"
             >
               <Store size={18} strokeWidth={1.75} color={colors.ink} />
-              <Text numberOfLines={1} className="min-w-0 flex-1 font-sans-semibold text-[14px] leading-[22px] text-ink">
+              <Text className="min-w-0 flex-1 font-sans-semibold text-[14px] leading-[22px] text-ink">
                 {workspaceName}
               </Text>
               <ChevronDown size={18} strokeWidth={1.75} color={colors.muted} />

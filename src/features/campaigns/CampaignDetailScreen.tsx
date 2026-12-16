@@ -79,10 +79,10 @@ export function CampaignDetailScreen({ id }: { id: number }) {
                   {c.recipients.map((r, i) => (
                     <View key={r.id} className={`flex-row items-center gap-3 py-3 ${i ? "border-t border-border" : ""}`}>
                       <View className="flex-1 gap-0.5">
-                        <Text numberOfLines={1} className="font-sans-medium text-[14.5px] text-ink">
+                        <Text className="font-sans-medium text-[14.5px] text-ink">
                           {r.name || r.phone}
                         </Text>
-                        <Text numberOfLines={1} className={r.error ? "font-sans text-[12.5px] text-danger" : "font-sans text-[12.5px] text-muted"}>
+                        <Text className={r.error ? "font-sans text-[12.5px] text-danger" : "font-sans text-[12.5px] text-muted"}>
                           {r.error ?? r.phone ?? ""}
                         </Text>
                       </View>

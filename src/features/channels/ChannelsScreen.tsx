@@ -46,7 +46,7 @@ function Metrics({ data }: { data: ChannelsOverview }) {
       {cells.map((c) => (
         <GlassSurface key={c.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
           <Text className="font-sans-bold text-[17px] text-ink">{c.value}</Text>
-          <Text numberOfLines={1} className="font-sans text-[12px] text-muted">
+          <Text className="font-sans text-[12px] text-muted">
             {c.label}
           </Text>
         </GlassSurface>
@@ -128,10 +128,10 @@ function Body({ data, onRefresh, refreshing }: { data: ChannelsOverview; onRefre
                 <GlassSurface variant="card" className="flex-row items-center gap-3 p-3">
                   <ChannelIcon type={c.channel_type} />
                   <View className="flex-1 gap-0.5">
-                    <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+                    <Text className="font-sans-semibold text-[15px] text-ink">
                       {c.name}
                     </Text>
-                    <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+                    <Text className="font-sans text-[13px] text-muted">
                       {[channelLabel(metaType(c.channel_type), t), c.username ?? c.account_id].filter(Boolean).join(" · ")}
                     </Text>
                   </View>
@@ -155,7 +155,7 @@ function Body({ data, onRefresh, refreshing }: { data: ChannelsOverview; onRefre
                     <ChannelIcon type={p} />
                     <View className="flex-1 gap-0.5">
                       <Text className="font-sans-semibold text-[15px] text-ink">{channelLabel(p, t)}</Text>
-                      <Text numberOfLines={2} className="font-sans text-[13px] text-muted">
+                      <Text className="font-sans text-[13px] text-muted">
                         {oauthBusy === p ? t("chOpeningBrowser") : t(`chHelp_${p}`)}
                       </Text>
                     </View>

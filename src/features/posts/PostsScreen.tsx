@@ -10,7 +10,7 @@ import { AppSheet } from "@/components/ui/AppSheet";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { PostListSkeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { timeAgo } from "@/core/utils/time";
@@ -179,7 +179,7 @@ function AccountRulesSheet({ visible, onClose }: { visible: boolean; onClose: ()
               <AnimatedPressable key={a.id} onPress={() => pick(a)} accessibilityRole="button" accessibilityLabel={a.name}>
                 <GlassSurface variant="card" className="flex-row items-center gap-3 p-3.5">
                   <View className="flex-1 gap-0.5">
-                    <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+                    <Text className="font-sans-semibold text-[15px] text-ink">
                       {a.name}
                     </Text>
                     <Text className="font-sans text-[13px] capitalize text-muted">{a.channel_type}</Text>
@@ -218,10 +218,10 @@ const PostRow = memo(function PostRow({ item, onOpen }: { item: SocialPost; onOp
           )}
         </View>
         <View className="flex-1 gap-1">
-          <Text numberOfLines={2} className="font-sans-medium text-[14.5px] leading-[20px] text-ink">
+          <Text className="font-sans-medium text-[14.5px] leading-[20px] text-ink">
             {item.caption || t("pstNoCaption")}
           </Text>
-          <Text numberOfLines={1} className="font-sans text-[12.5px] text-muted">
+          <Text className="font-sans text-[12.5px] text-muted">
             {meta}
           </Text>
         </View>
@@ -331,7 +331,7 @@ export function PostsScreen() {
           ) : query.isError ? (
             <ErrorState onRetry={() => void query.refetch()} />
           ) : (
-            <SkeletonList rows={6} avatar />
+            <PostListSkeleton rows={6} />
           )}
         </PlanGate>
       </View>

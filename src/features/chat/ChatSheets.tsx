@@ -52,7 +52,7 @@ function Tile({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onPre
       <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-soft">
         <Icon size={20} strokeWidth={1.8} color={colors.brand} />
       </View>
-      <Text numberOfLines={1} className="font-sans-semibold text-[13px] text-ink">
+      <Text className="font-sans-semibold text-[13px] text-ink">
         {label}
       </Text>
     </AnimatedPressable>
@@ -145,7 +145,7 @@ export function ProductSheet({
                   )}
                 </View>
                 <View className="flex-1">
-                  <Text numberOfLines={1} className="font-sans-semibold text-[14.5px] text-ink">
+                  <Text className="font-sans-semibold text-[14.5px] text-ink">
                     {item.name}
                   </Text>
                   <Text className="font-num text-[13px] text-muted">{`${item.price.toFixed(2)} ${currency}`.trim()}</Text>
@@ -240,11 +240,11 @@ export function SavedRepliesSheet({ visible, onPick, onClose }: { visible: boole
               accessibilityLabel={item.title || item.shortcut}
               className="gap-1 rounded-field border border-border bg-surface p-3.5"
             >
-              <Text className="font-sans-semibold text-[14.5px] text-ink">
-                {item.title || item.shortcut}
-                {item.shortcut ? <Text className="font-num text-[12.5px] text-muted">{`  /${item.shortcut}`}</Text> : null}
-              </Text>
-              <Text numberOfLines={2} className="font-sans text-[13px] leading-[19px] text-muted">
+              {item.shortcut ? (
+                <Text style={{ writingDirection: "ltr" }} className="self-start font-num text-[12.5px] text-muted">{`/${item.shortcut}`}</Text>
+              ) : null}
+              <Text className="font-sans-semibold text-[14.5px] text-ink">{item.title || item.shortcut}</Text>
+              <Text className="font-sans text-[13px] leading-[19px] text-muted">
                 {item.content}
               </Text>
             </AnimatedPressable>

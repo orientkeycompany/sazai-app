@@ -10,7 +10,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { CampaignListSkeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { RowMenuButton } from "@/components/ui/SwipeRow";
@@ -61,10 +61,10 @@ const CampaignRow = memo(function CampaignRow({ item }: { item: Campaign }) {
       <GlassSurface variant="card" className="gap-2.5 p-3.5">
         <View className="flex-row items-center gap-3">
           <View className="flex-1 gap-0.5">
-            <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+            <Text className="font-sans-semibold text-[15px] text-ink">
               {item.name}
             </Text>
-            <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+            <Text className="font-sans text-[13px] text-muted">
               {[item.template_name, when ? timeAgo(when, t, i18n.language) : null, t("cmpRecipients", { count: item.total_recipients })].filter(Boolean).join(" · ")}
             </Text>
           </View>
@@ -148,7 +148,7 @@ function CampaignList() {
         ) : query.isError ? (
           <ErrorState onRetry={refresh} />
         ) : (
-          <SkeletonList rows={5} />
+          <CampaignListSkeleton rows={5} />
         )
       }
       ListFooterComponent={<ListFooter loading={query.isFetchingNextPage} />}
@@ -205,12 +205,12 @@ const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Templa
     <GlassSurface variant="card" className="flex-row items-center">
       <View className="flex-1 gap-1 p-3.5">
         <View className="flex-row items-center gap-2">
-          <Text numberOfLines={1} className="flex-1 font-sans-semibold text-[15px] text-ink">
+          <Text className="flex-1 font-sans-semibold text-[15px] text-ink">
             {item.name}
           </Text>
           <Pill label={t(`tplStatus_${item.status.toLowerCase()}`, { defaultValue: item.status })} tone={templateTone(item.status)} />
         </View>
-        <Text numberOfLines={2} className="font-sans text-[13px] leading-[19px] text-muted">
+        <Text className="font-sans text-[13px] leading-[19px] text-muted">
           {item.body}
         </Text>
         <Text className="font-sans text-[12px] text-faint">{[item.category, item.language].filter(Boolean).join(" · ")}</Text>

@@ -21,7 +21,7 @@ function DialogButton({ label, tone, onPress }: { label: string; tone: "primary"
         tone === "danger" ? "bg-danger" : tone === "primary" ? "bg-brand" : "border border-border bg-surface",
       )}
     >
-      <Text numberOfLines={1} className={cn("font-sans-semibold text-[15px]", tone === "cancel" ? "text-ink" : "text-white")}>
+      <Text className={cn("font-sans-semibold text-[15px]", tone === "cancel" ? "text-ink" : "text-white")}>
         {label}
       </Text>
     </AnimatedPressable>

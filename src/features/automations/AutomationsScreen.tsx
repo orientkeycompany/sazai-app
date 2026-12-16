@@ -48,10 +48,10 @@ const FlowRow = memo(function FlowRow({
           <Zap size={18} strokeWidth={1.8} color={colors.brand} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+          <Text className="font-sans-semibold text-[15px] text-ink">
             {item.name}
           </Text>
-          <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+          <Text className="font-sans text-[13px] text-muted">
             {t(triggerLabel(item.trigger_type))}
           </Text>
         </View>
@@ -87,7 +87,7 @@ function Header({ data, onTemplate, busy }: { data: AutomationsOverview; onTempl
         {cells.map((c) => (
           <GlassSurface key={c.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
             <Text className="font-sans-bold text-[17px] text-ink">{c.value}</Text>
-            <Text numberOfLines={1} className="font-sans text-[12px] text-muted">
+            <Text className="font-sans text-[12px] text-muted">
               {c.label}
             </Text>
           </GlassSurface>

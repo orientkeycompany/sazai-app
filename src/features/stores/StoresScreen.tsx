@@ -55,10 +55,10 @@ const StoreRow = memo(function StoreRow({
         {store.platform === "bridge" ? <Monitor size={19} strokeWidth={1.75} color={colors.brand} /> : <StoreIcon size={19} strokeWidth={1.75} color={colors.brand} />}
       </View>
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} className="font-sans-semibold text-[15px] text-ink">
+        <Text className="font-sans-semibold text-[15px] text-ink">
           {title}
         </Text>
-        <Text numberOfLines={1} className="font-sans text-[13px] text-muted">
+        <Text className="font-sans text-[13px] text-muted">
           {[platformLabel(store.platform, t), store.domain, synced].filter(Boolean).join(" · ")}
         </Text>
       </View>
