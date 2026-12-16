@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Bot, Inbox, ShoppingBag, type LucideIcon } from "lucide-react-native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -19,6 +19,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { LanguageButton } from "@/components/ui/LanguagePicker";
 import { SazButton } from "@/components/ui/SazButton";
+import { getHorizontalRtlConfig } from "@/core/ui/rtlScroll";
+import { useIsRtl } from "@/features/settings/ui";
 import { useOnboardingStore } from "@/state/onboardingStore";
 
 interface Page {
@@ -97,6 +99,8 @@ function Dot({ index, scrollX, width }: { index: number; scrollX: SharedValue<nu
 
 export function OnboardingScreen() {
   const { t } = useTranslation();
+  const isRtl = useIsRtl();
+  const { mirror, scrollDirection, itemDirection } = getHorizontalRtlConfig(isRtl);
   const { width } = useWindowDimensions();
   const complete = useOnboardingStore((s) => s.complete);
   const listRef = useRef<FlatList<Page>>(null);
@@ -104,6 +108,11 @@ export function OnboardingScreen() {
   const [index, setIndex] = useState(0);
   // Horizontal pages only stretch sideways, so each page gets the measured list height to center its content.
   const [pageHeight, setPageHeight] = useState(0);
+
+  useEffect(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    setIndex(0);
+  }, [isRtl]);
 
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
@@ -143,7 +152,9 @@ export function OnboardingScreen() {
       <Animated.FlatList
         ref={listRef}
         data={PAGES}
-        style={{ flex: 1 }}
+        inverted={mirror}
+        style={{ flex: 1, direction: scrollDirection }}
+        contentContainerStyle={{ direction: scrollDirection }}
         onLayout={(e) => setPageHeight(Math.round(e.nativeEvent.layout.height))}
         horizontal
         pagingEnabled
@@ -155,7 +166,7 @@ export function OnboardingScreen() {
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item, index: i }) => (
-          <View style={{ width, height: pageHeight || undefined }} className="items-center justify-center gap-10 px-8">
+          <View style={{ width, height: pageHeight || undefined, direction: itemDirection }} className="items-center justify-center gap-10 px-8">
             <Illustration page={item} index={i} scrollX={scrollX} width={width} />
             {index === i ? (
               <Animated.View
