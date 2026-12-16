@@ -17,6 +17,7 @@ import {
   TwoFactorRequiredError,
 } from "@/data/models/auth";
 import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
+import { useThemeColors } from "@/features/settings/theme";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -43,9 +44,9 @@ const GoogleLogo = memo(function GoogleLogo() {
   );
 });
 
-const AppleLogo = memo(function AppleLogo() {
+const AppleLogo = memo(function AppleLogo({ color }: { color: string }) {
   return (
-    <Text style={{ fontSize: 20, lineHeight: 22, color: "#FFFFFF" }}>
+    <Text style={{ fontSize: 20, lineHeight: 22, color }}>
       {"\uF8FF"}
     </Text>
   );
@@ -61,6 +62,7 @@ export const SocialButtons = memo(function SocialButtons({
   onError,
 }: SocialButtonsProps) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   const [busyProvider, setBusyProvider] = useState<"google" | "apple" | null>(
     null,
   );
@@ -254,12 +256,15 @@ export const SocialButtons = memo(function SocialButtons({
           )}
         >
           <View className="w-6 items-center">
-            <AppleLogo />
+            <AppleLogo color={colors.page} />
           </View>
           {busyProvider === "apple" ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.page} />
           ) : (
-            <Text className="font-sans-semibold text-[14.5px] text-white">
+            <Text
+              style={{ color: colors.page }}
+              className="font-sans-semibold text-[14.5px]"
+            >
               {t("continueWithApple")}
             </Text>
           )}

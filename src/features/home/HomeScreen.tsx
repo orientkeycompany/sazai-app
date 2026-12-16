@@ -115,7 +115,7 @@ const StatCard = memo(function StatCard({
 }) {
   const colors = useThemeColors();
   const body = (
-    <GlassSurface variant="card" className="min-h-[116px] justify-between gap-2 p-4">
+    <GlassSurface variant="card" className="min-h-[132px] flex-1 justify-between gap-2 p-4">
       <View className="flex-row items-center justify-between gap-2">
         <Text numberOfLines={2} className="flex-1 font-sans-medium text-[13px] text-muted">
           {label}
@@ -153,7 +153,12 @@ const StatCard = memo(function StatCard({
   return (
     <View style={{ width: basis }}>
       {onPress ? (
-        <AnimatedPressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+        <AnimatedPressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          className="flex-1"
+        >
           {body}
         </AnimatedPressable>
       ) : (
