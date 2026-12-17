@@ -8,7 +8,6 @@
     "scheme": "sazai",
     "backgroundColor": "#0D0A1A",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "usesAppleSignIn": true,
@@ -87,8 +86,16 @@
               "name": "SazWidget",
               "displayName": "Saz AI",
               "description": "Waiting chats and pending orders",
-              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"] },
-              "android": { "targetCellWidth": 4, "targetCellHeight": 2 }
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2
+              }
             }
           ]
         }
@@ -104,8 +111,26 @@
         }
       },
       "eas": {
-        "projectId": "6808a7b0-d28a-4427-9576-7f5b5090e9a1"
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "net.sazai.app.widgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.net.sazai.app"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "7ab7f8e4-b7b0-462b-a86c-ba745ea8eefc"
       }
-    }
+    },
+    "owner": "orientkeycompanyy"
   }
 }

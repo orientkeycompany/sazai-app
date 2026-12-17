@@ -1,0 +1,51 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "prod",
+        "EXPO_PUBLIC_API_BASE_URL": "https://sazai.net",
+        "EXPO_PUBLIC_PROD_API_URL": "https://sazai.net",
+        "EXPO_PUBLIC_REVERB_HOST": "sazai.net",
+        "EXPO_PUBLIC_REVERB_PORT": "443",
+        "EXPO_PUBLIC_REVERB_SCHEME": "wss",
+        "EXPO_PUBLIC_REVERB_APP_KEY": "df0e05675c31ca67fd3170bc",
+        "EXPO_PUBLIC_GOOGLE_SIGN_IN": "true",
+        "EXPO_PUBLIC_APPLE_SIGN_IN": "false",
+        "EXPO_PUBLIC_GOOGLE_SERVER_CLIENT_ID": "1075664496085-l6avalkgqftc3gvakd54gdtuiltt9o0g.apps.googleusercontent.com"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "prod",
+        "EXPO_PUBLIC_API_BASE_URL": "https://sazai.net",
+        "EXPO_PUBLIC_PROD_API_URL": "https://sazai.net",
+        "EXPO_PUBLIC_REVERB_HOST": "sazai.net",
+        "EXPO_PUBLIC_REVERB_PORT": "443",
+        "EXPO_PUBLIC_REVERB_SCHEME": "wss",
+        "EXPO_PUBLIC_REVERB_APP_KEY": "df0e05675c31ca67fd3170bc",
+        "EXPO_PUBLIC_GOOGLE_SIGN_IN": "true",
+        "EXPO_PUBLIC_APPLE_SIGN_IN": "false",
+        "EXPO_PUBLIC_GOOGLE_SERVER_CLIENT_ID": "1075664496085-l6avalkgqftc3gvakd54gdtuiltt9o0g.apps.googleusercontent.com"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal"
+      }
+    }
+  }
+}
