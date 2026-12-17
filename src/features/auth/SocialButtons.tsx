@@ -1,7 +1,7 @@
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -17,6 +17,7 @@ import {
 } from "@/data/models/auth";
 import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
 import { useThemeColors } from "@/features/settings/theme";
+import { useOAuthStore } from "@/state/oauthStore";
 
 
 const GOOGLE_REDIRECT = "sazai://oauth/callback";
@@ -75,6 +76,18 @@ export const SocialButtons = memo(function SocialButtons({
   );
   const socialMutation = useSocialLoginMutation();
 
+  // The button keeps its spinner from the tap until the app has moved on, so there is no idle moment on this screen.
+  const oauthPending = useOAuthStore((st) => st.pending);
+  useEffect(() => {
+    if (!oauthPending) setBusyProvider((current) => (current === "google" ? null : current));
+  }, [oauthPending]);
+
+  const finish = useCallback(() => {
+    setBusyProvider(null);
+    useOAuthStore.getState().setPending(false);
+  }, []);
+
+
   const showGoogle = env.googleSignIn;
   const showApple = Platform.OS === "ios" && env.appleSignIn;
 
@@ -88,7 +101,9 @@ export const SocialButtons = memo(function SocialButtons({
       socialMutation.mutate(
         { provider, ...credential, nonce, appleName },
         {
+          // Stays busy: the root guard clears the pending flag once the app has moved on to the next screen.
           onError: (err) => {
+            finish();
             if (err instanceof TwoFactorRequiredError) {
               router.push("/(auth)/two-factor");
               return;
@@ -99,29 +114,28 @@ export const SocialButtons = memo(function SocialButtons({
             }
             onError(err);
           },
-          onSettled: () => {
-            setBusyProvider(null);
-          },
         },
       );
     },
-    [onError, socialMutation],
+    [finish, onError, socialMutation],
   );
 
   const handleGooglePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
     setBusyProvider("google");
+    useOAuthStore.getState().setPending(true);
     try {
       // Server-mediated flow: same on iOS and Android, no per-platform Google client IDs or SHA-1 needed.
       const url = `${env.apiBaseUrl}/auth/google/mobile?redirect_uri=${encodeURIComponent(GOOGLE_REDIRECT)}`;
       const result = await WebBrowser.openAuthSessionAsync(url, GOOGLE_REDIRECT);
+      if (result.type === "success") useOAuthStore.getState().setReturning();
       if (result.type !== "success") {
-        setBusyProvider(null);
+        finish();
         return;
       }
       const code = googleCodeFrom(result.url);
       if (!code) {
-        setBusyProvider(null);
+        finish();
         if (!result.url.includes("error=cancelled")) {
           onError(new AuthError("validation", t("errSocialSignInFailed")));
         }
@@ -129,11 +143,11 @@ export const SocialButtons = memo(function SocialButtons({
       }
       submitProviderToken("google", { code });
     } catch (err) {
-      setBusyProvider(null);
+      finish();
       if (__DEV__) console.warn("Google sign-in failed", err);
       onError(new AuthError("validation", t("errSocialSignInFailed")));
     }
-  }, [busyProvider, disabled, onError, submitProviderToken, t]);
+  }, [busyProvider, disabled, finish, onError, submitProviderToken, t]);
 
   const handleApplePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
@@ -145,7 +159,7 @@ export const SocialButtons = memo(function SocialButtons({
     try {
       const available = await AppleAuthentication.isAvailableAsync();
       if (!available) {
-        setBusyProvider(null);
+        finish();
         onError(new AuthError("validation", t("errAppleUnavailable")));
         return;
       }
@@ -158,7 +172,7 @@ export const SocialButtons = memo(function SocialButtons({
         nonce,
       });
       if (!credential.identityToken) {
-        setBusyProvider(null);
+        finish();
         onError(new AuthError("validation"));
         return;
       }
@@ -177,7 +191,7 @@ export const SocialButtons = memo(function SocialButtons({
         fullName || undefined,
       );
     } catch (err: unknown) {
-      setBusyProvider(null);
+      finish();
       const code =
         err && typeof err === "object" && "code" in err
           ? (err as { code?: string }).code
@@ -187,7 +201,7 @@ export const SocialButtons = memo(function SocialButtons({
       }
       onError(err);
     }
-  }, [busyProvider, disabled, onError, submitProviderToken, t]);
+  }, [busyProvider, disabled, finish, onError, submitProviderToken, t]);
 
   if (!showGoogle && !showApple) {
     return null;

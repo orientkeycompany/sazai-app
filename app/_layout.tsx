@@ -3,7 +3,7 @@ import "@/l10n/i18n";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Slot, ThemeProvider, router, useSegments } from "expo-router";
+import { DarkTheme, DefaultTheme, Slot, ThemeProvider, router, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
@@ -25,6 +25,7 @@ import { AppActionSheet } from "@/components/ui/AppActionSheet";
 import { DialogHost } from "@/components/ui/DialogHost";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { findLanguage } from "@/l10n/languages";
+import { rememberPath, useOAuthStore } from "@/state/oauthStore";
 import { useSessionStore } from "@/state/sessionStore";
 
 void SplashScreen.preventAutoHideAsync();
@@ -49,6 +50,8 @@ function RootNavigator() {
   const themeVars = useThemeVars();
   const colors = useThemeColors();
   const segments = useSegments();
+  const pathname = usePathname();
+  useEffect(() => rememberPath(pathname), [pathname]);
   // Home has the brand header, so its status bar text stays light; every other screen follows the scheme.
   const onHomeTab = segments.includes("(tabs)" as never) && segments[segments.length - 1] === "home";
   const status = useSessionStore((s) => s.status);
@@ -58,6 +61,16 @@ function RootNavigator() {
   const onboardingSeen = useOnboardingStore((s) => s.seen);
   const bootstrap = useSessionStore((s) => s.bootstrap);
   const [minSplashDone, setMinSplashDone] = useState(false);
+  // Safety net so a sign-in that never completes cannot keep the cover up forever.
+  const oauthPending = useOAuthStore((s) => s.pending);
+  const oauthReturning = useOAuthStore((s) => s.returning);
+  const [oauthHoldExpired, setOauthHoldExpired] = useState(false);
+  useEffect(() => {
+    setOauthHoldExpired(false);
+    if (!oauthPending) return;
+    const timer = setTimeout(() => setOauthHoldExpired(true), 20000);
+    return () => clearTimeout(timer);
+  }, [oauthPending]);
   // Navigation's own background shows during transitions; keep it on the page colour so dark mode never flashes white.
   const navTheme = useMemo(() => {
     const base = scheme === "dark" ? DarkTheme : DefaultTheme;
@@ -120,6 +133,10 @@ function RootNavigator() {
 
   const ready =
     fontsLoaded && status !== "booting" && minSplashDone && onboardingSeen !== null;
+  // On iOS the browser is a sheet over the app: once it hands control back, cover the screen that started the
+  // sign-in until the app has navigated on. Android needs no cover: the return link is answered with the current
+  // screen (see +native-intent), so login or register simply stays put with its button busy.
+  const holdForOAuth = oauthPending && !oauthHoldExpired && Platform.OS === "ios" && oauthReturning;
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.page);
@@ -135,9 +152,9 @@ function RootNavigator() {
     const inAppGroup = firstSegment === "(app)";
     const inOnboarding = firstSegment === "onboarding";
 
-    // The OAuth return link opens its own route that steps back to the screen that started it; redirecting here
-    // would replace that screen mid sign-in and drop its pending result.
-    if (firstSegment === "oauth") return;
+    // While signed out, the OAuth return route manages itself (it shows a plain page, then steps back); redirecting
+    // here would replace the screen that started sign-in and drop its pending result. Once signed in, fall through.
+    if (firstSegment === "oauth" && status === "unauthenticated") return;
 
     if (status === "unauthenticated") {
       if (pendingChallenge) {
@@ -161,18 +178,24 @@ function RootNavigator() {
       if (!user.email_verified) {
         if (!inAuthGroup || secondSegment !== "verify-email") {
           router.replace("/(auth)/verify-email");
+        } else {
+          useOAuthStore.getState().setPending(false);
         }
         return;
       }
       if (user.workspace_setup_required || user.workspace_id == null) {
         if (!inAuthGroup || secondSegment !== "setup-workspace") {
           router.replace("/(auth)/setup-workspace");
+        } else {
+          useOAuthStore.getState().setPending(false);
         }
         return;
       }
       if (!inAppGroup) {
         router.replace("/(app)/(tabs)/home");
+        return;
       }
+      useOAuthStore.getState().setPending(false);
     }
   }, [onboardingSeen, pendingChallenge, ready, segments, socialRegistration, status, user]);
 
@@ -186,6 +209,11 @@ function RootNavigator() {
         <View style={{ flex: 1, direction: isRtl ? "rtl" : "ltr", backgroundColor: colors.page }}>
           <StatusBar style={onHomeTab || scheme === "dark" ? "light" : "dark"} animated />
           <Slot />
+          {holdForOAuth ? (
+            <View style={[StyleSheet.absoluteFill, { zIndex: 200, backgroundColor: "#0D0A1A" }]}>
+              <SplashView />
+            </View>
+          ) : null}
           <AppActionSheet />
           <ToastHost />
           <DialogHost />
