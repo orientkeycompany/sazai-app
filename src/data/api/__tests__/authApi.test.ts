@@ -272,6 +272,27 @@ describe("authApi", () => {
     expect(user.id).toBe(2);
   });
 
+  it("googleExchange posts the one-time code and returns the user", async () => {
+    const fetchMock = jest.fn(async () =>
+      new Response(
+        JSON.stringify({
+          data: {
+            token: "tok_exchange",
+            user: { id: 3, name: "Zana", email: "zana@sazai.net", email_verified: true },
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const user = await authApi.googleExchange("c".repeat(64));
+    expect(user.id).toBe(3);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("auth/social/google/exchange");
+    expect(JSON.parse(String(init.body))).toEqual({ code: "c".repeat(64) });
+  });
+
   it("throws SocialRegistrationRequiredError with appleName override on new social account", async () => {
     global.fetch = jest.fn(async () =>
       new Response(

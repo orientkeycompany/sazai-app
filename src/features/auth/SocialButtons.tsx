@@ -1,8 +1,8 @@
 import * as AppleAuthentication from "expo-apple-authentication";
-import * as Google from "expo-auth-session/providers/google";
+import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -20,6 +20,9 @@ import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
 import { useThemeColors } from "@/features/settings/theme";
 
 WebBrowser.maybeCompleteAuthSession();
+
+// Must match an entry in the backend GOOGLE_MOBILE_REDIRECT_URIS allowlist.
+const GOOGLE_RETURN_URL = "sazai://oauth/callback";
 
 const GoogleLogo = memo(function GoogleLogo() {
   return (
@@ -71,25 +74,15 @@ export const SocialButtons = memo(function SocialButtons({
   const showGoogle = env.googleSignIn;
   const showApple = Platform.OS === "ios" && env.appleSignIn;
 
-  const hasGoogleConfig =
-    env.googleServerClientId.length > 0 || env.googleIosClientId.length > 0;
-
-  const [googleRequest, googleResponse, promptGoogleAsync] =
-    Google.useIdTokenAuthRequest({
-      clientId: env.googleServerClientId || "unconfigured-google-client-id",
-      iosClientId: env.googleIosClientId || undefined,
-      webClientId: env.googleServerClientId || undefined,
-    });
-
   const submitProviderToken = useCallback(
     (
       provider: "google" | "apple",
-      identityToken: string,
+      credential: { identityToken?: string; code?: string },
       nonce?: string,
       appleName?: string,
     ) => {
       socialMutation.mutate(
-        { provider, identityToken, nonce, appleName },
+        { provider, ...credential, nonce, appleName },
         {
           onError: (err) => {
             if (err instanceof TwoFactorRequiredError) {
@@ -111,43 +104,30 @@ export const SocialButtons = memo(function SocialButtons({
     [onError, socialMutation],
   );
 
-  useEffect(() => {
-    if (!googleResponse) return;
-    if (googleResponse.type === "success") {
-      const idToken =
-        googleResponse.params?.id_token ??
-        googleResponse.authentication?.idToken;
-      if (idToken) {
-        submitProviderToken("google", idToken);
-      } else {
-        setBusyProvider(null);
-        onError(new AuthError("cancelled"));
-      }
-    } else if (
-      googleResponse.type === "cancel" ||
-      googleResponse.type === "dismiss"
-    ) {
-      setBusyProvider(null);
-    } else if (googleResponse.type === "error") {
-      setBusyProvider(null);
-      onError(new AuthError("validation", t("errSocialSignInFailed")));
-    }
-  }, [googleResponse, onError, submitProviderToken, t]);
-
   const handleGooglePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
-    if (!hasGoogleConfig || !googleRequest) {
-      onError(new AuthError("validation", t("errGoogleNotConfigured")));
-      return;
-    }
     setBusyProvider("google");
     try {
-      await promptGoogleAsync();
+      const url = `${env.apiBaseUrl}/auth/google/mobile?redirect_uri=${encodeURIComponent(GOOGLE_RETURN_URL)}`;
+      const result = await WebBrowser.openAuthSessionAsync(url, GOOGLE_RETURN_URL);
+      if (result.type !== "success") {
+        setBusyProvider(null);
+        return;
+      }
+      const params = Linking.parse(result.url).queryParams ?? {};
+      if (typeof params.code === "string" && params.code.length > 0) {
+        submitProviderToken("google", { code: params.code });
+        return;
+      }
+      setBusyProvider(null);
+      if (params.error !== "cancelled") {
+        onError(new AuthError("validation", t("errSocialSignInFailed")));
+      }
     } catch (err) {
       setBusyProvider(null);
       onError(err);
     }
-  }, [busyProvider, disabled, googleRequest, hasGoogleConfig, onError, promptGoogleAsync, t]);
+  }, [busyProvider, disabled, onError, submitProviderToken, t]);
 
   const handleApplePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
@@ -186,7 +166,7 @@ export const SocialButtons = memo(function SocialButtons({
 
       submitProviderToken(
         "apple",
-        credential.identityToken,
+        { identityToken: credential.identityToken },
         nonce,
         fullName || undefined,
       );

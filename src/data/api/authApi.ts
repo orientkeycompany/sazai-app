@@ -63,6 +63,21 @@ async function handleSignInResult(
   return acceptAuthenticatedPayload(data);
 }
 
+async function finishSocialSignIn(
+  data: Record<string, unknown>,
+  appleName?: string,
+): Promise<AuthUser> {
+  if ("registration_ticket" in data) {
+    const parsed = SocialRegistrationSchema.safeParse(data);
+    if (!parsed.success) throw new ServerError();
+    throw new SocialRegistrationRequiredError({
+      ...parsed.data,
+      name: appleName && appleName.trim().length > 0 ? appleName : parsed.data.name,
+    });
+  }
+  return handleSignInResult(data);
+}
+
 export type AuthenticatorAction =
   | "start"
   | "confirm"
@@ -252,15 +267,18 @@ export const authApi = {
         ...(nonce ? { nonce } : {}),
       },
     });
-    if ("registration_ticket" in data) {
-      const parsed = SocialRegistrationSchema.safeParse(data);
-      if (!parsed.success) throw new ServerError();
-      throw new SocialRegistrationRequiredError({
-        ...parsed.data,
-        name: appleName && appleName.trim().length > 0 ? appleName : parsed.data.name,
-      });
-    }
-    return handleSignInResult(data);
+    return finishSocialSignIn(data, appleName);
+  },
+
+  /** Trades the one-time code from the browser Google flow for a session. */
+  async googleExchange(code: string): Promise<AuthUser> {
+    await clearChallengeLocally();
+    const data = await mobileRequest({
+      method: "POST",
+      path: "auth/social/google/exchange",
+      body: { code },
+    });
+    return finishSocialSignIn(data);
   },
 
   async changeAuthenticator(

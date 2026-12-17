@@ -121,12 +121,18 @@ export function useSocialLoginMutation() {
       identityToken,
       nonce,
       appleName,
+      code,
     }: {
       provider: "google" | "apple";
-      identityToken: string;
+      identityToken?: string;
       nonce?: string;
       appleName?: string;
-    }) => authApi.socialLogin(provider, identityToken, nonce, appleName),
+      /** One-time code from the browser Google flow (replaces identityToken). */
+      code?: string;
+    }) =>
+      code
+        ? authApi.googleExchange(code)
+        : authApi.socialLogin(provider, identityToken ?? "", nonce, appleName),
     onSuccess: (user) => {
       setAuthenticated(user);
     },
