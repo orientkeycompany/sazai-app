@@ -1,7 +1,6 @@
 import * as AppleAuthentication from "expo-apple-authentication";
-import * as Linking from "expo-linking";
+import { GoogleSignin, isCancelledResponse } from "@react-native-google-signin/google-signin";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
@@ -19,10 +18,6 @@ import {
 import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
 import { useThemeColors } from "@/features/settings/theme";
 
-WebBrowser.maybeCompleteAuthSession();
-
-// Must match an entry in the backend GOOGLE_MOBILE_REDIRECT_URIS allowlist.
-const GOOGLE_RETURN_URL = "sazai://oauth/callback";
 
 const GoogleLogo = memo(function GoogleLogo() {
   return (
@@ -106,26 +101,31 @@ export const SocialButtons = memo(function SocialButtons({
 
   const handleGooglePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
+    if (env.googleServerClientId.length === 0) {
+      onError(new AuthError("validation", t("errGoogleNotConfigured")));
+      return;
+    }
     setBusyProvider("google");
     try {
-      const url = `${env.apiBaseUrl}/auth/google/mobile?redirect_uri=${encodeURIComponent(GOOGLE_RETURN_URL)}`;
-      const result = await WebBrowser.openAuthSessionAsync(url, GOOGLE_RETURN_URL);
-      if (result.type !== "success") {
+      // Native picker lists the accounts already on the phone; sign out first so it always asks which one.
+      GoogleSignin.configure({ webClientId: env.googleServerClientId });
+      await GoogleSignin.signOut().catch(() => undefined);
+      const response = await GoogleSignin.signIn();
+      if (isCancelledResponse(response)) {
         setBusyProvider(null);
         return;
       }
-      const params = Linking.parse(result.url).queryParams ?? {};
-      if (typeof params.code === "string" && params.code.length > 0) {
-        submitProviderToken("google", { code: params.code });
+      const idToken = response.data.idToken;
+      if (!idToken) {
+        setBusyProvider(null);
+        onError(new AuthError("validation", t("errSocialSignInFailed")));
         return;
       }
-      setBusyProvider(null);
-      if (params.error !== "cancelled") {
-        onError(new AuthError("validation", t("errSocialSignInFailed")));
-      }
+      submitProviderToken("google", { identityToken: idToken });
     } catch (err) {
       setBusyProvider(null);
-      onError(err);
+      if (__DEV__) console.warn("Google sign-in failed", err);
+      onError(new AuthError("validation", t("errSocialSignInFailed")));
     }
   }, [busyProvider, disabled, onError, submitProviderToken, t]);
 

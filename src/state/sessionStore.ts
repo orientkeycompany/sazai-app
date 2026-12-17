@@ -7,7 +7,8 @@ import type {
   MobileChallenge,
   SocialRegistration,
 } from "@/data/models/auth";
-import { hydrateLocale } from "@/l10n/i18n";
+import i18n, { hydrateLocale } from "@/l10n/i18n";
+import { showToast } from "@/state/toastStore";
 
 export type SessionStatus = "booting" | "unauthenticated" | "authenticated";
 
@@ -104,6 +105,10 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 
   clearOnUnauthorized: () => {
+    // Say why the user landed back on login instead of failing silently.
+    if (useSessionStore.getState().status === "authenticated") {
+      showToast(i18n.t("errSessionExpired"), { tone: "error" });
+    }
     set({
       status: "unauthenticated",
       user: null,
