@@ -14,7 +14,14 @@
       "bundleIdentifier": "net.sazai.app",
       "infoPlist": {
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "com.googleusercontent.apps.233334849768-l8fvn22t4rb9klos16rdj1dcdtcccfls"
+            ]
+          }
+        ]
       }
     },
     "android": {

@@ -66,7 +66,11 @@ export const SocialButtons = memo(function SocialButtons({
   );
   const socialMutation = useSocialLoginMutation();
 
-  const showGoogle = env.googleSignIn;
+  // Hide Google where it cannot work yet (iOS needs its own client ID) so users never see a broken button.
+  const showGoogle =
+    env.googleSignIn &&
+    env.googleServerClientId.length > 0 &&
+    (Platform.OS !== "ios" || env.googleIosClientId.length > 0);
   const showApple = Platform.OS === "ios" && env.appleSignIn;
 
   const submitProviderToken = useCallback(
@@ -105,10 +109,18 @@ export const SocialButtons = memo(function SocialButtons({
       onError(new AuthError("validation", t("errGoogleNotConfigured")));
       return;
     }
+    // iOS needs its own client ID; without it the native module raises a fatal red screen.
+    if (Platform.OS === "ios" && env.googleIosClientId.length === 0) {
+      onError(new AuthError("validation", t("errGoogleNotConfigured")));
+      return;
+    }
     setBusyProvider("google");
     try {
       // Native picker lists the accounts already on the phone; sign out first so it always asks which one.
-      GoogleSignin.configure({ webClientId: env.googleServerClientId });
+      GoogleSignin.configure({
+        webClientId: env.googleServerClientId,
+        ...(Platform.OS === "ios" ? { iosClientId: env.googleIosClientId } : {}),
+      });
       await GoogleSignin.signOut().catch(() => undefined);
       const response = await GoogleSignin.signIn();
       if (isCancelledResponse(response)) {
