@@ -8,7 +8,7 @@ export const emailSchema = z
 
 export const newPasswordSchema = z
   .string()
-  .min(8, "errPasswordShort");
+  .min(6, "errPasswordShort");
 
 export const loginSchema = z.object({
   email: emailSchema,
