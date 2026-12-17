@@ -60,7 +60,7 @@ function PasswordSheet({ visible, hasPassword, onClose }: { visible: boolean; ha
   const submit = () => {
     const next: Record<string, string> = {};
     if (hasPassword && !current) next.current = t("enterCurrentPassword");
-    if (password.length < 8) next.password = t("errPasswordShort");
+    if (password.length < 6) next.password = t("errPasswordShort");
     if (confirmation !== password) next.confirmation = t("errPasswordMismatch");
     setErrors(next);
     if (Object.keys(next).length === 0) save.mutate();
