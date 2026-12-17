@@ -16,11 +16,21 @@ function updateWidget(data: WidgetData) {
   if (update === undefined) {
     try {
       update = (require("./widget") as { updateWidget: Update }).updateWidget;
-    } catch {
+    } catch (error) {
       update = null;
+      if (__DEV__) console.warn("Widget unavailable:", error);
     }
   }
-  update?.(data);
+  try {
+    update?.(data);
+  } catch (error) {
+    if (__DEV__) console.warn("Widget update failed:", error);
+  }
+}
+
+/** Saves the widget layout at app start so a widget added before sign-in shows its empty state, not an error. */
+export function registerWidget() {
+  updateWidget(EMPTY_WIDGET);
 }
 
 /** Keeps the home-screen widget in sync with the dashboard numbers. */
@@ -37,18 +47,39 @@ export function useWidgetSync() {
 
   useEffect(() => {
     if (!data) return;
-    const latest = data.latest_orders[0];
+    const currency = data.currency;
+    const recent = data.latest_orders.slice(0, 3).map((o) => ({
+      text: `#${o.number}${o.customer ? ` · ${o.customer}` : ""} · ${money(o.total, o.currency || currency, lang, 0)}`,
+      url: `sazai:///orders/${o.id}`,
+    }));
+    const slot = (i: number) => recent[i] ?? { text: "", url: "sazai:///orders" };
+    const limit = data.credit_limit;
     const next: WidgetData = {
       title: t("appName"),
-      chatsLabel: t("widgetChats"),
-      ordersLabel: t("widgetOrders"),
       chats: data.waiting_chats,
+      chatsLabel: t("widgetChats"),
       orders: data.pending_orders,
+      ordersLabel: t("widgetOrders"),
+      sales: money(data.today?.sales ?? 0, currency, lang, 0),
       salesLabel: t("widgetSales"),
-      sales: money(data.today?.sales ?? 0, data.currency, lang, 0),
-      orderLabel: t("widgetLatestOrder"),
-      order: latest ? `#${latest.number}${latest.customer ? ` · ${latest.customer}` : ""}` : "",
-      orderUrl: latest ? `sazai:///orders/${latest.id}` : "sazai:///orders",
+      newChats: data.today?.new_chats ?? 0,
+      newChatsLabel: t("widgetNewChats"),
+      aiResolved: data.today?.ai_resolved ?? 0,
+      aiResolvedLabel: t("widgetAiResolved"),
+      unread: data.unread_notifications,
+      unreadLabel: t("widgetUnread"),
+      lowStock: data.low_stock.length,
+      lowStockLabel: t("widgetLowStock"),
+      credits: limit ? `${data.credits_used} / ${limit}` : String(data.credits_used),
+      creditsLabel: t("widgetCredits"),
+      recentLabel: t("widgetRecentOrders"),
+      noOrdersLabel: t("widgetNoOrders"),
+      order1: slot(0).text,
+      order1Url: slot(0).url,
+      order2: slot(1).text,
+      order2Url: slot(1).url,
+      order3: slot(2).text,
+      order3Url: slot(2).url,
     };
     updateWidget(next);
   }, [data, t, lang]);

@@ -18,6 +18,7 @@ import { VariableContextProvider } from "nativewind";
 import { SplashView } from "@/components/ui/SplashView";
 import { useScheme, useThemeColors, useThemeVars } from "@/features/settings/theme";
 import { hydrateAppearance } from "@/features/settings/appearanceStore";
+import { registerWidget } from "@/features/widget/useWidgetSync";
 import { shouldRedirectToLogin } from "@/features/auth/signedOutRoute";
 import { useOnboardingStore } from "@/state/onboardingStore";
 import { AppActionSheet } from "@/components/ui/AppActionSheet";
@@ -87,6 +88,7 @@ function RootNavigator() {
 
   useEffect(() => {
     void bootstrap();
+    registerWidget();
     void useOnboardingStore.getState().hydrate();
     void hydrateAppearance();
     const timer = setTimeout(() => setMinSplashDone(true), 700);
@@ -132,6 +134,10 @@ function RootNavigator() {
     const inAuthGroup = firstSegment === "(auth)";
     const inAppGroup = firstSegment === "(app)";
     const inOnboarding = firstSegment === "onboarding";
+
+    // The OAuth return link opens its own route that steps back to the screen that started it; redirecting here
+    // would replace that screen mid sign-in and drop its pending result.
+    if (firstSegment === "oauth") return;
 
     if (status === "unauthenticated") {
       if (pendingChallenge) {

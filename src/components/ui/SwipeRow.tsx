@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { EllipsisVertical, Pencil, Trash2, type LucideIcon } from "lucide-react-native";
-import { useCallback, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
@@ -87,6 +87,14 @@ export function SwipeRow({ actions, children, grouped = false }: SwipeRowProps) 
   const isRtl = findLanguage(i18n.language).rtl;
   const self = useRef<SwipeableMethods>(null);
   const dir = isRtl ? "rtl" : "ltr";
+
+  // A row that unmounts while open (deleted, list refreshed) must not stay as the "open row".
+  useEffect(() => {
+    const methods = self.current;
+    return () => {
+      if (openRow !== null && (openRow === methods || openRow === self.current)) openRow = null;
+    };
+  }, []);
 
   const makeRenderer = useCallback(
     (side: "left" | "right") => (progress: SharedValue<number>, _t: unknown, methods: SwipeableMethods) => (

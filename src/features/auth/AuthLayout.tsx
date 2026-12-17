@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useCanGoBack } from "expo-router";
 import { useThemeColors } from "@/features/settings/theme";
 import {
   ArrowLeft,
@@ -104,7 +104,8 @@ export function AuthLayout({
   const colors = useThemeColors();
   const { t, i18n } = useTranslation();
   const isRtl = findLanguage(i18n.language).rtl;
-  const canGoBack = showBack && (onBack !== undefined || router.canGoBack());
+  const routerCanGoBack = useCanGoBack();
+  const canGoBack = showBack && (onBack !== undefined || routerCanGoBack);
 
   const handleBack = () => {
     if (onBack) {

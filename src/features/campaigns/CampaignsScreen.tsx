@@ -13,7 +13,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { CampaignListSkeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
-import { RowMenuButton } from "@/components/ui/SwipeRow";
+import { RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
 import type { CursorPage } from "@/data/api/cursor";
 import { campaignsApi, templatesApi } from "@/data/api/crmApi";
@@ -202,6 +202,7 @@ const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Templa
   const { t } = useTranslation();
   const actions = item.can_submit ? [{ key: "submit", label: t("tplSubmit"), Icon: Send, tone: "brand" as const, flipRtl: true, onPress: () => onSubmit(item) }] : [];
   return (
+    <SwipeRow actions={actions}>
     <GlassSurface variant="card" className="flex-row items-center">
       <View className="flex-1 gap-1 p-3.5">
         <View className="flex-row items-center gap-2">
@@ -218,6 +219,7 @@ const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Templa
       </View>
       <RowMenuButton title={item.name} actions={actions} />
     </GlassSurface>
+    </SwipeRow>
   );
 });
 
