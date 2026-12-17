@@ -75,7 +75,24 @@
           ]
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "net.sazai.app.widgets",
+          "groupIdentifier": "group.net.sazai.app",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "SazWidget",
+              "displayName": "Saz AI",
+              "description": "Waiting chats and pending orders",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"] },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2 }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

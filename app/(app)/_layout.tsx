@@ -3,9 +3,11 @@ import { Stack } from "expo-router";
 import { useInboxRealtime } from "@/data/realtime/inboxRealtime";
 import { useAppPresence, usePushTaps } from "@/features/notifications/hooks";
 import { useThemeColors } from "@/features/settings/theme";
+import { useWidgetSync } from "@/features/widget/useWidgetSync";
 
 export default function AppGroupLayout() {
   const colors = useThemeColors();
+  useWidgetSync();
   useAppPresence();
   usePushTaps();
   useInboxRealtime();
