@@ -18,6 +18,7 @@ import { VariableContextProvider } from "nativewind";
 import { SplashView } from "@/components/ui/SplashView";
 import { useScheme, useThemeColors, useThemeVars } from "@/features/settings/theme";
 import { hydrateAppearance } from "@/features/settings/appearanceStore";
+import { shouldRedirectToLogin } from "@/features/auth/signedOutRoute";
 import { useOnboardingStore } from "@/state/onboardingStore";
 import { AppActionSheet } from "@/components/ui/AppActionSheet";
 import { DialogHost } from "@/components/ui/DialogHost";
@@ -52,6 +53,7 @@ function RootNavigator() {
   const status = useSessionStore((s) => s.status);
   const user = useSessionStore((s) => s.user);
   const pendingChallenge = useSessionStore((s) => s.pendingChallenge);
+  const socialRegistration = useSessionStore((s) => s.socialRegistration);
   const onboardingSeen = useOnboardingStore((s) => s.seen);
   const bootstrap = useSessionStore((s) => s.bootstrap);
   const [minSplashDone, setMinSplashDone] = useState(false);
@@ -142,7 +144,7 @@ function RootNavigator() {
         if (!inOnboarding) router.replace("/onboarding");
         return;
       }
-      if (!inAuthGroup) {
+      if (shouldRedirectToLogin(inAuthGroup, secondSegment, socialRegistration !== null)) {
         router.replace("/(auth)/login");
       }
       return;
@@ -166,7 +168,7 @@ function RootNavigator() {
         router.replace("/(app)/(tabs)/home");
       }
     }
-  }, [onboardingSeen, pendingChallenge, ready, segments, status, user]);
+  }, [onboardingSeen, pendingChallenge, ready, segments, socialRegistration, status, user]);
 
   if (!ready) {
     return <SplashView />;
