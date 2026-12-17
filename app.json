@@ -107,6 +107,12 @@
             }
           ]
         }
+      ],
+      [
+        "./plugins/withWidgetPreview",
+        {
+          "image": "assets/images/widget-preview-android.png"
+        }
       ]
     ],
     "experiments": {
