@@ -74,15 +74,19 @@ export function useAppPresence() {
   }, [workspaceId]);
 }
 
-/** Push payloads carry `target` as an object or a JSON string. */
+/** Push payloads carry `target` as an object or JSON string, or flat `target_kind` / `target_id` keys (FCM). */
 export function pushTarget(data: unknown): NotificationTarget | null {
-  let raw = data && typeof data === "object" ? (data as Record<string, unknown>).target : undefined;
+  const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+  let raw: unknown = record.target;
   if (typeof raw === "string") {
     try {
       raw = JSON.parse(raw);
     } catch {
       return null;
     }
+  }
+  if (raw == null && typeof record.target_kind === "string") {
+    raw = { kind: record.target_kind, id: record.target_id };
   }
   const parsed = NotificationTargetSchema.safeParse(raw);
   return parsed.success ? parsed.data : null;

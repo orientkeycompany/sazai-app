@@ -55,10 +55,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/brand/saz-ai-native-splash.png",
+          "image": "./assets/brand/saz-ai-adaptive-foreground.png",
           "imageWidth": 260,
           "dark": {
-            "image": "./assets/brand/saz-ai-native-splash.png",
+            "image": "./assets/brand/saz-ai-adaptive-foreground.png",
             "backgroundColor": "#0D0A1A"
           },
           "resizeMode": "contain",

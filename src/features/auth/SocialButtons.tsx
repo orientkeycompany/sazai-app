@@ -1,6 +1,6 @@
 import * as AppleAuthentication from "expo-apple-authentication";
-import { GoogleSignin, isCancelledResponse } from "@react-native-google-signin/google-signin";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
@@ -18,6 +18,15 @@ import {
 import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
 import { useThemeColors } from "@/features/settings/theme";
 
+
+const GOOGLE_REDIRECT = "sazai://oauth/callback";
+
+/** One-time code the server appends to the app redirect, or null on cancel/failure. */
+export function googleCodeFrom(url: string): string | null {
+  const query = url.split("?")[1]?.split("#")[0] ?? "";
+  const code = new URLSearchParams(query).get("code");
+  return code && /^[A-Za-z0-9]{20,128}$/.test(code) ? code : null;
+}
 
 const GoogleLogo = memo(function GoogleLogo() {
   return (
@@ -66,11 +75,7 @@ export const SocialButtons = memo(function SocialButtons({
   );
   const socialMutation = useSocialLoginMutation();
 
-  // Hide Google where it cannot work yet (iOS needs its own client ID) so users never see a broken button.
-  const showGoogle =
-    env.googleSignIn &&
-    env.googleServerClientId.length > 0 &&
-    (Platform.OS !== "ios" || env.googleIosClientId.length > 0);
+  const showGoogle = env.googleSignIn;
   const showApple = Platform.OS === "ios" && env.appleSignIn;
 
   const submitProviderToken = useCallback(
@@ -105,35 +110,24 @@ export const SocialButtons = memo(function SocialButtons({
 
   const handleGooglePress = useCallback(async () => {
     if (disabled || busyProvider !== null) return;
-    if (env.googleServerClientId.length === 0) {
-      onError(new AuthError("validation", t("errGoogleNotConfigured")));
-      return;
-    }
-    // iOS needs its own client ID; without it the native module raises a fatal red screen.
-    if (Platform.OS === "ios" && env.googleIosClientId.length === 0) {
-      onError(new AuthError("validation", t("errGoogleNotConfigured")));
-      return;
-    }
     setBusyProvider("google");
     try {
-      // Native picker lists the accounts already on the phone; sign out first so it always asks which one.
-      GoogleSignin.configure({
-        webClientId: env.googleServerClientId,
-        ...(Platform.OS === "ios" ? { iosClientId: env.googleIosClientId } : {}),
-      });
-      await GoogleSignin.signOut().catch(() => undefined);
-      const response = await GoogleSignin.signIn();
-      if (isCancelledResponse(response)) {
+      // Server-mediated flow: same on iOS and Android, no per-platform Google client IDs or SHA-1 needed.
+      const url = `${env.apiBaseUrl}/auth/google/mobile?redirect_uri=${encodeURIComponent(GOOGLE_REDIRECT)}`;
+      const result = await WebBrowser.openAuthSessionAsync(url, GOOGLE_REDIRECT);
+      if (result.type !== "success") {
         setBusyProvider(null);
         return;
       }
-      const idToken = response.data.idToken;
-      if (!idToken) {
+      const code = googleCodeFrom(result.url);
+      if (!code) {
         setBusyProvider(null);
-        onError(new AuthError("validation", t("errSocialSignInFailed")));
+        if (!result.url.includes("error=cancelled")) {
+          onError(new AuthError("validation", t("errSocialSignInFailed")));
+        }
         return;
       }
-      submitProviderToken("google", { identityToken: idToken });
+      submitProviderToken("google", { code });
     } catch (err) {
       setBusyProvider(null);
       if (__DEV__) console.warn("Google sign-in failed", err);

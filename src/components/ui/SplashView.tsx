@@ -54,7 +54,6 @@ export const SplashView = memo(function SplashView() {
 
   const glowStyle = useAnimatedStyle(() => ({
     opacity: glow.value,
-    transform: [{ scale: 0.9 + glow.value * 0.2 }],
   }));
 
   const textStyle = useAnimatedStyle(() => ({
@@ -88,20 +87,23 @@ export const SplashView = memo(function SplashView() {
         />
       </Animated.View>
 
-      <Animated.View style={textStyle} className="mt-12 items-center gap-1.5">
-        <Text className="font-sans-bold text-[26px] tracking-tight text-white">
-          {t("appName")}
-        </Text>
-        <Text className="font-sans text-[13.5px] text-white/60">
-          {t("splashTagline")}
-        </Text>
-      </Animated.View>
+      {/* Hangs below the centred mark so the native splash hands over to this one without a jump. */}
+      <View style={{ position: "absolute", top: "50%", marginTop: 65 + 40 }} className="items-center">
+        <Animated.View style={textStyle} className="items-center gap-1.5">
+          <Text className="font-sans-bold text-[26px] tracking-tight text-white">
+            {t("appName")}
+          </Text>
+          <Text className="font-sans text-[13.5px] text-white/60">
+            {t("splashTagline")}
+          </Text>
+        </Animated.View>
 
-      <View className="mt-10 h-1 w-28 overflow-hidden rounded-full bg-white/15">
-        <Animated.View
-          style={[{ backgroundColor: "#8B5CF6" }, barStyle]}
-          className="h-full w-14 rounded-full"
-        />
+        <View className="mt-10 h-1 w-28 overflow-hidden rounded-full bg-white/15">
+          <Animated.View
+            style={[{ backgroundColor: "#8B5CF6" }, barStyle]}
+            className="h-full w-14 rounded-full"
+          />
+        </View>
       </View>
     </View>
   );

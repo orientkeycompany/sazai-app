@@ -87,7 +87,7 @@ function RootNavigator() {
     void bootstrap();
     void useOnboardingStore.getState().hydrate();
     void hydrateAppearance();
-    const timer = setTimeout(() => setMinSplashDone(true), 950);
+    const timer = setTimeout(() => setMinSplashDone(true), 700);
     return () => clearTimeout(timer);
   }, [bootstrap]);
 
