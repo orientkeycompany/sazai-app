@@ -10,6 +10,7 @@ import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { metaLine } from "@/core/utils/bidi";
 import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation";
 import { confirmNative } from "@/core/ui/confirm";
 import { money } from "@/core/utils/money";
@@ -58,9 +59,7 @@ function OrderBody({ order, onChangeStatus }: { order: Order; onChangeStatus: ()
         <View className="flex-row items-center gap-2">
           <Pill label={status ? t(status.key) : order.status} tone={status?.tone} />
           <Text className="flex-1 text-end font-sans text-[13px] text-muted">
-            {[order.channel_type ? channelLabel(order.channel_type, t) : null, order.source === "ai" ? t("ordByAi") : null]
-              .filter(Boolean)
-              .join(" · ")}
+            {metaLine([order.channel_type ? channelLabel(order.channel_type, t) : null, order.source === "ai" ? t("ordByAi") : null])}
           </Text>
         </View>
         <Text className="font-sans-bold text-[26px] text-ink">{fmt(order.total)}</Text>

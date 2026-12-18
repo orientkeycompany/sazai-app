@@ -2,6 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { FileText, Plus } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -11,13 +12,14 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { ListFooterSkeleton, SkeletonList } from "@/components/ui/Skeleton";
+import { metaLine } from "@/core/utils/bidi";
 import { usePullRefresh } from "@/core/ui/filterLoading";
 import { editDeleteActions, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { confirmNative } from "@/core/ui/confirm";
 import { timeAgo } from "@/core/utils/time";
 import { knowledgeApi, type KnowledgeInput, type KnowledgePage } from "@/data/api/aiApi";
 import type { UploadFile } from "@/data/api/inboxApi";
-import { KNOWLEDGE_FILE_TYPES, type KnowledgeDoc } from "@/data/models/ai";
+import { KNOWLEDGE_FILE_TYPES, knowledgePollInterval, type KnowledgeDoc } from "@/data/models/ai";
 import { useWorkspaceInfinite, useWorkspaceMutation } from "@/data/query/workspaceQuery";
 import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
@@ -35,13 +37,20 @@ type Kind = KnowledgeInput["kind"];
 const KINDS: Kind[] = ["text", "faq", "url", "file"];
 const KIND_LABEL: Record<Kind, string> = { text: "knKindText", faq: "knKindFaq", url: "knKindUrl", file: "knKindFile" };
 
+/** What the list says a source is: the link for a web page, the format for a file, else the kind's name. */
+function sourceLabel(doc: Pick<KnowledgeDoc, "source_type" | "source_url">, t: TFunction): string {
+  if (doc.source_url) return doc.source_url;
+  if (doc.source_type === "raw_text") return t(KIND_LABEL.text);
+  if (doc.source_type === "faq") return t(KIND_LABEL.faq);
+  if (doc.source_type === "url") return t(KIND_LABEL.url);
+  return doc.source_type.toUpperCase();
+}
+
 const DocRow = memo(function DocRow({ item, manage, onDelete }: { item: KnowledgeDoc; manage: boolean; onDelete: (d: KnowledgeDoc) => void }) {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
   const status = STATUS[item.status] ?? STATUS.pending;
-  const meta = [item.source_url ?? item.source_type, item.chunks_count ? t("knChunks", { count: item.chunks_count }) : null, timeAgo(item.created_at, t, i18n.language)]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = metaLine([sourceLabel(item, t), item.chunks_count ? t("knChunks", { count: item.chunks_count }) : null, timeAgo(item.created_at, t, i18n.language)]);
   const actions = manage ? editDeleteActions(t, undefined, () => onDelete(item)) : [];
   return (
     <SwipeRow actions={actions}>
@@ -120,7 +129,7 @@ function AddSourceSheet({ visible, onClose }: { visible: boolean; onClose: () =>
       footer={<SazButton label={t("knAdd")} loading={create.isPending} disabled={!valid} onPress={submit} />}
     >
       <ScrollView contentContainerClassName="gap-4 pb-4" keyboardShouldPersistTaps="handled">
-        <FilterChips chips={KINDS.map((k) => ({ key: k, label: t(KIND_LABEL[k]) }))} value={kind} onChange={setKind} />
+        <FilterChips chips={KINDS.map((k) => ({ key: k, label: t(KIND_LABEL[k]) }))} value={kind} onChange={setKind} maxVisible={3} />
         <LabeledField label={kind === "faq" ? t("knQuestion") : t("knTitle")} value={title} onChangeText={setTitle} maxLength={255} />
         {kind === "file" ? (
           <View className="gap-2">
@@ -147,7 +156,10 @@ export function KnowledgeScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [adding, setAdding] = useState(false);
-  const query = useWorkspaceInfinite<KnowledgePage>(["knowledge"], (cursor) => knowledgeApi.list(cursor), { staleTime: 60_000 });
+  const query = useWorkspaceInfinite<KnowledgePage>(["knowledge"], (cursor) => knowledgeApi.list(cursor), {
+    staleTime: 60_000,
+    refetchInterval: (data) => knowledgePollInterval(data?.pages),
+  });
   const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const first = query.data?.pages[0];
   const [search, setSearch] = useState("");

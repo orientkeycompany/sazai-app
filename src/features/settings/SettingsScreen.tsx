@@ -51,6 +51,7 @@ import { useSessionStore } from "@/state/sessionStore";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 import { rtlFlipStyle } from "@/core/ui/rtlScroll";
+import { roleLabel } from "@/features/settings/roles";
 
 const go = (href: string) => () => router.push(href as Href);
 
@@ -88,12 +89,12 @@ export function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? "0.1.0";
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
       <Animated.ScrollView
         onScroll={onDockScroll}
         scrollEventThrottle={16}
         style={{ flex: 1 }}
-        contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
+        contentContainerStyle={{ width: "100%", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
       >
         <Text accessibilityRole="header" className="font-sans-bold text-[24px] text-ink">
           {t("tabSettings")}
@@ -105,7 +106,7 @@ export function SettingsScreen() {
               title={user.name}
               subtitle={user.email}
               icon={icon(CircleUser)}
-              trailing={user.workspace_role ? <Pill label={user.workspace_role} /> : undefined}
+              trailing={user.workspace_role ? <Pill label={roleLabel(user.workspace_role, t)} /> : undefined}
               onPress={go("/(app)/settings/profile")}
             />
             <ListRow

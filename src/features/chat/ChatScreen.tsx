@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { latinDigits, latinLocale } from "@/core/utils/money";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { SkeletonBox } from "@/components/ui/Skeleton";
@@ -26,7 +27,7 @@ function useClock() {
   return useMemo(() => {
     let fmt: Intl.DateTimeFormat | null = null;
     try {
-      fmt = new Intl.DateTimeFormat(i18n.language, { hour: "numeric", minute: "2-digit", day: "numeric", month: "short" });
+      fmt = new Intl.DateTimeFormat(latinLocale(i18n.language), { hour: "numeric", minute: "2-digit", day: "numeric", month: "short" });
     } catch {
       fmt = null;
     }
@@ -34,7 +35,7 @@ function useClock() {
       if (!iso) return "";
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "";
-      return fmt ? fmt.format(d) : d.toISOString().slice(11, 16);
+      return fmt ? latinDigits(fmt.format(d)) : d.toISOString().slice(11, 16);
     };
   }, [i18n.language]);
 }
@@ -107,7 +108,7 @@ export function ChatScreen({ id }: { id: string }) {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
       <View className="flex-row items-center gap-2 border-b border-divider px-3 pt-1 pb-2.5">
         <AnimatedPressable
           onPress={back}

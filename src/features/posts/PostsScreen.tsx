@@ -12,6 +12,7 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { PostListSkeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { metaLine } from "@/core/utils/bidi";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { timeAgo } from "@/core/utils/time";
 import { postsApi, type PostPage } from "@/data/api/crmApi";
@@ -204,9 +205,7 @@ function AccountRulesSheet({ visible, onClose }: { visible: boolean; onClose: ()
 const PostRow = memo(function PostRow({ item, onOpen }: { item: SocialPost; onOpen: (p: SocialPost) => void }) {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
-  const meta = [item.posted_at ? timeAgo(item.posted_at, t, i18n.language) : null, t("pstComments", { count: item.comments_count }), item.product?.name]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = metaLine([item.posted_at ? timeAgo(item.posted_at, t, i18n.language) : null, t("pstComments", { count: item.comments_count }), item.product?.name]);
   return (
     <AnimatedPressable onPress={() => onOpen(item)} accessibilityRole="button" accessibilityLabel={`${item.caption || t("pstNoCaption")}, ${t(AUTOMATION_LABEL[item.automation])}`}>
       <GlassSurface variant="card" className="flex-row items-center gap-3 p-3">
@@ -275,8 +274,8 @@ export function PostsScreen() {
   ];
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-2 px-5 pt-4 pb-3">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-row items-center gap-2 px-5 pt-4 pb-3">
         <Text accessibilityRole="header" className="flex-1 font-sans-bold text-[24px] text-ink">
           {t("tabPosts")}
         </Text>
@@ -293,11 +292,11 @@ export function PostsScreen() {
           </>
         ) : null}
       </View>
-      <View className="mx-auto w-full max-w-[640px] flex-1 px-5">
+      <View className="w-full flex-1 px-5">
         <PlanGate>
           <View className="gap-3 pb-3">
             <SearchField value={searchText} onChange={setSearchText} placeholder={t("pstSearchHint")} />
-            <FilterChips chips={chips} value={filter} onChange={setFilter} />
+            <FilterChips chips={chips} value={filter} onChange={setFilter} maxVisible={3} />
             <TopProgressBar visible={query.isPlaceholderData} />
           </View>
           {query.data && !swapping ? (

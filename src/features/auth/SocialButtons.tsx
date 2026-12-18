@@ -15,6 +15,7 @@ import {
   SocialRegistrationRequiredError,
   TwoFactorRequiredError,
 } from "@/data/models/auth";
+import { socialProviders } from "@/features/auth/socialProviders";
 import { useSocialLoginMutation } from "@/features/auth/useAuthMutations";
 import { useThemeColors } from "@/features/settings/theme";
 import { useOAuthStore } from "@/state/oauthStore";
@@ -88,8 +89,22 @@ export const SocialButtons = memo(function SocialButtons({
   }, []);
 
 
-  const showGoogle = env.googleSignIn;
-  const showApple = Platform.OS === "ios" && env.appleSignIn;
+  // Apple sign-in exists only on iOS 13+; ask the device once so an unsupported one never sees the button.
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== "ios" || !env.appleSignIn) return;
+    let alive = true;
+    AppleAuthentication.isAvailableAsync()
+      .then((ok) => alive && setAppleAvailable(ok))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const providers = socialProviders(Platform.OS, { google: env.googleSignIn, apple: env.appleSignIn }, appleAvailable);
+  const showGoogle = providers.includes("google");
+  const showApple = providers.includes("apple");
 
   const submitProviderToken = useCallback(
     (
@@ -219,31 +234,6 @@ export const SocialButtons = memo(function SocialButtons({
         <View className="h-px flex-1 bg-border" />
       </View>
 
-      {showGoogle ? (
-        <AnimatedPressable
-          onPress={() => void handleGooglePress()}
-          disabled={isBusy}
-          accessibilityRole="button"
-          accessibilityLabel={t("continueWithGoogle")}
-          className={cn(
-            "h-12 flex-row items-center justify-between rounded-full border border-border bg-surface px-4",
-            isBusy && busyProvider !== "google" && "opacity-50",
-          )}
-        >
-          <View className="w-6 items-center">
-            <GoogleLogo />
-          </View>
-          {busyProvider === "google" ? (
-            <ActivityIndicator size="small" color="#6A54D8" />
-          ) : (
-            <Text className="font-sans-semibold text-[14.5px] text-ink">
-              {t("continueWithGoogle")}
-            </Text>
-          )}
-          <View className="w-6" />
-        </AnimatedPressable>
-      ) : null}
-
       {showApple ? (
         <AnimatedPressable
           onPress={() => void handleApplePress()}
@@ -266,6 +256,31 @@ export const SocialButtons = memo(function SocialButtons({
               className="font-sans-semibold text-[14.5px]"
             >
               {t("continueWithApple")}
+            </Text>
+          )}
+          <View className="w-6" />
+        </AnimatedPressable>
+      ) : null}
+
+      {showGoogle ? (
+        <AnimatedPressable
+          onPress={() => void handleGooglePress()}
+          disabled={isBusy}
+          accessibilityRole="button"
+          accessibilityLabel={t("continueWithGoogle")}
+          className={cn(
+            "h-12 flex-row items-center justify-between rounded-full border border-border bg-surface px-4",
+            isBusy && busyProvider !== "google" && "opacity-50",
+          )}
+        >
+          <View className="w-6 items-center">
+            <GoogleLogo />
+          </View>
+          {busyProvider === "google" ? (
+            <ActivityIndicator size="small" color="#6A54D8" />
+          ) : (
+            <Text className="font-sans-semibold text-[14.5px] text-ink">
+              {t("continueWithGoogle")}
             </Text>
           )}
           <View className="w-6" />

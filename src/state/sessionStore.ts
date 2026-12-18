@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { unregisterPush } from "@/core/push/push";
 import { authApi, registerUnauthorizedHandler } from "@/data/api/authApi";
+import { clearPersistedQueryCache } from "@/data/query/persistCache";
 import type {
   AuthUser,
   MobileChallenge,
@@ -95,6 +96,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   signOut: async () => {
     await unregisterPush();
     await authApi.logout();
+    await clearPersistedQueryCache();
     set({
       status: "unauthenticated",
       user: null,
@@ -105,6 +107,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 
   clearOnUnauthorized: () => {
+    void clearPersistedQueryCache();
     // Say why the user landed back on login instead of failing silently.
     if (useSessionStore.getState().status === "authenticated") {
       showToast(i18n.t("errSessionExpired"), { tone: "error" });

@@ -4,7 +4,7 @@ const text = z.string().nullish().transform((v) => v ?? "");
 const idStr = z.union([z.string(), z.number()]).transform(String);
 const flag = z.boolean().nullish().transform((v) => v ?? false);
 
-export const INBOX_FOLDERS = ["all", "mine", "unassigned", "unread", "waiting", "ai", "human", "closed"] as const;
+export const INBOX_FOLDERS = ["all", "waiting", "mine", "unassigned", "unread", "ai", "human", "closed"] as const;
 export type InboxFolder = (typeof INBOX_FOLDERS)[number];
 export const CHANNEL_TYPES = ["whatsapp", "instagram", "messenger", "telegram", "webchat", "email"] as const;
 export type ConversationStatus = "open" | "pending" | "closed";

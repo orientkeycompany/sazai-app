@@ -10,6 +10,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { TicketListSkeleton } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { metaLine } from "@/core/utils/bidi";
 import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { useThemeColors } from "@/features/settings/theme";
 import { timeAgo } from "@/core/utils/time";
@@ -31,9 +32,7 @@ export function ticketStatusTone(s: string): PillTone {
 
 const TicketRow = memo(function TicketRow({ item }: { item: Ticket }) {
   const { t, i18n } = useTranslation();
-  const meta = [`#${item.number}`, item.contact_name, item.assigned_name ?? t("tktUnassigned"), item.created_at ? timeAgo(item.created_at, t, i18n.language) : null]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = metaLine([`#${item.number}`, item.contact_name, item.assigned_name ?? t("tktUnassigned"), item.created_at ? timeAgo(item.created_at, t, i18n.language) : null]);
   return (
     <AnimatedPressable onPress={() => router.push(`/tickets/${item.id}` as Href)} accessibilityRole="button" accessibilityLabel={`${item.subject}, ${t(`tktStatus_${item.status}`)}`}>
       <GlassSurface variant="card" className="gap-2 p-3.5">
@@ -120,11 +119,13 @@ export function TicketsScreen() {
                 chips={[{ key: "all", label: t("inbFolderAll") }, ...TICKET_STATUSES.map((s) => ({ key: s as string, label: t(`tktStatus_${s}`) }))]}
                 value={status}
                 onChange={setStatus}
+                maxVisible={3}
               />
               <FilterChips
                 chips={[{ key: "all", label: t("tktAnyPriority") }, ...TICKET_PRIORITIES.map((p) => ({ key: p as string, label: t(`tktPriority_${p}`) }))]}
                 value={priority}
                 onChange={setPriority}
+                maxVisible={3}
               />
               <TopProgressBar visible={query.isPlaceholderData} />
             </View>

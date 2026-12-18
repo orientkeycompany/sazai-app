@@ -4,6 +4,9 @@ import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
+import { metaLine } from "@/core/utils/bidi";
+import { latinDigits, latinLocale } from "@/core/utils/money";
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppSheet } from "@/components/ui/AppSheet";
@@ -59,7 +62,7 @@ const StoreRow = memo(function StoreRow({
           {title}
         </Text>
         <Text className="font-sans text-[13px] text-muted">
-          {[platformLabel(store.platform, t), store.domain, synced].filter(Boolean).join(" · ")}
+          {metaLine([platformLabel(store.platform, t), store.domain, synced])}
         </Text>
       </View>
       <Pill label={t(pill.key)} tone={pill.tone} />
@@ -94,7 +97,7 @@ function PairSheet({ code, onClose }: { code: PairCode | null; onClose: () => vo
   const colors = useThemeColors();
   let expires = "";
   try {
-    expires = code ? new Intl.DateTimeFormat(i18n.language, { hour: "numeric", minute: "2-digit" }).format(new Date(code.expires_at)) : "";
+    expires = code ? latinDigits(new Intl.DateTimeFormat(latinLocale(i18n.language), { hour: "numeric", minute: "2-digit" }).format(new Date(code.expires_at))) : "";
   } catch {
     expires = code?.expires_at ?? "";
   }
@@ -124,6 +127,7 @@ export function StoresScreen() {
   const colors = useThemeColors();
   const locked = usePlanLocked();
   const query = useWorkspaceQuery(["stores"], storesApi.overview, { enabled: !locked, staleTime: 30_000 });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const [choosing, setChoosing] = useState(false);
   const [editor, setEditor] = useState<{ platform: StorePlatform | null; store: Store | null } | null>(null);
   const [code, setCode] = useState<PairCode | null>(null);
@@ -171,7 +175,7 @@ export function StoresScreen() {
         {data ? (
           <ScrollView
             contentContainerClassName="gap-2.5 pb-12"
-            refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} />}
+            refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} />}
           >
             {data.stores.length ? <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} /> : null}
             {data.stores.length === 0 ? (
@@ -203,12 +207,8 @@ export function StoresScreen() {
                     <ListRow
                       key={`${log.created_at}-${i}`}
                       title={log.name || t("navStores")}
-                      subtitle={[
-                        t("stoSyncCounts", { imported: log.imported, updated: log.updated, failed: log.failed }),
-                        timeAgo(log.created_at, t, i18n.language),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      subtitle={metaLine([t("stoSyncCounts", { imported: log.imported, updated: log.updated, failed: log.failed }),
+                        timeAgo(log.created_at, t, i18n.language),])}
                       trailing={log.status === "failed" || log.failed > 0 ? <Pill label={t("stoSyncFailed")} tone="danger" /> : <Pill label={t("stoSyncOk")} tone="success" />}
                     />
                   ))}

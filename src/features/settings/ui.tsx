@@ -11,6 +11,7 @@ import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppEmptyState } from "@/components/ui/AppEmptyState";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { GroupCard } from "@/components/ui/GroupCard";
 import { SazButton } from "@/components/ui/SazButton";
 import { confirmNative } from "@/core/ui/confirm";
 import { cn } from "@/core/utils/cn";
@@ -63,8 +64,8 @@ export function SettingsPage({
   const Arrow = isRtl ? ArrowRight : ArrowLeft;
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-row items-center gap-3 px-5 pt-2 pb-3">
         <GlassSurface variant="card" radius={20}>
           <AnimatedPressable
             onPress={() => goBackToSettings(fallback)}
@@ -87,13 +88,13 @@ export function SettingsPage({
       {scroll ? (
         <ScrollView
           className="flex-1"
-          contentContainerClassName="mx-auto w-full max-w-[640px] gap-4 px-5 pt-1 pb-12"
+          contentContainerClassName="w-full gap-4 px-5 pt-1 pb-12"
           keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
       ) : (
-        <View className="mx-auto w-full max-w-[640px] flex-1 px-5">{children}</View>
+        <View className="w-full flex-1 px-5">{children}</View>
       )}
       {footer ? <View style={{ paddingBottom: Math.max(insets.bottom, 12) }}>{footer}</View> : null}
     </SafeAreaView>
@@ -120,12 +121,9 @@ export const SectionLabel = memo(function SectionLabel({
   );
 });
 
+/** Settings-style card of rows with dividers; see `GroupCard`. */
 export function RowGroup({ children }: { children: ReactNode }) {
-  return (
-    <GlassSurface variant="card" className="divide-y divide-divider overflow-hidden">
-      {children}
-    </GlassSurface>
-  );
+  return <GroupCard>{children}</GroupCard>;
 }
 
 interface ListRowProps {

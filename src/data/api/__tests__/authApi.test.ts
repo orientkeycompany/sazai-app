@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-import { resolveApiBaseUrl, resolveReverbHost } from "@/core/config/env";
+import { isProductionEnv, resolveApiBaseUrl, resolveReverbHost } from "@/core/config/env";
 import { authApi, registerUnauthorizedHandler } from "@/data/api/authApi";
 import { formatApiError } from "@/data/api/httpClient";
 import { workspaceApi } from "@/data/api/workspaceApi";
@@ -45,6 +45,21 @@ jest.mock("expo-secure-store", () => {
       store.delete(k);
     }),
   };
+});
+
+describe("isProductionEnv", () => {
+  it("treats a mistyped env in a release build as production", () => {
+    expect(isProductionEnv("pro", false)).toBe(true);
+    expect(isProductionEnv("prod", true)).toBe(true);
+    expect(isProductionEnv("dev", false)).toBe(false);
+    expect(isProductionEnv("dev", true)).toBe(false);
+    expect(isProductionEnv("pro", true)).toBe(false);
+  });
+
+  it("forces https for a release build whose env name is mistyped", () => {
+    const url = resolveApiBaseUrl({ isDev: false, appEnv: "pro", configuredUrl: "http://10.0.0.5:8000", prodUrl: "https://sazai.net" });
+    expect(url).toBe("https://sazai.net");
+  });
 });
 
 describe("resolveApiBaseUrl", () => {

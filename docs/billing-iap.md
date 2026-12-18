@@ -1,5 +1,7 @@
 # Billing: App Store on iPhone, Stripe on Android
 
+> Setting this up for the first time? Follow the step-by-step guide in [ios-in-app-purchases-guide.md](ios-in-app-purchases-guide.md). This page explains how the screen behaves.
+
 iPhone buys through the App Store (StoreKit 2). Android (and web) buys through Stripe Checkout in a browser. The Laravel backend verifies App Store purchases and owns the plan; the app never grants access by itself.
 
 ## How it works
@@ -66,7 +68,7 @@ Override a product id with `APPLE_IAP_PRODUCT_<PLAN>_<MONTH|YEAR>` and `APPLE_IA
 **Stripe (Android)**: set `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, then run the Stripe plan sync command (`StripeSyncPlansCommand`) so plans have price ids.
 
 **App build**
-1. In-app purchase does not run in Expo Go. Make a dev build: `eas build --platform ios --profile development`.
+1. In-app purchase does not run in Expo Go. Make an internal build: `eas build --platform ios --profile preview`. Internal (ad hoc) builds buy from the App Store sandbox, so no real money moves. (There is no `development` profile: the project does not use `expo-dev-client`.)
 2. The `expo-iap` plugin changes native code, so rebuild after pulling this change.
 3. Enable the In-App Purchase capability on the App ID (EAS usually does it).
 

@@ -58,7 +58,7 @@ App (public, baked into the build). Local: `.env.local`. Builds: the `env` block
 | `EXPO_PUBLIC_PROD_API_URL` | Production fallback URL |
 | `EXPO_PUBLIC_REVERB_HOST/PORT/SCHEME/APP_KEY` | Realtime (prod: `sazai.net`, `443`, `wss`) |
 | `EXPO_PUBLIC_GOOGLE_SIGN_IN` | Show the Google button |
-| `EXPO_PUBLIC_APPLE_SIGN_IN` | Show the Apple button (iOS only). Currently `false` in `eas.json` |
+| `EXPO_PUBLIC_APPLE_SIGN_IN` | Show the Apple button (iOS only; Android never shows it). `true` in `eas.json` |
 
 `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` are no longer used by the app.
 
@@ -206,6 +206,7 @@ Every mobile endpoint change needs its own test, and the suite must pass after t
 | Quick local test | `eas build --platform android --profile preview`, install the APK |
 | Same as store | Play Console internal-testing opt-in link, install from Play Store |
 | Dev with hot reload | `npx expo run:android`, then `npx expo start` |
+| iPhone (real device) | TestFlight: see `docs/testflight-guide.md` |
 
 If the Play version is already installed and the APK refuses to install, uninstall one of them first (different signing keys).
 

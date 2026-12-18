@@ -4,7 +4,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Text, View } from "react-native";
 
+import { money } from "@/core/utils/money";
+import { formatDate } from "@/core/utils/time";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { GroupCard } from "@/components/ui/GroupCard";
 import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceEditForm } from "@/components/ui/Skeleton";
@@ -12,6 +15,7 @@ import { useBlockBackNavigation } from "@/core/navigation/useBlockBackNavigation
 import { settingsApi } from "@/data/api/settingsApi";
 import type { BillingData } from "@/data/models/settings";
 import { Chip } from "@/features/settings/CrudScreen";
+import { invoiceStatus } from "@/features/settings/invoiceStatus";
 import { billingBlock, planProductId } from "@/features/settings/storeBilling";
 import { useStoreBilling } from "@/features/settings/useStoreBilling";
 import { settingsKey, useSettingsMutation, useSettingsQuery } from "@/features/settings/hooks";
@@ -40,6 +44,12 @@ const CANCEL_REASONS: Record<string, string> = {
   temporary: "billReasonTemporary",
   other: "billReasonOther",
 };
+
+function InvoiceStatusPill({ status }: { status: string }) {
+  const { t } = useTranslation();
+  const known = invoiceStatus(status);
+  return <Pill label={known ? t(known.key) : status} tone={known?.tone} />;
+}
 
 function daysLeft(iso?: string | null): number {
   if (!iso) return 0;
@@ -70,7 +80,7 @@ function UsageRow({ label, usage }: { label: string; usage?: Usage | null }) {
 }
 
 function BillingBody({ data }: { data: BillingData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const workspaceId = useSessionStore((s) => s.user?.workspace_id);
   const [interval, setInterval] = useState(data.current_interval === "year" ? "year" : "month");
@@ -156,7 +166,9 @@ function BillingBody({ data }: { data: BillingData }) {
   const currentName = data.plans.find((p) => p.key === data.current_plan)?.name ?? data.current_plan;
   const price = (p: Plan) => (interval === "year" && p.yearly_price != null ? p.yearly_price : p.monthly_price);
   const priceLabel = (p: Plan) =>
-    store.priceOf(planProductId(p, interval)) ?? `${data.currency} ${price(p)}`;
+    store.priceOf(planProductId(p, interval)) ??
+    // Same "19 USD" form as every other amount; whole prices drop the ".00".
+    money(Number(price(p)), data.currency, i18n.language, Number.isInteger(Number(price(p))) ? 0 : 2);
   const canBuy = (p: Plan) => !store.available || !!planProductId(p, interval);
   const pack = data.credit_packs[0];
   const packBuyable = !!pack && (!store.available || !!pack.apple_product_id);
@@ -170,18 +182,18 @@ function BillingBody({ data }: { data: BillingData }) {
         </View>
         {data.on_grace_period && data.subscription_ends_at ? (
           <Text className="font-sans text-[13.5px] text-muted">
-            {t("billEndsOn", { date: new Date(data.subscription_ends_at).toLocaleDateString() })}
+            {t("billEndsOn", { date: formatDate(data.subscription_ends_at) })}
           </Text>
         ) : null}
         {!canManage ? <Text className="font-sans text-[13.5px] text-muted">{t("billOwnerOnly")}</Text> : null}
       </GlassSurface>
 
-      <GlassSurface variant="card" className="divide-y divide-divider">
+      <GroupCard>
         <UsageRow label={t("aiRepliesThisMonth")} usage={data.usage?.ai_replies} />
         <UsageRow label={t("usageCustomers")} usage={data.usage?.contacts} />
         <UsageRow label={t("usageChannels")} usage={data.usage?.channels} />
         <UsageRow label={t("usageSeats")} usage={data.usage?.seats} />
-      </GlassSurface>
+      </GroupCard>
 
       <SectionLabel text={t("plansTitle")} />
       {data.yearly_available ? (
@@ -239,7 +251,8 @@ function BillingBody({ data }: { data: BillingData }) {
           {data.payment_method ? `${data.payment_method.brand ?? ""} •••• ${data.payment_method.last4 ?? ""}` : t("paymentNone")}
         </Text>
         <Text className="font-sans text-[13px] text-muted">{t("paymentSecure")}</Text>
-        {canManage && data.has_billing_account ? (
+        {/* The Stripe portal is an external payment page: keep it out of the App Store build. */}
+        {canManage && data.has_billing_account && !store.available ? (
           <SazButton variant="outline" label={t("billManagePayment")} loading={portal.isPending} onPress={() => portal.mutate()} />
         ) : null}
         {store.available ? (
@@ -266,8 +279,8 @@ function BillingBody({ data }: { data: BillingData }) {
             <ListRow
               key={inv.id}
               title={inv.number ?? inv.id}
-              subtitle={`${inv.date ? new Date(inv.date).toLocaleDateString() : ""} · ${inv.total}`}
-              trailing={<Pill label={inv.status} />}
+              subtitle={`${formatDate(inv.date)} · ${inv.total}`}
+              trailing={<InvoiceStatusPill status={inv.status} />}
               onPress={() => invoice.mutate(inv.id)}
             />
           ))}

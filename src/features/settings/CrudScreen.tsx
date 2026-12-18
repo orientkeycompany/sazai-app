@@ -231,8 +231,9 @@ function FormField({ def, value, error, onChange }: FormFieldProps) {
           keyboardType={
             def.kind === "number" ? "number-pad" : def.kind === "url" ? "url" : "default"
           }
-          autoCapitalize={def.kind === "url" ? "none" : "sentences"}
-          autoCorrect={def.kind !== "url"}
+          // URLs and left-to-right identifiers (shortcuts, slugs) are typed exactly: no capitals, no autocorrect.
+          autoCapitalize={def.kind === "url" || def.ltr ? "none" : "sentences"}
+          autoCorrect={def.kind !== "url" && !def.ltr}
           ltr={def.ltr || def.kind === "url" || def.kind === "number"}
           className={def.kind === "multiline" ? "min-h-[96px] pt-2" : undefined}
         />

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { RefreshControl, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips, type FilterChip } from "@/components/ui/FilterChips";
@@ -12,12 +13,14 @@ import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ListFooterSkeleton, OrderListSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
-import { money } from "@/core/utils/money";
+import { metaLine } from "@/core/utils/bidi";
+import { formatNumber, formatPercent, money } from "@/core/utils/money";
 import { timeAgo } from "@/core/utils/time";
 import { ordersApi, type OrderPage } from "@/data/api/crmApi";
 import { ORDER_STATUSES, type OrderStatus, type OrderSummary } from "@/data/models/commerce";
 import type { Order } from "@/data/models/crm";
 import { useWorkspaceInfinite } from "@/data/query/workspaceQuery";
+import { useDebounced } from "@/features/crm/ui";
 import { channelLabel } from "@/features/inbox/channels";
 import { ORDER_STATUS } from "@/features/orders/orderStatus";
 import { usePlanLocked } from "@/features/settings/hooks";
@@ -37,7 +40,7 @@ const OrderRow = memo(function OrderRow({ item, onOpen }: { item: Order; onOpen:
   const total = money(item.total, item.currency, i18n.language);
   const when = timeAgo(item.created_at, t, i18n.language);
   const name = item.customer_name || item.customer_phone || t("inbUnknownContact");
-  const meta = [item.channel_type ? channelLabel(item.channel_type, t) : null, when].filter(Boolean).join(" · ");
+  const meta = metaLine([`#${item.order_number}`, item.channel_type ? channelLabel(item.channel_type, t) : null, when]);
 
   return (
     <AnimatedPressable
@@ -54,7 +57,7 @@ const OrderRow = memo(function OrderRow({ item, onOpen }: { item: Order; onOpen:
           {item.source === "ai" ? <Bot size={14} strokeWidth={1.9} color={colors.brand} accessibilityLabel={t("ordByAi")} /> : null}
         </View>
         <Text className="font-sans text-[13px] text-muted">
-          {`#${item.order_number}${meta ? ` · ${meta}` : ""}`}
+          {meta}
         </Text>
       </View>
       <View className="items-end gap-1.5">
@@ -81,17 +84,19 @@ const Kpis = memo(function Kpis({ summary }: { summary: OrderSummary | null }) {
     );
   }
   const cells = [
-    { label: t("ordKpiMonth"), value: String(summary.month_orders) },
-    { label: t("ordKpiRevenue"), value: money(summary.month_revenue, summary.currency, i18n.language, 0) },
-    { label: t("ordKpiAi"), value: `${summary.ai_share}%` },
+    { label: t("ordKpiMonth"), amount: summary.month_orders, format: (n: number) => formatNumber(n, i18n.language) },
+    {
+      label: t("ordKpiRevenue"),
+      amount: summary.month_revenue,
+      format: (n: number) => money(n, summary.currency, i18n.language, 0),
+    },
+    { label: t("ordKpiAi"), amount: summary.ai_share, format: (n: number) => formatPercent(n, i18n.language) },
   ];
   return (
     <View className="flex-row gap-2 pb-3">
       {cells.map((cell) => (
         <GlassSurface key={cell.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
-          <Text numberOfLines={1} adjustsFontSizeToFit className="font-sans-bold text-[17px] text-ink">
-            {cell.value}
-          </Text>
+          <RollingNumber value={cell.amount} format={cell.format} style={{ fontVariant: ["tabular-nums"] }} className="font-sans-bold text-[17px] text-ink" />
           <Text className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>
@@ -110,16 +115,12 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
   const locked = usePlanLocked();
   const [status, setStatus] = useState<Filter>(initialStatus ?? "all");
   const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
 
   useEffect(() => {
     if (initialStatus) setStatus(initialStatus);
   }, [initialStatus]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchText.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  const search = useDebounced(searchText);
 
   const query = useWorkspaceInfinite<OrderPage>(
     ["orders", { status, search }],
@@ -150,8 +151,8 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
   const filtered = status !== "all" || search.length > 0;
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[720px] flex-1 px-5">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-1 px-5">
         <Text accessibilityRole="header" className="pt-2 pb-3 font-sans-bold text-[24px] text-ink">
           {t("tabOrders")}
         </Text>
@@ -180,7 +181,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
           {query.isError && !query.data ? null : <Kpis summary={summary} />}
 
           <View className="pb-1">
-            <FilterChips chips={chips} value={status} onChange={setStatus} />
+            <FilterChips chips={chips} value={status} onChange={setStatus} maxVisible={3} />
             <TopProgressBar visible={query.isPlaceholderData} />
           </View>
 
@@ -192,6 +193,9 @@ export function OrdersScreen({ initialStatus }: { initialStatus?: OrderStatus })
               ItemSeparatorComponent={Separator}
               onEndReached={onEnd}
               onEndReachedThreshold={0.4}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
               onScroll={onDockScroll}
               scrollEventThrottle={16}
               style={filterDim}

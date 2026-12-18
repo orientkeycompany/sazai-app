@@ -33,7 +33,7 @@ Setup checklist:
 - Apple Developer: App ID `net.sazai.app` has the "Sign in with Apple" capability.
 - `app.json`: `ios.usesAppleSignIn: true` (already set); rebuild the iOS app after changing it.
 - Backend: `APPLE_MOBILE_CLIENT_ID=net.sazai.app` (the bundle ID, used as the token audience).
-- App env: `EXPO_PUBLIC_APPLE_SIGN_IN=true` (currently `false` in `eas.json`).
+- App env: `EXPO_PUBLIC_APPLE_SIGN_IN=true` (set in `eas.json` for both profiles).
 - Test on a real device or simulator signed in to an Apple ID; Expo Go cannot use the production bundle ID.
 
 ## Troubleshooting
@@ -44,5 +44,5 @@ Setup checklist:
 | Browser shows 400 on `/auth/google/mobile` | `redirect_uri` not in `GOOGLE_MOBILE_REDIRECT_URIS`, or `GOOGLE_CLIENT_ID` empty. |
 | App does not reopen after Google | Scheme `sazai` missing in the installed build, or the return URL differs from `GOOGLE_RETURN_URL` in `SocialButtons.tsx`. |
 | Exchange returns 422 | Code expired (60 s), already used, or malformed. Retry sign-in. |
-| Apple button missing | Not iOS, or `EXPO_PUBLIC_APPLE_SIGN_IN` is not `true`. |
+| Apple button missing | Not iOS, the device cannot use Sign in with Apple, or `EXPO_PUBLIC_APPLE_SIGN_IN` is not `true`. |
 | Apple 422 `identity_token` | `APPLE_MOBILE_CLIENT_ID` does not match the app's bundle ID, or the nonce was reused. |

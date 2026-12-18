@@ -325,8 +325,8 @@ export function WorkspaceEditScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-2 pb-3">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-row items-center gap-3 px-5 pt-2 pb-3">
         <GlassSurface variant="card" radius={20}>
           <AnimatedPressable
             onPress={handleBack}
@@ -351,7 +351,7 @@ export function WorkspaceEditScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="mx-auto w-full max-w-[640px] gap-4 px-5 pt-1 pb-12"
+        contentContainerClassName="w-full gap-4 px-5 pt-1 pb-12"
         keyboardShouldPersistTaps="handled"
       >
         {settingsQuery.isPending && !settingsQuery.data ? (

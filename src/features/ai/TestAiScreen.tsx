@@ -11,9 +11,11 @@ import { LabeledField } from "@/components/ui/LabeledField";
 import { PickerField } from "@/components/ui/PickerField";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox } from "@/components/ui/Skeleton";
+import { metaLine } from "@/core/utils/bidi";
 import { rtlFlipStyle, rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
 import { aiApi, type ChatTurn, type PlaygroundOverrides } from "@/data/api/aiApi";
+import { formatApiError } from "@/data/api/httpClient";
 import type { PlaygroundRun } from "@/data/models/ai";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { languageOptions, lengthOptions, toneOptions } from "@/features/ai/aiOptions";
@@ -30,13 +32,11 @@ const BubbleRow = memo(function BubbleRow({ item }: { item: Bubble }) {
   const { t } = useTranslation();
   const mine = item.role === "user";
   const meta = item.run
-    ? [
+    ? metaLine([
         item.run.latency ? t("taiLatency", { seconds: (item.run.latency.total_ms / 1000).toFixed(1) }) : null,
         item.run.retrieved_chunks.length ? t("taiSources", { count: item.run.retrieved_chunks.length }) : null,
         item.run.executed_tools.length ? item.run.executed_tools.map((x) => x.name).join(", ") : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
+      ])
     : "";
   return (
     <View className={cn("max-w-[85%] gap-1", mine ? "self-end" : "self-start")}>
@@ -120,7 +120,10 @@ export function TestAiScreen() {
   const run = useWorkspaceMutation({
     mutationFn: (v: { message: string; history: ChatTurn[] }) => aiApi.run(v.message, v.history, overrides),
     onSuccess: (result) => setMessages((m) => [...m, { id: nextId.current++, role: "assistant", content: result.reply_text, run: result }]),
+    // Shown under the question instead of a toast, so the reason stays visible next to it.
+    onError: () => undefined,
   });
+  const failed = run.isError && !run.isPending && messages.at(-1)?.role === "user";
 
   const send = useCallback(
     (text: string) => {
@@ -199,6 +202,18 @@ export function TestAiScreen() {
               run.isPending ? (
                 <View className="mt-2.5 self-start rounded-[18px] border border-border bg-surface px-3.5 py-2.5">
                   <Text className="font-sans text-[14px] text-muted">{t("taiThinking")}</Text>
+                </View>
+              ) : failed ? (
+                <View accessibilityLiveRegion="polite" className="mt-2.5 max-w-[85%] gap-2 self-start rounded-[18px] border border-danger/20 bg-danger-bg px-3.5 py-2.5">
+                  <Text className="font-sans text-[14px] leading-5 text-danger">{formatApiError(run.error, t)}</Text>
+                  <AnimatedPressable
+                    onPress={() => run.variables && run.mutate(run.variables)}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    className="self-start"
+                  >
+                    <Text className="font-sans-semibold text-[13.5px] text-ink">{t("retry")}</Text>
+                  </AnimatedPressable>
                 </View>
               ) : undefined
             }

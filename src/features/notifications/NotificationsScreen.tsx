@@ -1,4 +1,4 @@
-import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import {
   Bell,
@@ -16,7 +16,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react-native";
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
 
@@ -28,10 +28,15 @@ import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
 import { cn } from "@/core/utils/cn";
-import { notificationsApi, type NotificationPage } from "@/data/api/notificationsApi";
+import { notificationsApi } from "@/data/api/notificationsApi";
 import type { AppNotification } from "@/data/models/notifications";
-import { useWorkspaceId, useWorkspaceMutation } from "@/data/query/workspaceQuery";
-import { notificationHref, useNotifications } from "@/features/notifications/hooks";
+import { useInvalidate, useWorkspaceId, useWorkspaceMutation } from "@/data/query/workspaceQuery";
+import {
+  notificationHref,
+  patchNotificationsRead,
+  useBadges,
+  useNotifications,
+} from "@/features/notifications/hooks";
 import { matchesSearch, SearchField } from "@/features/crm/ui";
 import { useThemeColors } from "@/features/settings/theme";
 import {
@@ -64,8 +69,6 @@ const TONES: Record<string, { bg: string; fg: "success" | "warning" | "danger" |
 
 const ALL = "all";
 const UNREAD = "unread";
-
-type Pages = InfiniteData<NotificationPage, string | undefined>;
 
 const NotificationRow = memo(function NotificationRow({
   item,
@@ -143,29 +146,33 @@ export function NotificationsScreen() {
   const [search, setSearch] = useState("");
   const items = useMemo(() => (query.data?.pages.flatMap((p) => p.items) ?? []).filter((n) => matchesSearch(search, n.title, n.type)), [query.data, search]);
 
+  const invalidate = useInvalidate();
+  const badges = useBadges();
+
   // Patch every cached notifications list so a tap reads instantly, then let the server confirm.
   const patchRead = useCallback(
-    (id: string | null) => {
-      const now = new Date().toISOString();
-      queryClient.setQueriesData<Pages>({ queryKey: ["notifications", workspaceId ?? 0] }, (data) =>
-        data
-          ? {
-              ...data,
-              pages: data.pages.map((page) => ({
-                ...page,
-                items: page.items.map((n) => (id === null || n.id === id ? { ...n, read_at: n.read_at ?? now } : n)),
-              })),
-            }
-          : data,
-      );
-    },
+    (id: string | null) => patchNotificationsRead(queryClient, workspaceId, id),
     [queryClient, workspaceId],
   );
 
+  // The bell count changed on the server (a new notification, or another device read one) and no longer
+  // matches this list: reload it once. Our own optimistic reads move list and badge together, so they never trigger it.
+  const unreadOnServer = badges?.unread_notifications;
+  const unreadInList = first?.unreadCount;
+  const lastBadge = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (unreadOnServer == null) return;
+    const previous = lastBadge.current;
+    lastBadge.current = unreadOnServer;
+    if (previous == null || previous === unreadOnServer) return;
+    if (unreadInList != null && unreadInList !== unreadOnServer) invalidate("notifications");
+  }, [unreadOnServer, unreadInList, invalidate]);
+
+  // The optimistic patch is exact, so success only refreshes the bell; a failure reloads the lists to undo it.
   const markRead = useWorkspaceMutation({
     mutationFn: notificationsApi.markRead,
     invalidate: ["badges"],
-    onError: () => undefined,
+    onError: () => invalidate("notifications", "badges"),
   });
   const markAll = useWorkspaceMutation({
     mutationFn: notificationsApi.markAllRead,
@@ -249,7 +256,7 @@ export function NotificationsScreen() {
     <SettingsPage title={t("notifications")} right={actions} scroll={false}>
       <View className="gap-3 pb-2">
         <SearchField value={search} onChange={setSearch} placeholder={t("searchHint")} />
-        <FilterChips chips={chips} value={filter} onChange={setFilter} />
+        <FilterChips chips={chips} value={filter} onChange={setFilter} maxVisible={3} />
         <TopProgressBar visible={query.isPlaceholderData} />
       </View>
       {query.data && !swapping ? (
@@ -262,6 +269,9 @@ export function NotificationsScreen() {
           contentContainerClassName="gap-2.5 pb-12"
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
           ListEmptyComponent={
             <EmptyState

@@ -4,6 +4,7 @@ import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, RefreshControl, Switch, Text, View } from "react-native";
 
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -120,6 +121,7 @@ export function AutomationsScreen() {
   const { t } = useTranslation();
   const locked = usePlanLocked();
   const query = useWorkspaceQuery(["automations"], automationsApi.overview, { enabled: !locked, staleTime: 60_000 });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const manage = query.data?.can_manage ?? false;
 
   const toggle = useWorkspaceMutation({ mutationFn: (f: FlowSummary) => automationsApi.toggle(f.id), invalidate: ["automations"] });
@@ -173,7 +175,7 @@ export function AutomationsScreen() {
             }
             ListEmptyComponent={<EmptyState title={t("flowEmptyTitle")} body={t("flowEmptyBody")} />}
             contentContainerClassName="pb-12"
-            refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
+            refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} />}
           />
         ) : query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />

@@ -12,6 +12,7 @@ import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQ
 import { channelLabel, ContactAvatar } from "@/features/inbox/channels";
 import { useThemeColors } from "@/features/settings/theme";
 import { ErrorState, ListRow, Pill, RowGroup, SectionLabel, ToggleRow } from "@/features/settings/ui";
+import { ORDER_STATUS } from "@/features/orders/orderStatus";
 
 /** Customer profile from a chat: contact info, tags, opt-out, recent orders and other chats. */
 export function CustomerSheet({
@@ -116,7 +117,7 @@ export function CustomerSheet({
                     key={o.id}
                     title={`#${o.order_number} · ${money(o.total, o.currency, i18n.language)}`}
                     subtitle={timeAgo(o.created_at, t, i18n.language)}
-                    trailing={<Pill label={o.status} />}
+                    trailing={<Pill label={ORDER_STATUS[o.status] ? t(ORDER_STATUS[o.status].key) : o.status} tone={ORDER_STATUS[o.status]?.tone} />}
                     chevron
                     onPress={() => go(`/orders/${o.id}`)}
                   />

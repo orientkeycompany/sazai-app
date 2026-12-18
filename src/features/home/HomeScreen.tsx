@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import {
   Bot,
   CheckCircle2,
-  CircleDollarSign,
+  Banknote,
   FlaskConical,
   ListChecks,
   Megaphone,
@@ -30,25 +30,27 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { usePullRefresh } from "@/core/ui/filterLoading";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { CurvedHeader } from "@/components/app/CurvedHeader";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { AppEmptyState } from "@/components/ui/AppEmptyState";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
 import { useThemeColors } from "@/features/settings/theme";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { GroupCard } from "@/components/ui/GroupCard";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import { StaggeredItem } from "@/components/ui/StaggeredItem";
 import { easeOut } from "@/core/motion/motion";
 import { cn } from "@/core/utils/cn";
-import { money } from "@/core/utils/money";
+import { formatNumber, money } from "@/core/utils/money";
 import { dashboardApi } from "@/data/api/dashboardApi";
 import type { Dashboard } from "@/data/models/dashboard";
 import { ORDER_STATUS } from "@/features/orders/orderStatus";
 import { DirChevron, Pill, useIsRtl } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 
-const MAX_WIDTH = 1080;
 const GAP = 12;
 const PAGE_PADDING = 20;
 const ICON = { size: 18, strokeWidth: 1.75 } as const;
@@ -57,10 +59,17 @@ const go = (href: string) => () => router.push(href as Href);
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
+/** Width the page content can use: the full window minus the side safe areas and page padding. */
+function useContentWidth() {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  return width - insets.left - insets.right - PAGE_PADDING * 2;
+}
+
 /** Responsive column count from the usable width. */
 function useLayout() {
   const { width } = useWindowDimensions();
-  const content = Math.min(width, MAX_WIDTH) - PAGE_PADDING * 2;
+  const content = useContentWidth();
   const statCols = width >= 720 ? 4 : 2;
   const sectionCols = width >= 720 ? 2 : 1;
   const basis = (cols: number) => Math.floor((content - GAP * (cols - 1)) / cols);
@@ -68,30 +77,6 @@ function useLayout() {
     statBasis: basis(statCols),
     sectionBasis: basis(sectionCols),
   };
-}
-
-/** Counts up to `value` with an ease-out curve; plain text when motion is reduced. */
-function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
-  const reduced = useReducedMotion();
-  const [shown, setShown] = useState(reduced ? value : 0);
-
-  useEffect(() => {
-    if (reduced) {
-      setShown(value);
-      return;
-    }
-    const start = Date.now();
-    let frame = 0;
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - start) / 700);
-      setShown(value * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, reduced]);
-
-  return <>{format(Math.round(shown))}</>;
 }
 
 const StatCard = memo(function StatCard({
@@ -122,15 +107,13 @@ const StatCard = memo(function StatCard({
         </Text>
         <Icon {...ICON} color={colors.brand} />
       </View>
-      <Text
+      <RollingNumber
+        value={value}
+        format={format}
         style={{ fontVariant: ["tabular-nums"] }}
-
-        numberOfLines={1}
-        adjustsFontSizeToFit
+        minimumFontScale={0.6}
         className="font-num-semibold text-[26px] text-ink"
-      >
-        <CountUp value={value} format={format} />
-      </Text>
+      />
       <View className="flex-row items-center gap-1">
         {delta != null && delta !== 0 ? (
           delta > 0 ? (
@@ -207,9 +190,7 @@ function Section({
           </AnimatedPressable>
         ) : null}
       </View>
-      <GlassSurface variant="card" className="divide-y divide-divider">
-        {children}
-      </GlassSurface>
+      <GroupCard>{children}</GroupCard>
     </StaggeredItem>
   );
 }
@@ -287,8 +268,9 @@ function QuickActions() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
+  const content = useContentWidth();
   const cols = width >= 540 ? 4 : 2;
-  const basis = Math.floor((Math.min(width, MAX_WIDTH) - PAGE_PADDING * 2 - 8 * (cols - 1)) / cols);
+  const basis = Math.floor((content - 8 * (cols - 1)) / cols);
   return (
     <View className="flex-row flex-wrap gap-2">
       {QUICK_ACTIONS.map(({ href, label, Icon }) => (
@@ -337,7 +319,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
   const limit = data.credit_limit ?? 0;
   const pct = limit > 0 ? Math.min(100, Math.round((data.credits_used / limit) * 100)) : 0;
   const fmt = (n: number, currency = data.currency) => money(n, currency, i18n.language, 0);
-  const plain = (n: number) => String(n);
+  const plain = (n: number) => formatNumber(n, i18n.language);
 
   return (
     <>
@@ -367,7 +349,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
             onPress={go("/(app)/(tabs)/orders")}
           />
           <StatCard
-            Icon={CircleDollarSign}
+            Icon={Banknote}
             label={t("sales")}
             value={today?.sales ?? 0}
             format={(n) => fmt(n)}
@@ -421,13 +403,17 @@ function DashboardBody({ data }: { data: Dashboard }) {
         <Section title={t("aiRepliesThisMonth")} Icon={Bot} basis={sectionBasis} index={2}>
           <View className="gap-3 p-4">
             <View className="flex-row items-baseline justify-between">
-              <Text
-                style={{ fontVariant: ["tabular-nums"] }}
-                className="font-num-semibold text-[24px] text-ink"
-              >
-                <CountUp value={data.credits_used} format={plain} />
-                <Text className="font-num text-[15px] text-muted"> / {limit > 0 ? limit : "∞"}</Text>
-              </Text>
+              <View className="flex-row items-end" style={{ direction: "ltr" }}>
+                <View>
+                  <RollingNumber
+                    value={data.credits_used}
+                    format={plain}
+                    style={{ fontVariant: ["tabular-nums"] }}
+                    className="font-num-semibold text-[24px] text-ink"
+                  />
+                </View>
+                <Text style={{ fontVariant: ["tabular-nums"] }} className="pb-0.5 font-num text-[15px] text-muted"> / {limit > 0 ? limit : "∞"}</Text>
+              </View>
               {limit > 0 ? (
                 <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num text-[13px] text-muted">
                   {pct}%
@@ -536,6 +522,7 @@ export function HomeScreen() {
     gcTime: 30 * 60_000,
     enabled: Boolean(user?.workspace_id),
   });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
 
   if (!user) return null;
 
@@ -547,13 +534,16 @@ export function HomeScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         refreshControl={
-          <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
+          <RefreshControl refreshing={pulling} onRefresh={onRefresh} />
         }
       >
         <CurvedHeader>
           <QuickActions />
         </CurvedHeader>
-        <View className="mx-auto -mt-3 w-full max-w-[1080px] gap-4 px-5">
+        <View
+          className="-mt-3 w-full gap-4"
+          style={{ paddingLeft: PAGE_PADDING + insets.left, paddingRight: PAGE_PADDING + insets.right }}
+        >
           {query.data ? (
             <DashboardBody data={query.data} />
           ) : query.isError ? (

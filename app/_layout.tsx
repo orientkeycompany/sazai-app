@@ -25,6 +25,7 @@ import { AppActionSheet } from "@/components/ui/AppActionSheet";
 import { DialogHost } from "@/components/ui/DialogHost";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { findLanguage } from "@/l10n/languages";
+import { restoreQueryCache, startQueryCachePersist } from "@/data/query/persistCache";
 import { rememberPath, useOAuthStore } from "@/state/oauthStore";
 import { useSessionStore } from "@/state/sessionStore";
 
@@ -42,6 +43,24 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+/** Warm start: paints workspace summaries from the last session while they refetch (see persistCache). */
+function PersistQueryCache() {
+  const userId = useSessionStore((s) => (s.status === "authenticated" ? (s.user?.id ?? null) : null));
+  useEffect(() => {
+    if (userId == null) return;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void restoreQueryCache(queryClient, userId).finally(() => {
+      if (!cancelled) stop = startQueryCachePersist(queryClient, userId);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [userId]);
+  return null;
+}
 
 function RootNavigator() {
   const { i18n } = useTranslation();
@@ -229,6 +248,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
+          <PersistQueryCache />
           <RootNavigator />
         </QueryClientProvider>
       </SafeAreaProvider>

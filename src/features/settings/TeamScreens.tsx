@@ -31,6 +31,8 @@ import {
 } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
+import { metaLine } from "@/core/utils/bidi";
+import { roleLabel } from "@/features/settings/roles";
 
 type Member = TeamOverview["members"][number];
 type Invitation = TeamOverview["invitations"][number];
@@ -155,7 +157,7 @@ function MemberSheet({
             </>
           ) : (
             <Text className="font-sans text-[14px] text-muted">
-              {member?.role === "owner" ? t("roleOwner") : member?.role}
+              {member ? roleLabel(member.role, t) : null}
             </Text>
           )}
         </ScrollView>
@@ -394,7 +396,7 @@ export function TeamScreen() {
                         key={m.user_id}
                         title={m.is_current_user ? `${m.name} · ${t("ctYou")}` : m.name}
                         subtitle={`${m.email} · ${m.channel_access == null ? t("ctSeesAll") : t("ctChannelCount", { count: m.channel_access.length })}`}
-                        trailing={<Pill label={m.role === "owner" ? t("roleOwner") : m.role === "admin" ? t("ctRoleAdmin") : t("ctRoleMember")} />}
+                        trailing={<Pill label={roleLabel(m.role, t)} />}
                         chevron
                         onPress={() => setSelected(m)}
                       />
@@ -414,7 +416,7 @@ export function TeamScreen() {
                   >
                   <ListRow
                     title={inv.email}
-                    subtitle={inv.inviter_name ? t("ctInvitedBy", { name: inv.inviter_name }) : inv.role}
+                    subtitle={inv.inviter_name ? t("ctInvitedBy", { name: inv.inviter_name }) : roleLabel(inv.role, t)}
                     trailing={<Pill label={t("ctRevoke")} tone="warning" />}
                     onPress={team.permissions?.can_manage_members ? () => setRevoking(inv) : undefined}
                   />
@@ -518,7 +520,7 @@ export function DeliveryScreen() {
       header={(d) => <DeliveryHeader data={d} />}
       describe={(z, d) => ({
         title: z.name,
-        subtitle: [`${z.fee} ${d.currency}`, z.estimated_time].filter(Boolean).join(" · "),
+        subtitle: metaLine([`${z.fee} ${d.currency}`, z.estimated_time]),
         pill: z.is_active ? undefined : { label: t("deliveryZoneOff"), tone: "warning" },
       })}
       fields={() => [

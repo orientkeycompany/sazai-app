@@ -3,9 +3,10 @@ import * as Sharing from "expo-sharing";
 import { Download } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { FilterChips } from "@/components/ui/FilterChips";
@@ -14,7 +15,7 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { cn } from "@/core/utils/cn";
-import { money } from "@/core/utils/money";
+import { formatNumber, isolateLtr, money } from "@/core/utils/money";
 import { analyticsApi } from "@/data/api/analyticsApi";
 import { ANALYTICS_RANGES, type Analytics, type AnalyticsRange } from "@/data/models/analytics";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
@@ -25,8 +26,9 @@ import { useThemeColors } from "@/features/settings/theme";
 import { ErrorState, SectionLabel } from "@/features/settings/ui";
 import Animated from "react-native-reanimated";
 import { dockBottomPadding, useDockScroll } from "@/core/ui/dockScroll";
+import { useAppearanceStore } from "@/features/settings/appearanceStore";
 
-const pct = (v: number) => `${Math.round(v * 10) / 10}%`;
+const pct = (v: number) => isolateLtr(`${Math.round(v * 10) / 10}%`);
 
 function duration(seconds: number | null, t: TFunction): string {
   if (seconds == null) return "—";
@@ -35,13 +37,34 @@ function duration(seconds: number | null, t: TFunction): string {
   return t("anHours", { count: Math.round((seconds / 3600) * 10) / 10 });
 }
 
-function Kpi({ label, value, diff }: { label: string; value: string; diff?: number }) {
+/** A figure card: numbers (`amount` + `format`) count to their value, text (`value`) renders as is. */
+function Kpi({
+  label,
+  value,
+  amount,
+  format,
+  diff,
+}: {
+  label: string;
+  value?: string;
+  amount?: number;
+  format?: (n: number) => string;
+  diff?: number;
+}) {
+  // Two cards per row on phones, three on wide screens (tablets, landscape, unfolded).
+  const wide = useWindowDimensions().width >= 720;
   return (
-    <GlassSurface variant="card" className="min-w-[46%] flex-1 gap-1 px-3.5 py-3">
+    <GlassSurface variant="card" style={{ minWidth: wide ? "31%" : "46%" }} className="flex-1 gap-1 px-3.5 py-3">
       <Text className="font-sans text-[12.5px] text-muted">
         {label}
       </Text>
-      <Text className="font-sans-bold text-[20px] text-ink">{value}</Text>
+      {amount !== undefined && format ? (
+        <RollingNumber value={amount} format={format} minimumFontScale={0.7} style={{ fontVariant: ["tabular-nums"] }} className="font-sans-bold text-[20px] text-ink" />
+      ) : (
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="font-sans-bold text-[20px] text-ink">
+          {value}
+        </Text>
+      )}
       {diff !== undefined ? (
         <Text className={cn("font-sans-medium text-[12px]", diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-faint")}>
           {diff > 0 ? "+" : ""}
@@ -84,6 +107,9 @@ function Row({ title, sub, value }: { title: string; sub?: string; value: string
 function Report({ data }: { data: Analytics }) {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
+  // The green accent would draw both lines in near-identical greens: use blue for "resolved" then.
+  const resolvedColor = useAppearanceStore((st) => st.accent) === "emerald" ? colors.info : colors.success;
+  const count = (n: number) => formatNumber(n, i18n.language);
   const o = data.overview;
   const labels = data.timeline.map((d) => d.date);
   const s = data.sales;
@@ -91,11 +117,11 @@ function Report({ data }: { data: Analytics }) {
   return (
     <>
       <View className="flex-row flex-wrap gap-2">
-        <Kpi label={t("anConversations")} value={String(o.totalConversations)} diff={o.totalConversationsDiff} />
-        <Kpi label={t("anResolved")} value={String(o.resolvedConversations)} diff={o.resolvedConversationsDiff} />
-        <Kpi label={t("anResolutionRate")} value={pct(o.resolutionRatePct)} diff={o.resolutionRateDiff} />
+        <Kpi label={t("anConversations")} amount={o.totalConversations} format={count} diff={o.totalConversationsDiff} />
+        <Kpi label={t("anResolved")} amount={o.resolvedConversations} format={count} diff={o.resolvedConversationsDiff} />
+        <Kpi label={t("anResolutionRate")} amount={o.resolutionRatePct} format={pct} diff={o.resolutionRateDiff} />
         <Kpi label={t("anFirstResponse")} value={duration(o.medianFirstResponseSeconds, t)} />
-        <Kpi label={t("anAiHandled")} value={pct(o.aiHandlingRatePct)} />
+        <Kpi label={t("anAiHandled")} amount={o.aiHandlingRatePct} format={pct} />
         <Kpi label={t("anCsat")} value={data.csat.average != null ? `${data.csat.average}/5` : "—"} />
       </View>
 
@@ -106,7 +132,7 @@ function Report({ data }: { data: Analytics }) {
             summary={t("anChartSummary", { total: o.totalConversations })}
             series={[
               { label: t("anConversations"), color: colors.brand, values: data.timeline.map((d) => d.conversations) },
-              { label: t("anResolved"), color: colors.success, values: data.timeline.map((d) => d.resolved) },
+              { label: t("anResolved"), color: resolvedColor, values: data.timeline.map((d) => d.resolved) },
             ]}
           />
         </Card>
@@ -150,8 +176,8 @@ function Report({ data }: { data: Analytics }) {
       {s.hasOrders ? (
         <Card title={t("anSales")}>
           <View className="flex-row flex-wrap gap-2">
-            <Kpi label={t("anRevenue")} value={money(s.revenue, s.currency, i18n.language)} diff={s.revenueDiff} />
-            <Kpi label={t("anOrders")} value={String(s.orders)} diff={s.ordersDiff} />
+            <Kpi label={t("anRevenue")} amount={s.revenue} format={(n) => money(n, s.currency, i18n.language)} diff={s.revenueDiff} />
+            <Kpi label={t("anOrders")} amount={s.orders} format={count} diff={s.ordersDiff} />
           </View>
           <Row title={t("anAverageOrder")} value={money(s.averageOrder, s.currency, i18n.language)} />
           <Row title={t("anAiOrders")} value={pct(s.aiOrderSharePct)} />
@@ -223,8 +249,8 @@ export function AnalyticsScreen() {
   });
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[640px] flex-row items-center gap-3 px-5 pt-4 pb-3">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-row items-center gap-3 px-5 pt-4 pb-3">
         <Text accessibilityRole="header" className="flex-1 font-sans-bold text-[24px] text-ink">
           {t("tabAnalytics")}
         </Text>
@@ -244,7 +270,7 @@ export function AnalyticsScreen() {
         onScroll={onDockScroll}
         scrollEventThrottle={16}
         style={{ flex: 1 }}
-        contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 16, paddingHorizontal: 20, paddingTop: 0, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
+        contentContainerStyle={{ width: "100%", gap: 16, paddingHorizontal: 20, paddingTop: 0, paddingBottom: dockBottomPadding(dockInsets.bottom) }}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
       >
         <PlanGate>

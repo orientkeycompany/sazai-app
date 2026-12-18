@@ -35,7 +35,8 @@ function Axis({ labels }: { labels: string[] }) {
   // First, middle and last label keep the axis legible at any range.
   const picks = labels.length < 3 ? labels : [labels[0], labels[Math.floor(labels.length / 2)], labels[labels.length - 1]];
   return (
-    <View className="flex-row justify-between">
+    // The plot always runs oldest to newest left to right, so the labels must not flip in right-to-left languages.
+    <View className="flex-row justify-between" style={{ direction: "ltr" }}>
       {picks.map((l, i) => (
         <Text key={`${l}-${i}`} className="font-sans text-[12px] leading-[18px] text-muted">
           {l}

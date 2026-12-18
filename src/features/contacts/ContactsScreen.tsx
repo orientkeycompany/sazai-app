@@ -14,6 +14,7 @@ import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { ContactListSkeleton } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { metaLine } from "@/core/utils/bidi";
 import { useFilterDim, usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import Animated from "react-native-reanimated";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
@@ -135,9 +136,7 @@ const ContactRow = memo(function ContactRow({
   const { t } = useTranslation();
   const name = item.full_name || item.phone || t("ctcUnnamed");
   const actions = editDeleteActions(t, canManage ? () => onEdit(item) : undefined, canDelete ? () => onDelete(item) : undefined);
-  const meta = [item.phone, item.conversations_count ? t("ctcChats", { count: item.conversations_count }) : null, item.tags.slice(0, 2).join(", ")]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = metaLine([item.phone, item.conversations_count ? t("ctcChats", { count: item.conversations_count }) : null, item.tags.slice(0, 2).join(", ")]);
   return (
     <SwipeRow actions={actions}>
       <GlassSurface variant="card" className="flex-row items-center">
@@ -241,7 +240,7 @@ export function ContactsScreen() {
     >
       <View className="gap-3 pb-3">
         <SearchField value={searchText} onChange={setSearchText} placeholder={t("ctcSearchHint")} />
-        <FilterChips chips={chips} value={tab} onChange={setTab} />
+        <FilterChips chips={chips} value={tab} onChange={setTab} maxVisible={3} />
         <TopProgressBar visible={query.isPlaceholderData} />
       </View>
       {query.data && !swapping ? (
@@ -252,6 +251,9 @@ export function ContactsScreen() {
           ItemSeparatorComponent={ListSeparator}
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
           keyboardDismissMode="on-drag"
           style={filterDim}
           pointerEvents={query.isPlaceholderData ? "none" : "auto"}

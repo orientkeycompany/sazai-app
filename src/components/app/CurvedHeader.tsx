@@ -100,8 +100,8 @@ export const CurvedHeader = memo(function CurvedHeader({
         </Svg>
       </View>
 
-      <SafeAreaView edges={["top"]} onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}>
-        <View className="mx-auto w-full max-w-[1080px] px-5 pt-2 pb-10">
+      <SafeAreaView edges={["top", "left", "right"]} onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}>
+        <View className="w-full px-5 pt-2 pb-10">
           <View className="flex-row items-center gap-3">
             <AnimatedPressable
               onPress={() => router.push("/(app)/(tabs)/settings")}

@@ -3,6 +3,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryKey,
 } from "@tanstack/react-query";
 import { useCallback } from "react";
@@ -57,7 +58,7 @@ export function useWorkspaceQuery<T>(key: [string, ...Part[]], fn: () => Promise
 export function useWorkspaceInfinite<P extends CursorPage<unknown>>(
   key: [string, ...Part[]],
   fn: (cursor: string | undefined) => Promise<P>,
-  opts: QueryOpts = {},
+  opts: QueryOpts<InfiniteData<P, string | undefined>> = {},
 ) {
   const workspaceId = useWorkspaceId();
   const [name, ...parts] = key;
@@ -69,6 +70,10 @@ export function useWorkspaceInfinite<P extends CursorPage<unknown>>(
     enabled: Boolean(workspaceId) && (opts.enabled ?? true),
     staleTime: opts.staleTime ?? 5 * 60_000,
     gcTime: 30 * 60_000,
+    refetchInterval:
+      typeof opts.refetchInterval === "function"
+        ? (q) => (opts.refetchInterval as (d: InfiniteData<P, string | undefined> | undefined) => number | false)(q.state.data)
+        : opts.refetchInterval,
     placeholderData: samePlaceholder(workspaceId, opts.keepPrevious),
   });
 }

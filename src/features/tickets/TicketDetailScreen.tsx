@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
+import { metaLine } from "@/core/utils/bidi";
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { PlanGate } from "@/components/app/PlanGate";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LabeledField } from "@/components/ui/LabeledField";
@@ -25,6 +27,7 @@ export function TicketDetailScreen({ id }: { id: number }) {
   const locked = usePlanLocked();
   const [note, setNote] = useState("");
   const query = useWorkspaceQuery(["ticket", id], () => ticketsApi.show(id), { staleTime: 15_000, enabled: !locked });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const update = useWorkspaceMutation({
     mutationFn: (patch: Parameters<typeof ticketsApi.update>[1]) => ticketsApi.update(id, patch),
     invalidate: ["ticket", "tickets"],
@@ -47,7 +50,7 @@ export function TicketDetailScreen({ id }: { id: number }) {
         <ScrollView
           contentContainerClassName="gap-4 pb-12"
           keyboardShouldPersistTaps="handled"
-          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} />}
         >
           {d && tk ? (
             <>
@@ -59,7 +62,7 @@ export function TicketDetailScreen({ id }: { id: number }) {
                   {tk.sla_status ? <Pill label={t(`tktSla_${tk.sla_status}`, { defaultValue: tk.sla_status })} tone={tk.sla_status === "breached" ? "danger" : "neutral"} /> : null}
                 </View>
                 <Text className="font-sans text-[13px] text-muted">
-                  {[tk.contact_name, tk.created_at ? timeAgo(tk.created_at, t, i18n.language) : null].filter(Boolean).join(" · ")}
+                  {metaLine([tk.contact_name, tk.created_at ? timeAgo(tk.created_at, t, i18n.language) : null])}
                 </Text>
                 {tk.description ? <Text className="font-sans text-[14.5px] leading-[22px] text-text2">{tk.description}</Text> : null}
                 {tk.conversation_id ? (
@@ -119,7 +122,7 @@ export function TicketDetailScreen({ id }: { id: number }) {
                     {d.activities.map((a, i) => (
                       <View key={a.id} className={`gap-1 py-3 ${i ? "border-t border-border" : ""}`}>
                         <Text className="font-sans text-[12.5px] text-muted">
-                          {[a.author ?? t("tktSystem"), a.created_at ? timeAgo(a.created_at, t, i18n.language) : null].filter(Boolean).join(" · ")}
+                          {metaLine([a.author ?? t("tktSystem"), a.created_at ? timeAgo(a.created_at, t, i18n.language) : null])}
                         </Text>
                         <Text className="font-sans text-[14px] leading-[21px] text-ink">{a.body || t(`tktActivity_${a.type}`, { defaultValue: a.type })}</Text>
                       </View>

@@ -53,6 +53,16 @@ function detectLanHost(options: {
   );
 }
 
+/**
+ * Production unless the build is a dev bundle or explicitly "dev"/"staging". A release build with a
+ * mistyped `EXPO_PUBLIC_APP_ENV` (for example "pro") therefore still gets the HTTPS-only rules.
+ */
+export function isProductionEnv(appEnv: string, isDev: boolean): boolean {
+  const name = appEnv.trim().toLowerCase();
+  if (name === "prod" || name === "production") return true;
+  return !isDev && name !== "dev" && name !== "development" && name !== "staging";
+}
+
 function parseBool(value: string | undefined, fallback = false): boolean {
   if (!value) return fallback;
   const normalized = value.trim().toLowerCase();
@@ -87,7 +97,7 @@ export function resolveApiBaseUrl(options: ResolveApiUrlOptions = {}): string {
     "auto"
   ).trim();
 
-  if (appEnv === "prod") {
+  if (isProductionEnv(appEnv, isDev)) {
     const target =
       configured && configured !== "auto" ? configured.replace(/\/+$/, "") : prodUrl;
     if (!target.startsWith("https://")) {
@@ -126,7 +136,7 @@ export function resolveReverbHost(
     "auto"
   ).trim();
 
-  if (appEnv === "prod") {
+  if (isProductionEnv(appEnv, isDev)) {
     return configured && configured !== "auto"
       ? configured
       : DEFAULT_PROD_REVERB_HOST;
@@ -144,7 +154,7 @@ export const env = {
     return process.env.EXPO_PUBLIC_APP_ENV ?? (__DEV__ ? "dev" : "prod");
   },
   get isProd(): boolean {
-    return env.appEnv === "prod";
+    return isProductionEnv(env.appEnv, typeof __DEV__ !== "undefined" ? __DEV__ : false);
   },
   get apiBaseUrl(): string {
     return resolveApiBaseUrl();

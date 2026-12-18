@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
+import { metaLine } from "@/core/utils/bidi";
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonBox } from "@/components/ui/Skeleton";
@@ -19,6 +21,7 @@ export function CampaignDetailScreen({ id }: { id: number }) {
     // Live progress only while it sends.
     refetchInterval: (d) => (d?.status === "processing" ? 10_000 : false),
   });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const cancel = useWorkspaceMutation({
     mutationFn: () => campaignsApi.cancel(id),
     invalidate: ["campaign", "campaigns", "campaigns-summary"],
@@ -30,16 +33,14 @@ export function CampaignDetailScreen({ id }: { id: number }) {
     <SettingsPage title={c?.name ?? t("navCampaigns")} scroll={false} fallback="/campaigns">
       <ScrollView
         contentContainerClassName="gap-4 pb-12"
-        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} />}
       >
         {c ? (
           <>
             <GlassSurface variant="card" className="gap-3 p-4">
               <View className="flex-row items-center gap-2">
                 <Text className="flex-1 font-sans text-[13px] text-muted">
-                  {[c.template_name, c.created_at ? timeAgo(c.created_at, t, i18n.language) : null, t(`cmpSegment_${c.segment}`, { defaultValue: c.segment })]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {metaLine([c.template_name, c.created_at ? timeAgo(c.created_at, t, i18n.language) : null, t(`cmpSegment_${c.segment}`, { defaultValue: c.segment })])}
                 </Text>
                 <Pill label={t(statusKey(c.status), { defaultValue: c.status })} tone={campaignTone(c.status)} />
               </View>
@@ -55,9 +56,9 @@ export function CampaignDetailScreen({ id }: { id: number }) {
             />
             <StatRow
               cells={[
-                { label: t("cmpDelivered"), value: `${Math.round(c.delivery_rate)}%` },
-                { label: t("cmpRead"), value: `${Math.round(c.read_rate)}%` },
-                { label: t("cmpReplyRate"), value: `${Math.round(c.reply_rate)}%` },
+                { label: t("cmpDelivered"), value: Math.round(c.delivery_rate), unit: "percent" as const },
+                { label: t("cmpRead"), value: Math.round(c.read_rate), unit: "percent" as const },
+                { label: t("cmpReplyRate"), value: Math.round(c.reply_rate), unit: "percent" as const },
               ]}
             />
             {c.can_cancel ? (

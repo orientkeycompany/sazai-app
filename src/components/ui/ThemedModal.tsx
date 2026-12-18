@@ -2,7 +2,7 @@ import { VariableContextProvider } from "nativewind";
 import { useEffect, useId, type ComponentProps } from "react";
 import { Modal, View } from "react-native";
 
-import { DialogOverlay } from "@/components/ui/DialogHost";
+import { DialogOverlay } from "@/components/ui/DialogOverlay";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { useThemeVars } from "@/features/settings/theme";
 import { useTranslation } from "react-i18next";

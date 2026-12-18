@@ -12,6 +12,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { ListFooterSkeleton, ProductListSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
 import { editDeleteActions, openRowMenu, RowMenuButton, SwipeRow, type RowAction } from "@/components/ui/SwipeRow";
+import { metaLine } from "@/core/utils/bidi";
 import { confirmNative } from "@/core/ui/confirm";
 import { rtlInputStyle } from "@/core/ui/rtlScroll";
 import { cn } from "@/core/utils/cn";
@@ -20,6 +21,7 @@ import type { CursorPage } from "@/data/api/cursor";
 import { productsApi } from "@/data/api/productsApi";
 import { STOCK_FILTERS, type Product, type ProductSummary, type StockFilter } from "@/data/models/commerce";
 import { useWorkspaceInfinite, useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
+import { useDebounced } from "@/features/crm/ui";
 import { ImportSheet } from "@/features/products/ImportSheet";
 import { ProductFormSheet } from "@/features/products/ProductFormSheet";
 import { Chip } from "@/features/settings/CrudScreen";
@@ -82,7 +84,7 @@ const ProductRow = memo(function ProductRow({
           {item.name}
         </Text>
         <Text className="font-sans text-[13px] text-muted">
-          {[price, item.category, item.sku].filter(Boolean).join(" · ")}
+          {metaLine([price, item.category, item.sku])}
         </Text>
       </View>
       {pill && pillLabel ? <Pill label={pillLabel} tone={pill.tone} /> : null}
@@ -152,17 +154,13 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
   const isRtl = useIsRtl();
   const locked = usePlanLocked();
   const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [stock, setStock] = useState<StockFilter>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [form, setForm] = useState<{ product: Product | null } | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchText.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  const search = useDebounced(searchText);
 
   const summary = useWorkspaceQuery(["products-summary"], productsApi.summary, { enabled: !locked });
   const query = useWorkspaceInfinite<CursorPage<Product>>(
@@ -272,6 +270,9 @@ export function ProductsScreen({ openNew = false }: { openNew?: boolean }) {
             ItemSeparatorComponent={Separator}
             onEndReached={onEnd}
             onEndReachedThreshold={0.4}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
             style={filterDim}
               pointerEvents={query.isPlaceholderData ? "none" : "auto"}
               keyboardDismissMode="on-drag"

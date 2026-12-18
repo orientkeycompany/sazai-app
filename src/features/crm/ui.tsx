@@ -3,6 +3,8 @@ import { memo, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Text, TextInput, View } from "react-native";
 
+import { RollingNumber } from "@/components/ui/RollingNumber";
+import { formatNumber, formatPercent } from "@/core/utils/money";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { ListFooterSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
@@ -11,7 +13,7 @@ import { useThemeColors } from "@/features/settings/theme";
 import { useIsRtl } from "@/features/settings/ui";
 
 /** Value that settles `ms` after the last change (search boxes). */
-export function useDebounced(value: string, ms = 300): string {
+export function useDebounced(value: string, ms = 400): string {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(value.trim()), ms);
@@ -55,8 +57,16 @@ export const SearchField = memo(function SearchField({
   );
 });
 
-/** Row of small stat cards; skeletons until `cells` exist. */
-export const StatRow = memo(function StatRow({ cells }: { cells: { label: string; value: string | number }[] | null }) {
+export interface StatCell {
+  label: string;
+  value: string | number;
+  /** Number cells count up and format with Latin digits; "percent" appends %. */
+  unit?: "percent";
+}
+
+/** Row of small stat cards; skeletons until `cells` exist. Numeric values count to their figure. */
+export const StatRow = memo(function StatRow({ cells }: { cells: StatCell[] | null }) {
+  const { i18n } = useTranslation();
   if (!cells) {
     return (
       <View className="flex-row gap-2">
@@ -70,9 +80,19 @@ export const StatRow = memo(function StatRow({ cells }: { cells: { label: string
     <View className="flex-row gap-2">
       {cells.map((cell) => (
         <GlassSurface key={cell.label} variant="card" className="flex-1 gap-0.5 px-3 py-2.5">
-          <Text style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[17px] text-ink">
-            {cell.value}
-          </Text>
+          {typeof cell.value === "number" ? (
+            <RollingNumber
+              value={cell.value}
+              format={(n) => (cell.unit === "percent" ? formatPercent(n, i18n.language) : formatNumber(n, i18n.language))}
+              minimumFontScale={0.7}
+              style={{ fontVariant: ["tabular-nums"] }}
+              className="font-num-semibold text-[17px] text-ink"
+            />
+          ) : (
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontVariant: ["tabular-nums"] }} className="font-num-semibold text-[17px] text-ink">
+              {cell.value}
+            </Text>
+          )}
           <Text className="font-sans text-[12px] leading-[16px] text-muted">
             {cell.label}
           </Text>

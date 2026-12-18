@@ -2,9 +2,11 @@ import * as PushNotifications from "expo-notifications";
 import { router, type Href } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
 import { registerPush } from "@/core/push/push";
-import { notificationsApi, type NotificationFilters } from "@/data/api/notificationsApi";
+import { notificationsApi, type NotificationFilters, type NotificationPage } from "@/data/api/notificationsApi";
+import type { AppNotification } from "@/data/models/notifications";
 import { realtimeApi } from "@/data/api/realtimeApi";
 import { NotificationTargetSchema, type NotificationTarget } from "@/data/models/notifications";
 import { useWorkspaceId, useWorkspaceInfinite, useWorkspaceQuery } from "@/data/query/workspaceQuery";
@@ -25,6 +27,34 @@ export function useNotifications(filters: NotificationFilters) {
     (cursor) => notificationsApi.list(filters, cursor),
     { keepPrevious: true },
   );
+}
+
+type NotificationPages = InfiniteData<NotificationPage, string | undefined>;
+
+/**
+ * Optimistically marks one notification (or all, with `id === null`) read in every cached list of the
+ * workspace: stamps `read_at`, lowers the account-wide unread count shown on the chips, and drops read
+ * rows from the Unread lists so tabs and rows agree at once. The refetch that follows confirms it.
+ */
+export function patchNotificationsRead(queryClient: QueryClient, workspaceId: number | null, id: string | null) {
+  const now = new Date().toISOString();
+  const caches = queryClient.getQueriesData<NotificationPages>({ queryKey: ["notifications", workspaceId ?? 0] });
+  for (const [key, data] of caches) {
+    if (!data) continue;
+    const unreadOnly = Boolean((key[2] as { unread?: boolean } | undefined)?.unread);
+    queryClient.setQueryData<NotificationPages>(key, {
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        // The row may not be loaded in this cache, so a single read lowers the count by one anyway.
+        unreadCount: id === null ? 0 : Math.max(0, page.unreadCount - 1),
+        items: page.items.flatMap((n) => {
+          if (id !== null && n.id !== id) return [n];
+          return unreadOnly ? [] : [{ ...n, read_at: n.read_at ?? now }];
+        }),
+      })),
+    });
+  }
 }
 
 /** In-app screen a notification opens, or null when there is none. */

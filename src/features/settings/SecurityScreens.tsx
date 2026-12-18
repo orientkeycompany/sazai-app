@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { LogOut } from "lucide-react-native";
 import { Share, Text, View } from "react-native";
 
+import { metaLine } from "@/core/utils/bidi";
+import { formatDateTime } from "@/core/utils/time";
 import { AppSheet } from "@/components/ui/AppSheet";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -30,8 +32,9 @@ import {
 } from "@/features/settings/ui";
 import { useSessionStore } from "@/state/sessionStore";
 import { showToast } from "@/state/toastStore";
+import { roleLabel } from "@/features/settings/roles";
 
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : "");
+const when = (iso?: string | null) => formatDateTime(iso);
 const open = (href: string) => () => router.push(href as Href);
 
 /* ---------------- Security (password + phone factor) ---------------- */
@@ -176,7 +179,7 @@ export function SessionsScreen() {
                 >
                 <ListRow
                   title={s.is_current ? `${s.device} · ${t("thisDevice")}` : s.device}
-                  subtitle={[s.ip_address, s.is_current ? t("activeNow") : when(s.last_active)].filter(Boolean).join(" · ")}
+                  subtitle={metaLine([s.ip_address, s.is_current ? t("activeNow") : when(s.last_active)])}
                   trailing={s.is_current ? <Pill label={t("current")} tone="success" /> : undefined}
                   onPress={s.is_current ? undefined : () => setTarget(s)}
                 />
@@ -327,7 +330,7 @@ export function SecurityCenterScreen() {
               <SectionLabel text={t("secTeamAccess")} />
               <RowGroup>
                 {d.members.map((m) => (
-                  <ListRow key={m.email} title={m.name} subtitle={m.email} trailing={<Pill label={m.role} />} />
+                  <ListRow key={m.email} title={m.name} subtitle={m.email} trailing={<Pill label={roleLabel(m.role, t)} />} />
                 ))}
                 <ListRow title={t("setTeam")} chevron onPress={open("/(app)/settings/team")} />
               </RowGroup>

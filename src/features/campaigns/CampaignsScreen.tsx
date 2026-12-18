@@ -12,6 +12,8 @@ import { LabeledField } from "@/components/ui/LabeledField";
 import { SazButton } from "@/components/ui/SazButton";
 import { CampaignListSkeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { TopProgressBar } from "@/components/ui/TopProgressBar";
+import { metaLine } from "@/core/utils/bidi";
+import { isolateLtr } from "@/core/utils/money";
 import { usePullRefresh, useSwapSkeleton } from "@/core/ui/filterLoading";
 import { RowMenuButton, SwipeRow } from "@/components/ui/SwipeRow";
 import { timeAgo } from "@/core/utils/time";
@@ -65,7 +67,7 @@ const CampaignRow = memo(function CampaignRow({ item }: { item: Campaign }) {
               {item.name}
             </Text>
             <Text className="font-sans text-[13px] text-muted">
-              {[item.template_name, when ? timeAgo(when, t, i18n.language) : null, t("cmpRecipients", { count: item.total_recipients })].filter(Boolean).join(" · ")}
+              {metaLine([item.template_name, when ? timeAgo(when, t, i18n.language) : null, t("cmpRecipients", { count: item.total_recipients })])}
             </Text>
           </View>
           <Pill label={t(statusKey(item.status), { defaultValue: item.status })} tone={campaignTone(item.status)} />
@@ -119,8 +121,8 @@ function CampaignList() {
               s
                 ? [
                     { label: t("cmpSent"), value: s.total_sent },
-                    { label: t("cmpReplyRate"), value: `${s.reply_rate}%` },
-                    { label: t("cmpLeftThisMonth"), value: `${s.monthly_remaining}/${s.monthly_limit}` },
+                    { label: t("cmpReplyRate"), value: s.reply_rate, unit: "percent" as const },
+                    { label: t("cmpLeftThisMonth"), value: isolateLtr(`${s.monthly_remaining}/${s.monthly_limit}`) },
                   ]
                 : null
             }
@@ -130,6 +132,7 @@ function CampaignList() {
             chips={CAMPAIGN_STATUSES.map((k) => ({ key: k, label: k === "all" ? t("inbFolderAll") : t(statusKey(k)) }))}
             value={status}
             onChange={setStatus}
+            maxVisible={3}
           />
           <TopProgressBar visible={query.isPlaceholderData} />
         </View>
@@ -214,7 +217,7 @@ const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Templa
         <Text className="font-sans text-[13px] leading-[19px] text-muted">
           {item.body}
         </Text>
-        <Text className="font-sans text-[12px] text-faint">{[item.category, item.language].filter(Boolean).join(" · ")}</Text>
+        <Text className="font-sans text-[12px] text-faint">{metaLine([item.category, item.language])}</Text>
         {item.rejected_reason ? <Text className="font-sans text-[12.5px] text-danger">{item.rejected_reason}</Text> : null}
       </View>
       <RowMenuButton title={item.name} actions={actions} />
@@ -226,6 +229,7 @@ const TemplateRow = memo(function TemplateRow({ item, onSubmit }: { item: Templa
 function TemplateList({ creating, onCloseCreate }: { creating: boolean; onCloseCreate: () => void }) {
   const { t } = useTranslation();
   const query = useWorkspaceInfinite<CursorPage<Template>>(["templates"], (cursor) => templatesApi.list(cursor), { staleTime: 60_000 });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const submit = useWorkspaceMutation({ mutationFn: (tpl: Template) => templatesApi.submit(tpl.id), invalidate: ["templates"], success: t("tplSubmitted") });
   const onSubmit = useCallback((tpl: Template) => submit.mutate(tpl), [submit]);
@@ -238,7 +242,7 @@ function TemplateList({ creating, onCloseCreate }: { creating: boolean; onCloseC
         ItemSeparatorComponent={ListSeparator}
         contentContainerClassName="pb-12"
         onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && void query.fetchNextPage()}
-        refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={onRefresh} />}
         ListEmptyComponent={
           query.data ? (
             <EmptyState title={t("tplEmptyTitle")} body={t("tplEmptyBody")} />

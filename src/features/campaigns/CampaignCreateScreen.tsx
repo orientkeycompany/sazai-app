@@ -48,7 +48,7 @@ export function CampaignCreateScreen() {
       fallback="/campaigns"
       footer={
         data && data.templates.length ? (
-          <View className="mx-auto w-full max-w-[640px] border-t border-divider bg-page px-5 pt-3">
+          <View className="w-full border-t border-divider bg-page px-5 pt-3">
             <SazButton label={t("cmpLaunch")} loading={launch.isPending} disabled={!ready} onPress={confirmLaunch} />
           </View>
         ) : undefined

@@ -18,7 +18,10 @@ import { cn } from "@/core/utils/cn";
 import { timeAgo } from "@/core/utils/time";
 import { inboxApi, type ConversationPage } from "@/data/api/inboxApi";
 import { CHANNEL_TYPES, INBOX_FOLDERS, type Conversation, type InboxFolder } from "@/data/models/inbox";
-import { useWorkspaceInfinite } from "@/data/query/workspaceQuery";
+import { useQueryClient } from "@tanstack/react-query";
+import type { Badges } from "@/data/models/notifications";
+import { useWorkspaceId, useWorkspaceInfinite, workspaceKey } from "@/data/query/workspaceQuery";
+import { useDebounced } from "@/features/crm/ui";
 import { channelLabel, ContactAvatar } from "@/features/inbox/channels";
 import { NewChatSheet } from "@/features/inbox/NewChatSheet";
 import { useThemeColors } from "@/features/settings/theme";
@@ -33,7 +36,8 @@ const FOLDER_LABEL: Record<InboxFolder, string> = {
   mine: "inbFolderMine",
   unassigned: "inbFolderUnassigned",
   unread: "inbFolderUnread",
-  waiting: "inbFolderWaiting",
+  // Same words as the Home task, so the tab badge, this chip and Home all name one number.
+  waiting: "waitingForYou",
   ai: "inbFolderAi",
   human: "inbFolderHuman",
   closed: "inbFolderClosed",
@@ -128,7 +132,6 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   const [folder, setFolder] = useState<InboxFolder>(initialFolder ?? "all");
   const [channel, setChannel] = useState("all");
   const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
   const [channelPicker, setChannelPicker] = useState(false);
   const [newChat, setNewChat] = useState(false);
 
@@ -136,10 +139,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
     if (initialFolder) setFolder(initialFolder);
   }, [initialFolder]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchText.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  const search = useDebounced(searchText);
 
   const query = useWorkspaceInfinite<ConversationPage>(
     ["inbox", { folder, channel, search }],
@@ -148,6 +148,17 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   );
   const { pulling, onRefresh } = usePullRefresh(query.refetch);
   const counts = query.data?.pages[0]?.counts ?? null;
+
+  // One number for "waiting for a person": the list's counter feeds the tab badge, so they never disagree.
+  const queryClient = useQueryClient();
+  const workspaceId = useWorkspaceId();
+  const waitingCount = query.isPlaceholderData ? undefined : counts?.waiting;
+  useEffect(() => {
+    if (waitingCount == null) return;
+    queryClient.setQueryData<Badges>(workspaceKey(workspaceId, "badges"), (badges) =>
+      badges && badges.waiting_conversations !== waitingCount ? { ...badges, waiting_conversations: waitingCount } : badges,
+    );
+  }, [queryClient, workspaceId, waitingCount]);
   const filterDim = useFilterDim(query.isPlaceholderData);
   const swapping = useSwapSkeleton(query.isPlaceholderData);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
@@ -179,8 +190,8 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
   const filtered = folder !== "all" || channel !== "all" || search.length > 0;
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-page">
-      <View className="mx-auto w-full max-w-[720px] flex-1 px-5">
+    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-page">
+      <View className="w-full flex-1 px-5">
         <View className="flex-row items-center gap-3 pt-2 pb-3">
           <Text accessibilityRole="header" className="flex-1 font-sans-bold text-[24px] text-ink">
             {t("tabInbox")}
@@ -231,7 +242,7 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
           </View>
 
           <View className="pb-1">
-            <FilterChips chips={chips} value={folder} onChange={setFolder} />
+            <FilterChips chips={chips} value={folder} onChange={setFolder} maxVisible={3} />
             <TopProgressBar visible={query.isPlaceholderData} />
           </View>
 
@@ -243,6 +254,9 @@ export function InboxScreen({ initialFolder }: { initialFolder?: InboxFolder }) 
               ItemSeparatorComponent={Separator}
               onEndReached={onEnd}
               onEndReachedThreshold={0.4}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
               onScroll={onDockScroll}
               scrollEventThrottle={16}
               style={filterDim}

@@ -86,3 +86,10 @@ export const KnowledgeDocSchema = z.looseObject({
   created_at: maybe,
 });
 export type KnowledgeDoc = z.output<typeof KnowledgeDocSchema>;
+
+/** How often the knowledge list re-checks while a source is still being read; false once all are settled. */
+export const KNOWLEDGE_POLL_MS = 4_000;
+export function knowledgePollInterval(pages: { items: Pick<KnowledgeDoc, "status">[] }[] | undefined): number | false {
+  const busy = pages?.some((p) => p.items.some((d) => d.status === "pending" || d.status === "processing"));
+  return busy ? KNOWLEDGE_POLL_MS : false;
+}

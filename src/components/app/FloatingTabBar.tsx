@@ -8,7 +8,7 @@ import {
   Settings,
   ShoppingBag,
 } from "lucide-react-native";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import Animated, {
@@ -80,6 +80,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   const bottom = Math.max(insets.bottom, 10);
   // Short landscape viewports get a slimmer dock.
   const height = windowHeight < 420 ? 50 : DOCK_HEIGHT;
+  // react-native-svg on iOS does not redraw a percentage-sized canvas when its view resizes (an iPad rotation left
+  // the fade at the old width), so the fade is drawn at its measured size and redrawn when that size changes.
+  const [fade, setFade] = useState({ width: 0, height: 0 });
   
   // A tab change always reveals the dock.
   useEffect(() => {
@@ -121,17 +124,26 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
       ]}
     >
       {/* Fade behind the dock so scrolled content never shows in the gaps or collides with the icons. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: -24 }]}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id="sazDockFade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.page} stopOpacity={0} />
-              <Stop offset="0.55" stopColor={colors.page} stopOpacity={0.92} />
-              <Stop offset="1" stopColor={colors.page} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#sazDockFade)" />
-        </Svg>
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { top: -24 }]}
+        onLayout={(e) => {
+          const { width, height: h } = e.nativeEvent.layout;
+          if (width !== fade.width || h !== fade.height) setFade({ width, height: h });
+        }}
+      >
+        {fade.width > 0 ? (
+          <Svg key={`${fade.width}x${fade.height}`} width={fade.width} height={fade.height}>
+            <Defs>
+              <LinearGradient id="sazDockFade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.page} stopOpacity={0} />
+                <Stop offset="0.55" stopColor={colors.page} stopOpacity={0.92} />
+                <Stop offset="1" stopColor={colors.page} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={fade.width} height={fade.height} fill="url(#sazDockFade)" />
+          </Svg>
+        ) : null}
       </View>
       <View pointerEvents="box-none" style={{ marginHorizontal: "auto", width: "100%", maxWidth: 440, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 2, backgroundColor: "transparent", overflow: "visible" }}>
         <View style={[{ flex: 1, borderRadius: height / 2, borderCurve: "circular" }, shadow(dark)]}>

@@ -3,6 +3,8 @@ import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
+import { metaLine } from "@/core/utils/bidi";
+import { usePullRefresh } from "@/core/ui/filterLoading";
 import { PlanGate } from "@/components/app/PlanGate";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -132,7 +134,7 @@ function Body({ data, onRefresh, refreshing }: { data: ChannelsOverview; onRefre
                       {c.name}
                     </Text>
                     <Text className="font-sans text-[13px] text-muted">
-                      {[channelLabel(metaType(c.channel_type), t), c.username ?? c.account_id].filter(Boolean).join(" · ")}
+                      {metaLine([channelLabel(metaType(c.channel_type), t), c.username ?? c.account_id])}
                     </Text>
                   </View>
                   <Pill label={t(`chStatus_${c.status}`, { defaultValue: c.status })} tone={STATUS_TONE[c.status] ?? "neutral"} />
@@ -186,11 +188,12 @@ export function ChannelsScreen() {
   const { t } = useTranslation();
   const locked = usePlanLocked();
   const query = useWorkspaceQuery(["channels"], channelsApi.overview, { enabled: !locked, staleTime: 60_000 });
+  const { pulling, onRefresh } = usePullRefresh(query.refetch);
   return (
     <SettingsPage title={t("navChannels")} scroll={false} fallback="/(app)/(tabs)/home">
       <PlanGate>
         {query.data ? (
-          <Body data={query.data} refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
+          <Body data={query.data} refreshing={pulling} onRefresh={onRefresh} />
         ) : query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />
         ) : (
