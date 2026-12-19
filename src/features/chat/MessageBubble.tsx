@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { cn } from "@/core/utils/cn";
+import { isSafeWebUrl } from "@/core/utils/safeUrl";
 import { inboxApi } from "@/data/api/inboxApi";
 import type { Message } from "@/data/models/inbox";
 import { useScheme, useThemeColors } from "@/features/settings/theme";
@@ -19,6 +20,7 @@ import { showToast } from "@/state/toastStore";
 async function openMedia(url: string, fallbackName: string): Promise<void> {
   const source = await inboxApi.mediaSource(url);
   if (!source.headers) {
+    if (!isSafeWebUrl(url)) throw new Error("Blocked unsafe URL");
     await Linking.openURL(url);
     return;
   }

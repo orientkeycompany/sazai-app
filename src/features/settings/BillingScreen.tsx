@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Linking, Text, View } from "react-native";
 
 import { money } from "@/core/utils/money";
+import { isSafeWebUrl } from "@/core/utils/safeUrl";
 import { formatDate } from "@/core/utils/time";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { GroupCard } from "@/components/ui/GroupCard";
@@ -97,7 +98,7 @@ function BillingBody({ data }: { data: BillingData }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: settingsKey(workspaceId, "billing") });
 
   const open = async (url: string) => {
-    if (!url) return;
+    if (!url || !isSafeWebUrl(url)) return;
     await WebBrowser.openBrowserAsync(url);
     void refresh();
   };
