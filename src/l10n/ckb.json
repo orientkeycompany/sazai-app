@@ -66,7 +66,7 @@
   "resendCodeCooldown": "دووبارە ناردن لە {{seconds}} چرکەدا",
   "forgotResent": "کۆدێکی نوێی نوێکردنەوە نێردرا",
   "newPassword": "وشەی نهێنی نوێ",
-  "chooseNewPasswordHint": "وشەی نهێنییەکی بەهێز بۆ هەژمارەکەت هەڵبژێرە",
+  "chooseNewPasswordHint": "وشەی نهێنییەک بۆ هەژمارەکەت هەڵبژێرە",
   "resetAccountPassword": "نوێکردنەوەی وشەی نهێنی",
   "passwordResetComplete": "وشەی نهێنی نوێ کرایەوە. بە وشەی نهێنی نوێ بچۆ ژوورەوە.",
   "twoFactor": "پشتڕاستکردنەوەی دوو قۆناغی",

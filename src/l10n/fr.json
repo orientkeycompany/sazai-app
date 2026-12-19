@@ -66,7 +66,7 @@
   "resendCodeCooldown": "Renvoyer dans {{seconds}} s",
   "forgotResent": "Un nouveau code de réinitialisation a été envoyé",
   "newPassword": "Nouveau mot de passe",
-  "chooseNewPasswordHint": "Choisissez un mot de passe fort pour votre compte",
+  "chooseNewPasswordHint": "Choisissez un mot de passe pour votre compte",
   "resetAccountPassword": "Réinitialiser le mot de passe",
   "passwordResetComplete": "Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.",
   "twoFactor": "Authentification à deux facteurs",

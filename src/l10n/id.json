@@ -66,7 +66,7 @@
   "resendCodeCooldown": "Kirim ulang dalam {{seconds}} dtk",
   "forgotResent": "Kode reset baru telah dikirim",
   "newPassword": "Kata sandi baru",
-  "chooseNewPasswordHint": "Pilih kata sandi yang kuat untuk akun Anda",
+  "chooseNewPasswordHint": "Pilih kata sandi untuk akun Anda",
   "resetAccountPassword": "Reset kata sandi",
   "passwordResetComplete": "Kata sandi diperbarui. Masuk dengan kata sandi baru Anda.",
   "twoFactor": "Autentikasi dua faktor",

@@ -66,7 +66,7 @@
   "resendCodeCooldown": "Resend in {{seconds}}s",
   "forgotResent": "A new reset code has been sent",
   "newPassword": "New password",
-  "chooseNewPasswordHint": "Choose a strong password for your account",
+  "chooseNewPasswordHint": "Choose a password for your account",
   "resetAccountPassword": "Reset password",
   "passwordResetComplete": "Password updated. Sign in with your new password.",
   "twoFactor": "Two-factor authentication",

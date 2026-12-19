@@ -66,7 +66,7 @@
   "resendCodeCooldown": "{{seconds}} 秒后重新发送",
   "forgotResent": "已发送新的重置验证码",
   "newPassword": "新密码",
-  "chooseNewPasswordHint": "为你的账号选择一个强密码",
+  "chooseNewPasswordHint": "为你的账号设置一个密码",
   "resetAccountPassword": "重置密码",
   "passwordResetComplete": "密码已更新。请使用新密码登录。",
   "twoFactor": "双重认证",

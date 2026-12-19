@@ -66,7 +66,7 @@
   "resendCodeCooldown": "Reenviar en {{seconds}} s",
   "forgotResent": "Se ha enviado un nuevo código de restablecimiento",
   "newPassword": "Nueva contraseña",
-  "chooseNewPasswordHint": "Elige una contraseña segura para tu cuenta",
+  "chooseNewPasswordHint": "Elige una contraseña para tu cuenta",
   "resetAccountPassword": "Restablecer contraseña",
   "passwordResetComplete": "Contraseña actualizada. Inicia sesión con tu nueva contraseña.",
   "twoFactor": "Autenticación de dos factores",
