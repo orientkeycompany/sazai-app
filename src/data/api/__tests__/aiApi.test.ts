@@ -94,11 +94,29 @@ describe("aiApi", () => {
       ai_response_length: "balanced",
       ai_language_preference: "auto",
       business_hours: s.business_hours,
+      ai_schedule: [{ day: "monday", start: "16:00", end: "09:00" }],
     });
     const req = lastRequest(fetchMock);
     expect(req.method).toBe("PUT");
     expect(req.url).toMatch(/\/ai\/settings$/);
-    expect(req.body).toMatchObject({ system_prompt: null, faq_context: "Q", website_url: null, timezone: "UTC" });
+    expect(req.body).toMatchObject({
+      system_prompt: null,
+      faq_context: "Q",
+      website_url: null,
+      timezone: "UTC",
+      ai_schedule: [{ day: "monday", start: "16:00", end: "09:00" }],
+    });
+  });
+
+  it("reads the reply schedule and treats a missing or invalid one as 24/7", async () => {
+    mockFetch({ data: { ai_schedule: [{ day: "sunday", start: "23:00", end: "01:00" }] } });
+    expect((await aiApi.settings()).ai_schedule).toEqual([{ day: "sunday", start: "23:00", end: "01:00" }]);
+    mockFetch({ data: { ai_schedule: null } });
+    expect((await aiApi.settings()).ai_schedule).toBeNull();
+    mockFetch({ data: {} });
+    expect((await aiApi.settings()).ai_schedule).toBeNull();
+    mockFetch({ data: { ai_schedule: [{ day: "funday", start: "1", end: "2" }] } });
+    expect((await aiApi.settings()).ai_schedule).toBeNull();
   });
 
   it("runs the playground with capped history and trimmed overrides", async () => {

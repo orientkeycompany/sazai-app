@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Plus, Trash2 } from "lucide-react-native";
 import { Switch, Text, View } from "react-native";
+
+import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 
 import { PlanGate } from "@/components/app/PlanGate";
 import { GlassSurface } from "@/components/ui/GlassSurface";
@@ -10,7 +13,7 @@ import { SazButton } from "@/components/ui/SazButton";
 import { SkeletonWorkspaceEditForm } from "@/components/ui/Skeleton";
 import { aiApi, type AiSettingsInput } from "@/data/api/aiApi";
 import { settingsApi } from "@/data/api/settingsApi";
-import { WEEK_DAYS, type AiSettings, type DayHours, type WeekDay } from "@/data/models/ai";
+import { MAX_REPLY_WINDOWS, WEEK_DAYS, type AiSettings, type DayHours, type ReplyWindow, type WeekDay } from "@/data/models/ai";
 import { useWorkspaceMutation, useWorkspaceQuery } from "@/data/query/workspaceQuery";
 import { languageOptions, lengthOptions, toneOptions } from "@/features/ai/aiOptions";
 import { usePlanLocked, useSettingsQuery } from "@/features/settings/hooks";
@@ -32,7 +35,95 @@ const toInput = (s: AiSettings): AiSettingsInput => ({
   ai_response_length: s.ai_response_length,
   ai_language_preference: s.ai_language_preference,
   business_hours: s.business_hours,
+  ai_schedule: s.ai_schedule,
 });
+
+const newWindow = (day: WeekDay): ReplyWindow => ({ day, start: "08:00", end: "17:00" });
+
+/** Slot list that also keeps a stored time the half-hour grid lacks (e.g. set on the web). */
+const slotsWith = (...times: string[]) => {
+  const extra = times.filter((v) => !SLOTS.some((s) => s.value === v)).map((v) => ({ value: v, label: v }));
+  return extra.length ? [...SLOTS, ...extra].sort((a, b) => a.value.localeCompare(b.value)) : SLOTS;
+};
+
+function ReplyHours({ windows, disabled, onChange }: { windows: ReplyWindow[] | null; disabled: boolean; onChange: (next: ReplyWindow[] | null) => void }) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  // Remembers the windows while the switch is off so toggling back restores them.
+  const [draft, setDraft] = useState<ReplyWindow[]>(windows ?? [newWindow("monday")]);
+  const patch = (index: number, change: Partial<ReplyWindow>) => windows && onChange(windows.map((w, i) => (i === index ? { ...w, ...change } : w)));
+
+  return (
+    <>
+      <GlassSurface variant="card">
+        <ToggleRow
+          title={t("aiReplyLimit")}
+          subtitle={windows ? t("aiReplyLimitOn") : t("aiReplyLimitOff")}
+          value={windows !== null}
+          disabled={disabled}
+          onChange={(limit) => {
+            if (!limit && windows) setDraft(windows);
+            onChange(limit ? draft : null);
+          }}
+        />
+      </GlassSurface>
+      {windows ? (
+        <GlassSurface variant="card">
+          {WEEK_DAYS.map((day, d) => {
+            const rows = windows.map((w, i) => ({ w, i })).filter((r) => r.w.day === day);
+            return (
+              <View key={day} className={d ? "gap-3 border-t border-border p-4" : "gap-3 p-4"}>
+                <View className="flex-row items-center justify-between">
+                  <Text className="font-sans-semibold text-[15px] text-ink">{t(`day_${day}`)}</Text>
+                  {disabled ? null : (
+                    <AnimatedPressable
+                      onPress={() => onChange([...windows, newWindow(day)])}
+                      disabled={windows.length >= MAX_REPLY_WINDOWS}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t("aiAddWindow")} · ${t(`day_${day}`)}`}
+                      className="size-11 items-center justify-center rounded-field border border-border"
+                    >
+                      <Plus size={18} color={colors.brand} />
+                    </AnimatedPressable>
+                  )}
+                </View>
+                {rows.length === 0 ? <Text className="font-sans text-[13px] text-muted">{t("aiDayOff")}</Text> : null}
+                {rows.map(({ w, i }) => (
+                  <View key={i} className="gap-1.5">
+                    <View className="flex-row items-end gap-3">
+                      <View className="flex-1">
+                        <PickerField label={t("aiFrom")} value={w.start} options={slotsWith(w.start)} disabled={disabled} onChange={(start) => patch(i, { start })} />
+                      </View>
+                      <View className="flex-1">
+                        <PickerField label={t("aiTo")} value={w.end} options={slotsWith(w.end)} disabled={disabled} onChange={(end) => patch(i, { end })} />
+                      </View>
+                      {disabled ? null : (
+                        <AnimatedPressable
+                          onPress={() => onChange(windows.filter((_, j) => j !== i))}
+                          disabled={windows.length === 1}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t("aiRemoveWindow")} · ${t(`day_${day}`)}`}
+                          className={windows.length === 1 ? "size-12 items-center justify-center opacity-40" : "size-12 items-center justify-center"}
+                        >
+                          <Trash2 size={18} color={colors.danger} />
+                        </AnimatedPressable>
+                      )}
+                    </View>
+                    {w.start === w.end ? (
+                      <Text className="font-sans text-[13px] text-danger">{t("aiHoursInvalid")}</Text>
+                    ) : w.end < w.start ? (
+                      <Text className="font-sans text-[13px] text-muted">{t("aiNextDay")}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            );
+          })}
+        </GlassSurface>
+      ) : null}
+    </>
+  );
+}
 
 function DayRow({ day, value, disabled, onChange }: { day: WeekDay; value: DayHours; disabled: boolean; onChange: (v: DayHours) => void }) {
   const { t } = useTranslation();
@@ -76,7 +167,9 @@ function Form({ settings }: { settings: AiSettings }) {
 
   const set = <K extends keyof AiSettingsInput>(key: K, value: AiSettingsInput[K]) => setForm((f) => ({ ...f, [key]: value }));
   const tzOptions = useMemo(() => (tz.data?.timezones ?? [form.timezone]).map((z) => ({ value: z, label: z })), [tz.data, form.timezone]);
-  const badHours = WEEK_DAYS.some((d) => !form.business_hours[d].closed && form.business_hours[d].open === form.business_hours[d].close);
+  const badHours =
+    WEEK_DAYS.some((d) => !form.business_hours[d].closed && form.business_hours[d].open === form.business_hours[d].close) ||
+    (form.ai_schedule?.some((w) => w.start === w.end) ?? false);
   const site = form.website_url.trim();
   const siteValid = site === "" || /^https?:\/\/\S+\.\S+/i.test(site);
 
@@ -133,6 +226,9 @@ function Form({ settings }: { settings: AiSettings }) {
         ))}
       </GlassSurface>
       {badHours ? <Text className="font-sans text-[13px] text-danger">{t("aiHoursInvalid")}</Text> : null}
+
+      <SectionLabel text={t("aiReplyHours")} />
+      <ReplyHours windows={form.ai_schedule} disabled={!manage} onChange={(next) => set("ai_schedule", next)} />
 
       <SectionLabel text={t("aiWebsite")} />
       <LabeledField

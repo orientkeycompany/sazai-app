@@ -25,6 +25,12 @@ export type DayHours = z.output<typeof DayHoursSchema>;
 
 const DEFAULT_DAY: DayHours = { closed: false, open: "09:00", close: "17:00" };
 
+/** One weekly window the AI may reply in; `end` before `start` runs past midnight. */
+export const ReplyWindowSchema = z.object({ day: z.enum(WEEK_DAYS), start: z.string(), end: z.string() });
+export type ReplyWindow = z.output<typeof ReplyWindowSchema>;
+/** Backend cap on windows per workspace. */
+export const MAX_REPLY_WINDOWS = 28;
+
 export const AiSettingsSchema = z.looseObject({
   system_prompt: text,
   faq_context: text,
@@ -33,6 +39,7 @@ export const AiSettingsSchema = z.looseObject({
   ai_tone: z.enum(AI_TONES).catch("match"),
   ai_response_length: z.enum(AI_LENGTHS).catch("balanced"),
   ai_language_preference: z.enum(AI_LANGUAGES).catch("auto"),
+  ai_schedule: z.array(ReplyWindowSchema).nullish().transform((v) => v ?? null).catch(null),
   business_hours: z
     .preprocess((v) => (Array.isArray(v) ? {} : v), z.record(z.string(), DayHoursSchema).nullish())
     .transform((v) => Object.fromEntries(WEEK_DAYS.map((d) => [d, v?.[d] ?? DEFAULT_DAY])) as Record<WeekDay, DayHours>),

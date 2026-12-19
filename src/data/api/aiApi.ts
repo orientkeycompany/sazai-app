@@ -14,6 +14,7 @@ import {
   type KnowledgeDoc,
   type Playground,
   type PlaygroundRun,
+  type ReplyWindow,
   type WeekDay,
 } from "@/data/models/ai";
 
@@ -29,6 +30,8 @@ export interface AiSettingsInput {
   ai_response_length: AiLength;
   ai_language_preference: AiLanguage;
   business_hours: Record<WeekDay, DayHours>;
+  /** null = the AI may reply at any time. */
+  ai_schedule: ReplyWindow[] | null;
 }
 
 export interface ChatTurn {
